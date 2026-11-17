@@ -1,0 +1,79 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tokenize > parses tokens, bold, links, gender with * 1`] = `
+[
+  {
+    "c": [
+      {
+        "c": [
+          {
+            "t": "text",
+            "v": "Umsicht:",
+          },
+        ],
+        "t": "bold",
+      },
+      {
+        "t": "text",
+        "v": " Wir & ",
+      },
+      {
+        "binary": "Partnerinnen und Partner",
+        "star": "Partner*innen",
+        "t": "gender",
+      },
+      {
+        "t": "text",
+        "v": " mit ",
+      },
+      {
+        "name": "responsibleRole",
+        "t": "var",
+      },
+      {
+        "t": "text",
+        "v": ", ",
+      },
+      {
+        "id": "url",
+        "t": "input",
+      },
+      {
+        "t": "text",
+        "v": " ",
+      },
+      {
+        "c": [
+          {
+            "t": "text",
+            "v": "EU",
+          },
+        ],
+        "href": "https://x.eu",
+        "t": "link",
+      },
+      {
+        "t": "text",
+        "v": " ",
+      },
+      {
+        "c": [
+          {
+            "t": "text",
+            "v": "kursiv",
+          },
+        ],
+        "t": "italic",
+      },
+      {
+        "t": "text",
+        "v": " ",
+      },
+      {
+        "t": "append",
+      },
+    ],
+    "t": "p",
+  },
+]
+`;

@@ -1,0 +1,199 @@
+{
+	"frame": {
+		"title": [{ "t": "text", "v": "Leitlinie zur Nutzung generativer KI – Beispiel e.V." }],
+		"orgName": "Beispiel e.V.",
+		"responsibleRole": null,
+		"date": "2026-11-17",
+		"dateDisplay": "17.11.2026",
+		"configId": "ki-leitlinien",
+		"configVersion": "0.1.0",
+		"language": "de-DE",
+		"disclaimer": [{ "t": "text", "v": "Dieser Entwurf ist keine Rechtsberatung." }],
+		"footerNote": [
+			{ "t": "text", "v": "Erstellt mit dem KI-Leitlinien-Generator von CorrelAid, Version 0.1.0" }
+		]
+	},
+	"body": [
+		{ "t": "heading", "level": 2, "id": "praeambel", "c": [{ "t": "text", "v": "Präambel" }] },
+		{
+			"t": "p",
+			"src": "praeambel#intro",
+			"c": [
+				{
+					"t": "text",
+					"v": "Diese Leitlinie regelt die Nutzung von Werkzeugen basierend auf generativer Künstlicher Intelligenz in der Organisation Beispiel e.V."
+				}
+			]
+		},
+		{
+			"t": "ul",
+			"items": [
+				{
+					"src": "praeambel.zweck",
+					"c": [
+						{
+							"t": "p",
+							"c": [
+								{ "t": "bold", "c": [{ "t": "text", "v": "Zweck der Nutzung:" }] },
+								{
+									"t": "text",
+									"v": " Wenn wir in unserer Organisation KI-Tools nutzen, dann setzen wir sie dafür ein, die Mission unserer Organisation voranzubringen."
+								}
+							]
+						}
+					]
+				},
+				{
+					"src": "praeambel.transparenz",
+					"c": [
+						{
+							"t": "p",
+							"c": [
+								{ "t": "bold", "c": [{ "t": "text", "v": "Transparenz und Wahrhaftigkeit:" }] },
+								{
+									"t": "text",
+									"v": " Wir gehen sowohl intern als auch öffentlich und gegenüber Partner*innen transparent mit unserer Nutzung von KI-Tools um."
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{ "t": "heading", "level": 2, "id": "grundregeln", "c": [{ "t": "text", "v": "Grundregeln" }] },
+		{
+			"t": "heading",
+			"level": 3,
+			"id": "grundregeln/tools",
+			"c": [{ "t": "text", "v": "Auswahl von KI-Tools" }]
+		},
+		{
+			"t": "ul",
+			"items": [
+				{
+					"src": "grundregeln.liste",
+					"c": [
+						{
+							"t": "p",
+							"c": [
+								{
+									"t": "text",
+									"v": "Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben."
+								}
+							]
+						}
+					]
+				},
+				{
+					"src": "grundregeln.liste-optionen.empfohlen",
+					"c": [
+						{ "t": "p", "c": [{ "t": "text", "v": "Die Nutzung dieser Tools empfehlen wir." }] }
+					]
+				},
+				{
+					"src": "grundregeln.liste-optionen.link",
+					"c": [
+						{
+							"t": "p",
+							"c": [
+								{ "t": "text", "v": "Die Liste ist einsehbar unter " },
+								{
+									"t": "gap",
+									"label": "Link zur Tool-Liste",
+									"src": {
+										"step": "grundregeln",
+										"ref": "grundregeln.liste-optionen.link",
+										"field": "url"
+									}
+								},
+								{ "t": "text", "v": "." }
+							]
+						}
+					]
+				},
+				{
+					"src": "grundregeln.weitere-tools.erlaubnis",
+					"c": [
+						{
+							"t": "p",
+							"c": [
+								{
+									"t": "text",
+									"v": "Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann genutzt werden, wenn eine Erlaubnis von "
+								},
+								{
+									"t": "gap",
+									"label": "Rolle/Stelle",
+									"src": { "step": "setup", "ref": "responsibleRole", "field": "responsibleRole" }
+								},
+								{ "t": "text", "v": " eingeholt wurde. Diese Ausnahmen werden dokumentiert." }
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"t": "heading",
+			"level": 2,
+			"id": "datenschutz",
+			"c": [{ "t": "text", "v": "Urheberrecht, Datenschutz und Vertraulichkeit" }]
+		},
+		{
+			"t": "heading",
+			"level": 3,
+			"id": "datenschutz/datenschutz",
+			"c": [{ "t": "text", "v": "Datenschutz" }]
+		},
+		{
+			"t": "ul",
+			"items": [
+				{
+					"src": "datenschutz.avv",
+					"c": [
+						{
+							"t": "p",
+							"c": [
+								{
+									"t": "text",
+									"v": "In KI-Tools, mit denen wir keinen Auftragsverarbeitungsvertrag (AVV) abgeschlossen haben, teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:"
+								}
+							]
+						},
+						{
+							"t": "ul",
+							"items": [
+								{
+									"src": "datenschutz.beispiele.namen",
+									"c": [{ "t": "p", "c": [{ "t": "text", "v": "Namen und Adressen" }] }]
+								},
+								{
+									"src": "datenschutz.beispiele.email",
+									"c": [{ "t": "p", "c": [{ "t": "text", "v": "E-Mail-Adressen" }] }]
+								},
+								{
+									"src": "datenschutz.beispiele",
+									"c": [
+										{ "t": "p", "c": [{ "t": "text", "v": "Mitgliedsnummern **nicht fett**" }] }
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"issues": [
+		{
+			"kind": "gap",
+			"label": "Link zur Tool-Liste",
+			"src": { "step": "grundregeln", "ref": "grundregeln.liste-optionen.link", "field": "url" }
+		},
+		{
+			"kind": "gap",
+			"label": "Rolle/Stelle",
+			"src": { "step": "setup", "ref": "responsibleRole", "field": "responsibleRole" }
+		}
+	]
+}

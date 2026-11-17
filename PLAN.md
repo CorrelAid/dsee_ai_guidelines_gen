@@ -1,228 +1,223 @@
 # Implementation Plan – KI-Leitlinien-Generator
 
-Based on the requirements spec (2026-11-17) and the source text
-[docs/source/202611_Leitlinien_Generator.docx](docs/source/202611_Leitlinien_Generator.docx)
+Spec: requirements spec of 2026-11-17 (not in the repo; the relevant parts are summarised here).
+Source text: [docs/source/202611_Leitlinien_Generator.docx](docs/source/202611_Leitlinien_Generator.docx)
 (Markdown copy: [docs/source/202611_Leitlinien_Generator.md](docs/source/202611_Leitlinien_Generator.md)).
 
-Starting point: fresh `sv` scaffold — SvelteKit 3, Svelte 5 (runes forced), adapter-static,
-TypeScript, Vitest (node + browser/Playwright projects), ESLint, Prettier, pnpm. No git repo yet.
+Work is split into **parallel streams**. Each stream runs as its own agent in its own git worktree and
+branch, owns a fixed set of files, and builds against the **contracts** below. The supervisor owns
+the contracts, merges branches and resolves conflicts.
 
 ---
 
-## 0. Spec gaps found while reading the source text
+## 1. How the streams work together
 
-These change the schema or engine design and should be settled before Phase 1 is done.
+### Rules for every stream agent
 
-| # | Finding | Proposed resolution |
-|---|---------|---------------------|
-| G1 | **Resolution order conflict.** Spec step 3 substitutes inputs, step 5 parses Markdown afterwards — but the spec also says user input is never re-parsed as Markdown. | Parse each block text **once** (build time) into an AST that already contains token nodes (`var`, `input`, `gender`, `append`) inside Markdown nodes. Substitution then replaces token nodes with plain text / gap nodes. Markdown is never parsed at runtime on user input. |
-| G2 | **Children on variants.** Transparenz: the optional „Wir geben über die rechtliche Verpflichtung hinaus …“ is a child of a *oneOf variant*, not of a block. | Allow `children` on variants as well as blocks. Active iff variant selected. |
-| G3 | **Variant consisting only of user text.** Transparenz: „[Eigene Regelung zur Kennzeichnung einfügen]“. | Add input type `textarea` (multi-line plain text). Variant text = `{{input:regel}}`. |
-| G4 | **List nested in a toggle.** Datenschutz: example list belongs to the AVV toggle, with a free-text „weitere Beispiele“ entry. | `list` block as `children` of the AVV toggle; `allowCustom: true`. Matches spec's `customItems` key. |
-| G5 | **Fixed blocks with an append.** Vertraulichkeit is fixed but has „[Hier ggf. weitere Daten ergänzen.]“. | `{{append}}` allowed in any block type incl. fixed. |
-| G6 | **Section not in spec issue list:** Grundregeln → „Grundeinstellungen bei KI-Tools“ (7 toggles, two use `[Rolle/Stelle]`, one has `Partner*innen`, `Spender*innen`). | Port as subsection `grundeinstellungen` of `grundregeln`. |
-| G7 | **Defaults not given in source** for most oneOf groups (agentic AI, Urheberrecht variants, Kennzeichnung, DeepFakes). | Content team decides; until then: first variant = default, marked `# TODO default` in YAML. |
-| G8 | **Intro text says „als PDF“** but Word export is decided. | Change to „als PDF oder Word-Dokument“ in `ui.intro`. |
-| G9 | **Quellen:** the WP links *do* have URLs; the problem is the labels („Link zum WP: …“). „Link zum Tool“ duplicates the Bamberg URL. Trailing empty bullet; stray `)` after the Julia Junge link. Two entries link to Google Docs (may change/vanish). | Clean labels, drop duplicate, ask content team whether Google-Docs links stay. |
-| G10 | **Ids unique per section, but sections have subsections.** Selection key is `section.block` with no subsection. | Enforce block-id uniqueness across all subsections of a section. Subsection id is layout only. |
-| G11 | **Präambel „Grenzen“:** stray bold/underlined comma (docx artefact). | Clean on port. |
-| G12 | Gender tokens needed: Klient\*innen, Partner\*innen, Nutzer\*innen, Bewerber\*innen-Auswahl (×2, needs rephrased binary form), Spender\*innen. | Port as `{{g:…|…}}`; CI lint catches misses. |
-| G13 | `{{date}}` format not specified. | Store ISO (`YYYY-MM-DD`), display `DD.MM.YYYY` (de-DE) in preview/PDF/Word, ISO in file name. |
+1. **Stay in your files.** Edit only files your stream owns (§4). If you need a change elsewhere,
+   especially in a contract file, don't make it. Describe it under "Contract change requests" in your
+   final report.
+2. **Contracts are fixed.** The files marked `CONTRACT` (§3) define the types and function signatures
+   between streams. Implement against them as they are.
+3. **No new dependencies** unless your stream section allows it. All planned libraries are already
+   installed (§2). If you add one anyway, say why in your report.
+4. **Setup in a fresh worktree:** `pnpm install` (node_modules isn't in git).
+5. **Before you finish:** `pnpm check`, `pnpm lint`, `pnpm test` and `pnpm build` must pass. If
+   something fails because of another stream's unfinished stub, say so in the report instead of
+   working around it.
+6. **Commit** to your branch in small conventional commits (`feat(engine): …`). End each message with
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Don't push, merge or rebase.
+7. **Svelte code:** use the Svelte MCP tools (`get-documentation`, `svelte-autofixer`) and run the
+   autofixer on every component you write. Svelte 5 runes only.
+8. **Imports:** `#lib/…` with an explicit `.ts` extension (SvelteKit 3 subpath imports), e.g.
+   `import type { DocModel } from '#lib/model.ts'`.
+9. **Final report** (≤ 40 lines): branch name, what's done, what's not, test status, contract change
+   requests, open questions for the content team.
 
-The content-wording fixes from the spec's „Content issues“ table are applied during the port
-(Phase 1), each marked with a YAML comment `# fix: …` so the content team can review them in one PR.
-Legal points (Urheberrecht „in der Regel“, Art. 50 Abs. 1 vs. Abs. 4) are flagged `# legal-review`.
+### Integration (supervisor)
 
----
-
-## Target file layout
-
-```
-content/
-  de.yaml                    # all guideline text + logic
-  changelog.yaml             # content version history (shown to returning users)
-theme/
-  theme.yaml
-  fonts/SourceSans3-*.ttf    # OFL, self-hosted
-  assets/logo.svg
-ui/de.json                   # UI strings
-src/lib/
-  schema/content.ts          # Zod schema → TS types + JSON Schema
-  schema/theme.ts
-  schema/state.ts            # settings-file schema
-  engine/tokenize.ts         # {{…}} + Markdown subset → AST (build time)
-  engine/conditions.ts       # when / conflictsWith evaluation
-  engine/gender.ts
-  engine/resolve.ts          # (config, state) → DocModel
-  engine/validate.ts         # cross-reference checks used by build + CI
-  engine/migrate.ts          # settings file migration (renamed ids, dropped keys)
-  model.ts                   # DocModel node types
-  state/store.svelte.ts      # $state app store, autosave, import/export
-  theme/css.ts               # theme → CSS custom properties
-  pdf/render.ts              # lazy: DocModel + theme → PDF Blob
-  docx/render.ts             # lazy: DocModel + theme → .docx Blob
-  components/                # BlockCard, VariantGroup, ListBlock, InlineInput, Gap, Preview, Stepper …
-src/routes/
-  +layout.ts                 # prerender = true, ssr = true
-  +layout.svelte             # stepper, preview pane, footer (version, Datenschutz, Impressum)
-  +page.svelte               # Intro
-  setup/+page.svelte
-  abschnitt/[section]/+page.svelte   # entries() from config sections
-  pruefen/+page.svelte       # Review
-  download/+page.svelte
-  links/+page.svelte
-  datenschutz/ impressum/
-vite-plugins/content.ts      # imports YAML, validates, pre-tokenizes, fails build on error
-scripts/check-content.ts     # same checks for CI without full build
-tests/e2e/                   # Playwright
-tests/fixtures/settings/     # saved settings files for snapshot tests
-```
+Merge order: **B → A → C → E → D**, then wave 2 (stream F) on the merged `main`. After each merge:
+`pnpm install && pnpm check && pnpm test && pnpm build`.
 
 ---
 
-## Phase 0 — Project setup (½ day)
+## 2. Libraries
 
-- [ ] `git init`, first commit of scaffold; remove `src/lib/vitest-examples`.
-- [ ] Replace scaffold README with project README (purpose, commands, how to edit content).
-- [ ] Add deps: `yaml`, `zod` (v4, for `z.toJSONSchema`), `bits-ui`. Dev: `@playwright/test`.
-- [ ] `+layout.ts`: `export const prerender = true`; `paths.base` from env for GitHub Pages.
-- [ ] CI (GitHub Actions): `pnpm install` → `lint` → `check` → `check:content` → `test` → `build` → Playwright e2e. Preview deploy on PRs (Netlify or Pages preview — decide with hosting owner).
-- [ ] Choose licences (open question) before first public push; placeholder `LICENSE` otherwise.
+| Library                                                     | Used for                                                                          | Where it runs                  | Repo                                       |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------ |
+| zod 4                                                       | content/theme/state schemas, TS types, JSON Schema for YAML editor autocompletion | build + runtime (state import) | https://github.com/colinhacks/zod          |
+| yaml                                                        | reading `content/*.yaml`, `theme/theme.yaml`                                      | build only                     | https://github.com/eemeli/yaml             |
+| **marked** (lexer only)                                     | Markdown subset in config text; the `{{…}}` tokens are masked first               | **build only**                 | https://github.com/markedjs/marked         |
+| **runed**                                                   | `PersistedState` (autosave to localStorage), `Debounced`                          | runtime                        | https://github.com/svecosystem/runed       |
+| bits-ui                                                     | Tooltip, Popover, Dialog (mobile preview drawer)                                  | runtime                        | https://github.com/huntabyte/bits-ui       |
+| docx                                                        | Word export                                                                       | runtime, lazy                  | https://github.com/dolanmiu/docx           |
+| pdfmake                                                     | PDF export (spike candidate 1)                                                    | runtime, lazy                  | https://github.com/bpampuch/pdfmake        |
+| typst.ts                                                    | PDF export (spike candidate 2; stream E installs it)                              | runtime, lazy                  | https://github.com/Myriad-Dreamin/typst.ts |
+| **@vite-pwa/sveltekit**                                     | offline service worker                                                            | build                          | https://github.com/vite-pwa/sveltekit      |
+| vitest, playwright, @axe-core/playwright, pdfjs-dist, jszip | tests                                                                             | dev                            | —                                          |
 
-## Phase 1 — Schema, engine, content port (Milestone 1)
-
-**Schema (`schema/content.ts`)**
-- [ ] Zod schema for `meta`, `variables`, `sections` (+ `subsections`), blocks (`fixed | toggle | oneOf | anyOf | list`), `variants`, `items`, `inputs` (`text | textarea | url | number | select`), `children` (on blocks and variants, G2), `when`, `conflictsWith`, `help`, `label`, `reason`, `links`, `ui`, `migrations`.
-- [ ] Discriminated union on `type` so wrong field combos fail (e.g. `reason` only on `fixed`).
-- [ ] Generate `content.schema.json` → `.vscode/settings.json` `yaml.schemas` mapping for editor autocompletion.
-
-**Tokenizer (`engine/tokenize.ts`, ~150 lines)**
-- [ ] Inline: `{{orgName}}`, `{{responsibleRole}}`, `{{date}}`, `{{input:id}}`, `{{g:star|binary}}`, `{{append}}`, `**bold**`, `*italic*`, `[text](url)`.
-- [ ] Block: paragraphs, `- ` bullet lists.
-- [ ] Errors carry `sectionId.blockId[.variantId]` + char offset.
-
-**Conditions (`engine/conditions.ts`)**
-- [ ] Operators: `selected`, `notSelected`, `equals` (variable or input), `all`, `any`, `not`. Pure data; no `eval`.
-- [ ] Reference resolution `section.block` / `section.block.variant`.
-- [ ] Decide & document: a reference to an *inactive* block counts as not selected (cascading).
-
-**Gender (`engine/gender.ts`)**
-- [ ] `star` → star form; `colon` → star form with `*`→`:`; `binary` → second form.
-
-**Resolver (`engine/resolve.ts`)** — pure `(config, state) → DocModel`
-- [ ] Order: when → collect active (config order) → substitute tokens on AST (G1) → gender → omit empty headings → document frame (title, Stand, Verantwortlich, version, disclaimer, optional footer note).
-- [ ] Gap node keeps label (`[Rolle/Stelle]`) and a back-reference (step + block id) for review links.
-- [ ] Also returns `issues`: open gaps, active `conflictsWith` pairs, unmet `min/max` on anyOf.
-
-**Validation (`engine/validate.ts` + Vite plugin + `scripts/check-content.ts`)**
-- [ ] Schema valid; ids unique (per section across subsections, G10; variants per block; items per list).
-- [ ] Every `when`, `conflictsWith`, `default` resolves; every `{{input:x}}` declared on that block/variant; every `{{var}}` declared in `variables`.
-- [ ] Lint: no raw `*innen` / `:innen` outside `{{g:…}}`.
-- [ ] Version guard: compare ids against previous release's `de.yaml` (git `main`); removed/renamed ids require semver major/minor bump and a `migrations.renamed` entry.
-
-**Content port (`content/de.yaml`)**
-- [ ] Port all sections from the source, applying G2–G12 and the spec's wording fixes (`# fix:` / `# legal-review` comments).
-- [ ] `datenschutz.allgemein` `conflictsWith: [datenschutz.avv]` (spec issue) until content team rephrases.
-- [ ] Help texts: leave empty except where trivially derivable; content team fills later.
-
-**Tests**
-- [ ] Unit: conditions (each operator, nesting, cascading), gender (3 styles, compounds), tokenizer (good + each error kind), user input containing `**`, `{{`, `[x](y)` stays literal.
-- [ ] Snapshot: DocModel for fixtures `all-defaults`, `all-off`, `nur-liste` (hides `weitere-tools`), `everything-on`, `old-version` (migration).
-
-**Done when:** `pnpm check:content` passes on full content; snapshots committed; build fails on a deliberately broken reference.
-
-## Phase 2 — Form UX, preview, persistence (Milestone 2)
-
-**State (`state/store.svelte.ts`)**
-- [ ] `$state` object in the spec's settings-file shape; derived `doc = $derived(resolve(config, state))`.
-- [ ] Missing keys → config defaults; unknown keys dropped with a notice; `migrations.renamed` applied.
-- [ ] Autosave to `localStorage` (debounced, try/catch); „Neu beginnen“ via `<dialog>` confirm.
-- [ ] Export / import settings JSON (File API; validated with `schema/state.ts`); changelog notice when imported `configVersion` < current.
-- [ ] Could: compressed URL hash (`CompressionStream` + base64url) — skip unless time allows.
-
-**Steps / routes**
-- [ ] Intro (from `ui.intro`), Setup (orgName, responsibleRole required; genderStyle radio; date default today), one route per section via `entries()`, Review, Download, Links, Datenschutz, Impressum.
-- [ ] Stepper component: `<ol>` of links, `aria-current="step"`, done/open state, open-gap count.
-
-**Block components**
-- [ ] `FixedCard` (badge Pflicht/Empfohlen, Bits UI Tooltip + visible text reason), `ToggleCard`, `VariantGroup` (radio or checkbox in `<fieldset>`/`<legend>`, min/max), `ListBlock` (+ „Eintrag hinzufügen“), nested children indented + disabled while parent off, conditional blocks hidden or disabled with reason.
-- [ ] Inline inputs rendered inside card text at token position (text, textarea, url, number, select); global placeholders as chips linking to `/setup`.
-- [ ] `{{append}}` as collapsed „Ergänzen“ `<details>`.
-- [ ] „Warum ist das wichtig?“ `<details>`; „Abschnitt zurücksetzen“.
-- [ ] Shared `DocView` renders DocModel → HTML (used in preview and Review).
-
-**Layout**
-- [ ] Desktop: form left, sticky preview right. Mobile: preview in Bits UI Dialog/drawer behind a toggle.
-- [ ] Theme → CSS custom properties (`theme/css.ts`) injected at build so preview matches PDF.
-- [ ] UI strings from `ui/de.json`.
-
-**Tests**
-- [ ] Component tests (vitest-browser-svelte): nested child disables, conditional hides, oneOf exclusivity, list custom item.
-- [ ] e2e: full flow with defaults; reload restores state; export → „Neu beginnen“ → import restores.
-
-**Done when:** a user can complete all steps on desktop and phone width; preview updates < 100 ms.
-
-## Phase 3 — Export (Milestone 3)
-
-**Spike (1 day each, time-boxed)**
-- [ ] pdfmake vs. Typst WASM (`@myriaddreamin/typst.ts`; confirm it ships Typst ≥ 0.14 for tagged PDF). Same DocModel fixture, same theme. Compare: German hyphenation, tagged PDF, orphan control, gzipped lazy-chunk size, generation time on a mid-range phone (Chrome DevTools CPU 4× throttle as proxy). Write result to `docs/adr/001-pdf-renderer.md`.
-
-**PDF (`pdf/render.ts`, lazy `import()`)**
-- [ ] Theme mapping: page, margins, fonts (bundled OFL), colours, heading sizes/numbering, list, cover (logo, org, date, responsible), header/footer with page x of y, optional TOC.
-- [ ] Gaps highlighted with `colors.gap`; warning dialog before export if gaps exist (never blocks).
-- [ ] Metadata title/author/language; file name `KI-Leitlinie_<Org>_<YYYY-MM-DD>.pdf` (sanitise: umlauts → ae/oe/ue/ss, strip non `[A-Za-z0-9_-]`).
-- [ ] No orphaned headings (keep-with-next), lists not split where avoidable.
-
-**Word (`docx/render.ts`, lazy, `docx` package)**
-- [ ] Built-in Heading 1–3 + Normal styles, real numbering, theme margins/fonts with `fallbackFont`, header/footer with PAGE/NUMPAGES fields, yellow highlight for gaps, core properties (title, author, de-DE).
-- [ ] Could: help texts / Pflicht reasons as Word comments.
-
-**Branding (Should)**
-- [ ] Logo upload (File API → data URL in state, size cap ~500 KB) and primary colour picker, overriding theme for that user's exports and preview.
-
-**Tests**
-- [ ] e2e: download PDF → extract text with pdf.js → assert org name, a chosen variant, absence of a deselected block.
-- [ ] e2e: download .docx → unzip → assert text in `word/document.xml`.
-- [ ] Manual: open .docx in Word, LibreOffice, Google Docs without warnings.
-
-**Done when:** both formats download on desktop + phone; content identical to preview.
-
-## Phase 4 — Accessibility, QA, legal (Milestone 4)
-
-- [ ] WCAG 2.1 AA audit: keyboard-only run, focus styles, axe in Playwright on every route, screen-reader pass (NVDA + VoiceOver) on block groups and live-region errors.
-- [ ] Contrast check of UI and PDF theme tokens (incl. gap highlight).
-- [ ] PDF a11y: language, title, reading order; tagged if Typst chosen.
-- [ ] Network audit: Playwright asserts no requests to foreign origins.
-- [ ] Bundle budget check in CI: initial JS+CSS < 200 KB gz (excl. fonts, renderers).
-- [ ] Browser matrix: Chrome, Firefox, Safari, Edge, iOS Safari, Android Chrome.
-- [ ] Offline: service worker (SvelteKit `service-worker.ts`) caching app shell + fonts + renderers.
-- [ ] Legal review of `# legal-review` items; content team resolves `# fix:` and `# TODO default`.
-
-## Phase 5 — Pilot & launch (Milestone 5)
-
-- [ ] Deploy to staging; pilot with 2–3 nonprofits; collect findings (issue template).
-- [ ] Fix findings, tag content `1.0.0`, write `changelog.yaml` entry, launch.
-- [ ] Maintainer docs: `docs/content-editing.md` (block types, token syntax, conditions, how CI errors read).
+Considered and not used: json-logic-js (we'd still need custom operators, and our own build-time
+reference checks are simpler), Paraglide (wait until there's a second locale), lz-string (only if the
+URL-hash share link gets built), form libraries (spec rules them out).
 
 ---
 
-## Decisions I'd take as defaults unless told otherwise
+## 3. Contracts (already in the repo)
 
-- **SvelteKit + adapter-static** (already scaffolded; prerendered route per step).
-- **Zod v4** for schema + `z.toJSONSchema` (one source for types, runtime check, editor schema).
-- **Plain CSS with custom properties**, no Tailwind.
-- **Gender default:** configurable in `variables.genderStyle.default`; set to `star` pending decision.
-- **Markdown export:** not in v1 (trivial to add later from DocModel).
-- **Analytics:** none in v1.
-- **Free editing of block wording:** not in v1 (spec).
+| File                                                                                                                            | What it defines                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/lib/schema/content.ts](src/lib/schema/content.ts)                                                                          | Content YAML schema: blocks, variants (with `children`), inputs (incl. `textarea`), conditions, sections/subsections (`layout`, `intro`), variables, meta (`migrations`), links, ui |
+| [src/lib/schema/state.ts](src/lib/schema/state.ts)                                                                              | `AppState` = settings-file format, key formats                                                                                                                                      |
+| [src/lib/schema/theme.ts](src/lib/schema/theme.ts)                                                                              | `theme.yaml` schema, `Branding`                                                                                                                                                     |
+| [src/lib/model.ts](src/lib/model.ts)                                                                                            | `RichText` (tokenizer output) and `DocModel` (resolver output)                                                                                                                      |
+| [src/lib/engine/compile.ts](src/lib/engine/compile.ts)                                                                          | `CompiledContent`, `rich` keys, `walkBlocks`                                                                                                                                        |
+| [src/lib/engine/tokenize.ts](src/lib/engine/tokenize.ts)                                                                        | done (supervisor)                                                                                                                                                                   |
+| `engine/{conditions,gender,state,resolve,validate}.ts`, `theme/css.ts`, `pdf/render.ts`, `docx/render.ts`, `export/filename.ts` | signatures as stubs                                                                                                                                                                 |
+| [src/lib/content.ts](src/lib/content.ts)                                                                                        | app entry: `content`, `theme` from virtual modules                                                                                                                                  |
+| [vite-plugins/content.ts](vite-plugins/content.ts)                                                                              | `virtual:content/de`, `virtual:theme`; build fails on invalid content                                                                                                               |
+| [tests/fixtures/docmodel/sample.json](tests/fixtures/docmodel/sample.json)                                                      | hand-written DocModel for UI/export work before the resolver exists                                                                                                                 |
+| [content/de.yaml](content/de.yaml)                                                                                              | **starter** content (sample only; stream C replaces it)                                                                                                                             |
 
-## Open questions still blocking something
+### Rendering rules (resolver contract)
 
-| Question | Blocks |
-|---|---|
-| PDF renderer (pdfmake vs Typst) | Phase 3 – resolved by spike |
-| Defaults for oneOf groups (G7) | Content sign-off, not dev |
-| Datenschutz sensitive-data / minors blocks fixed? | Content sign-off |
-| Overlaps Präambel ↔ Governance | Content sign-off |
-| Licences, attribution in PDF | Public repo / launch |
-| Hosting domain, content release owner | CI preview deploy, launch |
+1. Evaluate `when` in config order. An inactive block drops out together with all its children. A
+   reference to an inactive block counts as not selected (cascading).
+2. Collect active blocks, variants and list items in **config order** (never click order).
+3. Replace tokens on the RichText tree: `var` and `input` become a `text` node (user input as plain
+   text, never re-parsed) or a `gap` node (label = input `label` / variable `gapLabel`). `gender`
+   becomes text per style. `append` becomes `text` if filled, otherwise nothing.
+4. Layout: a section or subsection with `layout: list` (default) renders each active block as one
+   `ul` item. Children go in a nested `ul` inside that item; a `list` block's items do the same.
+   `oneOf` renders as the selected variant's text. `anyOf` renders one item per selected variant, or
+   one item joined with spaces if `join: inline`. Custom list entries come after config items. With
+   `layout: paragraphs`, each block becomes paragraph(s).
+5. `intro` is rendered as paragraph(s) right after the heading.
+6. A heading with nothing active under it is left out (unless `keepHeadingWhenEmpty`). Sections are
+   heading level 2, subsections level 3. Numbering is the renderer's job.
+7. Frame: title from `meta.documentTitle`, `dateDisplay` dd.mm.yyyy, disclaimer always shown, footer
+   note only if `state.options.footerNote`. `{{version}}` = `meta.version`.
+8. Issues: one `gap` issue per gap (including frame gaps), `conflict` for each active `conflictsWith`
+   pair (reported once), `minmax` for anyOf counts outside min/max.
+
+### Decided spec gaps (approved)
+
+G1 parse config text once at build, substitute on the tree · G2 `children` on variants ·
+G3 input type `textarea` · G4 list as child of the AVV toggle with `allowCustom` · G5 `{{append}}` in
+any block incl. fixed · G6 port subsection „Grundeinstellungen bei KI-Tools“ · G7 missing defaults →
+first variant + `# TODO default` · G8 intro says „PDF oder Word-Dokument“ · G9 clean up Quellen labels,
+drop duplicate „Link zum Tool“ · G10 block ids unique per section across subsections · G11 remove stray
+bold comma · G12 gender tokens for all `*innen` · G13 dates ISO in state, dd.mm.yyyy in output.
+
+---
+
+## 4. Streams (wave 1, parallel)
+
+### Stream A — Schema, validation, CI
+
+**Owns:** `src/lib/engine/validate.ts` (+ spec), `vite-plugins/**`, `scripts/**`, `.github/**`,
+`content.schema.json`, `theme.schema.json`, `.vscode/settings.json`, `package.json` _scripts_ section only.
+
+- [ ] `validateContent`: block ids unique per section (all subsections and children); variant and item ids unique per block; every `when` / `conflictsWith` ref and every `default` resolves (`conditionRefs` is stream B's, so write a local ref walker or use the stub signature; coordinate in the report); `equals.ref` names a variable or a declared input; each `{{input:x}}` is declared on its own block/variant; each `{{var}}` is a declared variable or `version`; `{{append}}` at most once per text; anyOf `min ≤ max ≤ variants`; `whenFalse: disable` needs `whenReason`.
+- [ ] Lint: no raw `*innen`, `:innen`, `*in ` outside `{{g:…}}` (check the raw YAML strings before tokenizing).
+- [ ] Error messages: `path` like `grundregeln.weitere-tools.when`, readable German or English, file + path.
+- [ ] `scripts/check-content.ts` (`pnpm check:content`): runs `loadContent` + `loadTheme` without Vite, non-zero exit on error.
+- [ ] Version guard `scripts/check-version.ts`: compare block/variant/item ids with `content/de.yaml` on `origin/main` (skip if missing); removed or renamed ids need a version bump and a `meta.migrations.renamed` entry for renames.
+- [ ] `pnpm schemas` emits JSON Schemas; add `.vscode/settings.json` `yaml.schemas` mapping.
+- [ ] CI `.github/workflows/ci.yml`: pnpm install → lint → check → check:content → check:version → test → build → (e2e job placeholder). Cache the pnpm store.
+- [ ] Tests: one failing fixture per rule under `tests/fixtures/content/invalid-*.yaml`.
+
+**Done when:** each rule has a test; `pnpm build` fails with a clear message on a broken ref.
+
+### Stream B — Engine
+
+**Owns:** `src/lib/engine/{conditions,gender,state,resolve}.ts` and their `*.spec.ts`,
+`tests/fixtures/settings/**`, `tests/fixtures/content/engine-*.yaml`.
+
+- [ ] `evaluate`, `conditionRefs` (all operators, nesting).
+- [ ] `genderForm` (star / colon / binary).
+- [ ] `defaultState` (variables incl. `today`, toggle/oneOf/anyOf/list defaults, children included, footerNote true, branding null), `migrateState` (renames, drop unknown with German notice, invalid types → default, `outdated` flag), `resetSection`.
+- [ ] `resolve` per the rendering rules (§3). Cascading `when` needs care: evaluate in config order with an `isSelected` that respects activity, and detect cycles (throw at build — tell stream A).
+- [ ] Unit tests: each operator, cascading, gender styles, user input with `**`, `{{x}}`, `[a](b)` stays literal text.
+- [ ] Snapshot tests of the DocModel on `tests/fixtures/content/engine-*.yaml` (write your own small fixture configs covering every block type, variant children, `join: inline`, paragraphs layout, appends) × settings fixtures `all-defaults`, `all-off`, `nur-liste`, `everything-on`, `old-version` (renamed id).
+- [ ] Load fixture YAML in tests via `loadContent`-style helper (parse + `ContentConfigSchema` + `compileContent`); don't depend on `content/de.yaml`.
+
+**Done when:** all functions implemented, coverage of `engine/` ≥ 90 %, snapshots committed.
+
+### Stream C — Content port
+
+**Owns:** `content/de.yaml`, `content/changelog.yaml`, `docs/content-review.md`.
+
+- [ ] Port the **entire** source text into `content/de.yaml` per the schema: intro (`ui.intro`), 4 setup variables, sections Präambel, Governance, Grundregeln (tools, Grundeinstellungen), Urheberrecht/Datenschutz/Vertraulichkeit (subsections Datenschutz, Vertraulichkeit, Urheberrecht), Transparenz, Bildung, Ethik; links (Quellen) with groups.
+- [ ] Block types per source annotations: „jeder Punkt einzeln anwählbar“ → toggle (default true unless the content suggests otherwise), „für eine Variante entscheiden“ → oneOf, „mehrere Optionen möglich“ → anyOf, „Default, kann man nicht abwählen“ → fixed. `reason: legal` where the block states a legal duty (Urheberrecht blocks), otherwise `recommended` (Vertraulichkeit). The Datenschutz AVV block stays a toggle, as in the source.
+- [ ] Apply G2–G12 and the wording fixes from the spec, each marked `# fix: <what>`:
+      Präambel Umsicht „eingeschränkt wird“; Präambel Transparenz „sowohl intern als auch öffentlich … transparent um“; Governance 1 „für die Nutzung von Inhalten, die mithilfe eines KI-Tools generiert wurden“; Urheberrecht double „z.B.“; Urheberrecht „in der Regel nicht geschützt“ (`# legal-review`); Transparenz chatbots cite Art. 50 **Abs. 1**, fix broken sentence, „zur Verfügung“ (`# legal-review`); DeepFakes „Wir erstellen keine DeepFakes …“ without „gemäß“; Datenschutz Löschfristen clarified to own fine-tuning / uploaded knowledge bases; `allgemein` `conflictsWith: [datenschutz.avv]` with `conflictMessage`; Bildung remove „durch“.
+- [ ] Inputs: `[einmal pro Jahr]` (text, label „Häufigkeit“), `[für den dienstlichen Gebrauch / …]` (select), „einsehbar unter […]“ (url), „[Eigene Regelung …]“ (textarea), Vertraulichkeit `{{append}}`, Datenschutz examples list with `allowCustom`.
+- [ ] `[Rolle/Stelle]` → `{{responsibleRole}}`, `[Name einfügen]` → `{{orgName}}`. All `*innen` as `{{g:…|…}}`; compounds get a rephrased binary form („Auswahl von Bewerberinnen und Bewerbern“).
+- [ ] `label` for every block (short title for cards and review). `help` texts: only where the source gives a reason; otherwise leave out.
+- [ ] Ids: short German kebab-case, stable (`praeambel.kein-zwang`). `meta.version: 0.9.0` (1.0.0 after content-team sign-off).
+- [ ] `content/changelog.yaml`: `- version: 0.9.0, date, changes: [Erstfassung]`.
+- [ ] `docs/content-review.md`: table of every `# fix`, `# legal-review`, `# TODO default` for the content team.
+- [ ] Validate with `pnpm build` (uses the schema now) and, once stream A lands, `pnpm check:content`.
+
+**Done when:** every sentence of the source maps to a block; `pnpm build` passes; review doc complete.
+
+### Stream D — UI
+
+**Owns:** `src/routes/**`, `src/lib/components/**`, `src/lib/state/**`, `src/lib/ui.ts`, `ui/de.json`,
+`src/app.html`, `src/app.css`, `static/**` (except fonts), component tests `*.svelte.spec.ts`.
+
+- [ ] `state/app.svelte.ts`: app store on runed `PersistedState` (key `ki-leitlinien:v1`), `doc = $derived(resolve(content, state))`, "Neu beginnen", settings export (download JSON) / import (File API → `migrateState`, show notices and changelog when outdated). Until stream B lands, `resolve` throws: render `tests/fixtures/docmodel/sample.json` as fallback in dev only behind `import.meta.env.DEV` and a try/catch, and **remove that fallback before you finish if B is merged**, otherwise leave a `TODO(integration)`.
+- [ ] Routes (prerendered, `trailingSlash: 'always'`): `/` intro, `/setup`, `/abschnitt/[section]` with `entries()` from `content.config.sections`, `/pruefen`, `/download`, `/links`, `/datenschutz`, `/impressum`. Base path from `paths.base`.
+- [ ] Stepper: `<ol>` of links, `aria-current="step"`, done/open state, open-gap count per step (from `doc.issues`).
+- [ ] Block components (spec table): FixedCard (badge Pflicht/Empfohlen + reason in visible text + Bits UI Tooltip), ToggleCard, VariantGroup (radio/checkbox cards in `fieldset`/`legend`, min/max hint), ListBlock (checkbox per item + „Eintrag hinzufügen“), nested children indented and `disabled` while the parent is off, `when` false → hidden or disabled with `whenReason`. Cards show the **full text** rendered from `content.rich` with inline inputs at the `input` token position, global vars as chips linking to `/setup`, `append` as a collapsed „Ergänzen“ `<details>`.
+- [ ] Gender in the form preview text follows the chosen style (`genderForm`).
+- [ ] Help `<details>` „Warum ist das wichtig?“, „Abschnitt zurücksetzen“ (`resetSection`).
+- [ ] `DocView.svelte`: renders a `DocModel` to semantic HTML (gaps as `<mark>` with a link to the step). Used by the live preview and `/pruefen`.
+- [ ] Review page: full DocView, list of gaps / conflicts / minmax linking to their step.
+- [ ] Download page: format radio (PDF/Word), button → `await import('#lib/pdf/render.ts')` etc., gap warning `<dialog>` (never blocks), file name via `exportFileName`, footer-note checkbox, logo upload + colour picker (`branding`, data URL, max 500 KB), settings export, links.
+- [ ] Layout: desktop form left, sticky preview right; mobile preview in a Bits UI Dialog behind a toggle. Footer with content version, Datenschutz, Impressum. Plain CSS using the CSS variables from `themeToCss` (inject in `+layout.svelte` via `<svelte:head>`).
+- [ ] UI strings only from `ui/de.json` through a tiny typed `t(key)` in `src/lib/ui.ts`; content strings only from the config.
+- [ ] Accessibility: native controls, labels, visible focus, `aria-live` region for import notices and warnings.
+- [ ] Component tests (vitest-browser-svelte): nested child disabling, oneOf exclusivity, list custom item, DocView renders gaps.
+
+**Done when:** the full flow works in `pnpm dev` at desktop and 375 px width with the starter content.
+
+### Stream E — Export & theme
+
+**Owns:** `src/lib/{pdf,docx,theme,export}/**` (+ specs), `theme/**` (incl. `theme/fonts/`),
+`docs/adr/001-pdf-renderer.md`, `spikes/**` (delete before finishing or keep small). **May add**
+typst.ts packages.
+
+- [ ] Fonts: Source Sans 3 (OFL) TTF regular/italic/bold/bold-italic into `theme/fonts/` plus `OFL.txt`. Download from the official adobe-fonts/source-sans GitHub release. No CDN at runtime.
+- [ ] `themeToCss` (variable names per the stub's doc comment, plus `@font-face` rules pointing at fonts imported with `?url`).
+- [ ] `exportFileName` + tests (umlauts, spaces, slashes, empty org → `KI-Leitlinie_<date>`).
+- [ ] **Spike (time-boxed):** render `tests/fixtures/docmodel/sample.json` with pdfmake and with typst.ts (check that its compiler is ≥ Typst 0.14 for tagged PDF). Compare German hyphenation, tagged PDF, orphan control, gzipped lazy-chunk size, generation time. Write `docs/adr/001-pdf-renderer.md` with a recommendation, then **implement the recommended one** in `renderPdf`.
+- [ ] `renderPdf`: page size and margins, fonts, colours (palette key or hex), headings h1 (title) / h2 / h3 with numbering per `headings.numbering`, lists, gaps highlighted `[label]` in `colors.gap`, cover (logo from branding or theme, org, date, responsible), header/footer with `{{orgName}} {{date}} {{page}} {{pages}}`, disclaimer, footer note, metadata (title, author, language), keep-with-next for headings.
+- [ ] `renderDocx`: built-in Heading 1–3 and Normal styles, real numbering for bullets, theme margins/fonts with `fallbackFont`, header/footer with PAGE / NUMPAGES fields, gap highlight `docx.highlightGaps`, core properties (title, author, language de-DE).
+- [ ] Tests (node): render the sample → PDF text via pdfjs-dist contains the org name and a gap label; DOCX → jszip → `word/document.xml` contains the same.
+
+**Done when:** both renderers produce files from the sample DocModel and pass the tests; ADR written.
+
+---
+
+## 5. Wave 2 (after integration)
+
+### Stream F — QA, accessibility, offline
+
+- [ ] Playwright e2e: full flow with defaults; reload restores state; export → Neu beginnen → import restores; download PDF and DOCX and check text; conditional block hides when „nur-liste“ is chosen.
+- [ ] axe on every route; keyboard-only flow; no requests to foreign origins (Playwright `page.on('request')`).
+- [ ] Bundle budget: initial JS + CSS < 200 KB gz (excluding fonts and lazy renderers), checked in CI.
+- [ ] `@vite-pwa/sveltekit`: precache app shell, fonts, renderer chunks; works offline after first load.
+- [ ] Contrast check of UI and PDF theme tokens.
+
+### Later milestones (supervisor / humans)
+
+- Content team resolves `docs/content-review.md`; legal review of `# legal-review`.
+- Manual check: DOCX in Word, LibreOffice and Google Docs; browser matrix (Chrome, Firefox, Safari, Edge, iOS Safari, Android Chrome); screen readers (NVDA, VoiceOver).
+- Pilot with 2–3 nonprofits, then tag content `1.0.0` and launch.
+
+## 6. Open questions (don't block wave 1)
+
+Gender-style default (starter: `star`) · Markdown export (not in v1) · free editing of block wording (not in v1) ·
+Datenschutz sensitive-data / minors blocks fixed? · overlaps Präambel ↔ Governance · licences + attribution
+in the PDF · analytics (none in v1) · hosting domain and who owns content releases.

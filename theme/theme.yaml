@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../theme.schema.json
+page:
+  size: A4
+  margins: { top: 25mm, right: 22mm, bottom: 25mm, left: 22mm }
+fonts:
+  body: { family: Source Sans 3, files: fonts/SourceSans3-*.ttf }
+  heading: { family: Source Sans 3, weight: 700 }
+  baseSize: 10.5pt
+  lineHeight: 1.45
+  hyphenate: true # ignored by renderers without hyphenation
+colors:
+  text: '#1d1d1b'
+  muted: '#6b6b6b'
+  primary: '#3e7a99'
+  rule: '#d9d9d9'
+  gap: '#fff3b0' # highlight for unfilled placeholders
+headings:
+  numbering: '1.1' # "1.", "1.1" or none
+  h1: { size: 20pt, color: primary, spaceBefore: 0, spaceAfter: 8pt }
+  h2: { size: 14pt, color: primary, spaceBefore: 14pt, spaceAfter: 6pt }
+  h3: { size: 11.5pt, color: text, spaceBefore: 10pt, spaceAfter: 4pt }
+paragraph: { spaceAfter: 6pt }
+list: { bullet: '•', indent: 5mm, itemSpacing: 3pt }
+cover:
+  enabled: true
+  logo: assets/logo.svg # replaced by the org's logo if uploaded
+  showOrgName: true
+  showDate: true
+  showResponsible: true
+header: { left: '{{orgName}}', right: 'KI-Leitlinie' }
+footer: { left: 'Stand: {{date}}', right: 'Seite {{page}} von {{pages}}' }
+toc: { enabled: false }
+metadata:
+  title: 'KI-Leitlinie {{orgName}}'
+  author: '{{orgName}}'
+  language: de-DE
+docx:
+  fallbackFont: Arial
+  useBuiltInHeadingStyles: true
+  highlightGaps: yellow

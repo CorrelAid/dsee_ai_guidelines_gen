@@ -1,0 +1,345 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "object",
+	"properties": {
+		"page": {
+			"type": "object",
+			"properties": {
+				"size": {
+					"type": "string",
+					"enum": ["A4", "LETTER"]
+				},
+				"margins": {
+					"type": "object",
+					"properties": {
+						"top": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						},
+						"right": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						},
+						"bottom": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						},
+						"left": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						}
+					},
+					"required": ["top", "right", "bottom", "left"],
+					"additionalProperties": false
+				}
+			},
+			"required": ["size", "margins"],
+			"additionalProperties": false
+		},
+		"fonts": {
+			"type": "object",
+			"properties": {
+				"body": {
+					"type": "object",
+					"properties": {
+						"family": {
+							"type": "string"
+						},
+						"files": {
+							"type": "string"
+						}
+					},
+					"required": ["family", "files"],
+					"additionalProperties": false
+				},
+				"heading": {
+					"type": "object",
+					"properties": {
+						"family": {
+							"type": "string"
+						},
+						"weight": {
+							"type": "number"
+						}
+					},
+					"required": ["family", "weight"],
+					"additionalProperties": false
+				},
+				"baseSize": {
+					"type": "string",
+					"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+				},
+				"lineHeight": {
+					"type": "number"
+				},
+				"hyphenate": {
+					"type": "boolean"
+				}
+			},
+			"required": ["body", "heading", "baseSize", "lineHeight", "hyphenate"],
+			"additionalProperties": false
+		},
+		"colors": {
+			"type": "object",
+			"properties": {
+				"text": {
+					"type": "string",
+					"pattern": "^#[0-9a-fA-F]{6}$"
+				},
+				"muted": {
+					"type": "string",
+					"pattern": "^#[0-9a-fA-F]{6}$"
+				},
+				"primary": {
+					"type": "string",
+					"pattern": "^#[0-9a-fA-F]{6}$"
+				},
+				"rule": {
+					"type": "string",
+					"pattern": "^#[0-9a-fA-F]{6}$"
+				},
+				"gap": {
+					"type": "string",
+					"pattern": "^#[0-9a-fA-F]{6}$"
+				}
+			},
+			"required": ["text", "muted", "primary", "rule", "gap"],
+			"additionalProperties": false
+		},
+		"headings": {
+			"type": "object",
+			"properties": {
+				"numbering": {
+					"type": "string",
+					"enum": ["1.", "1.1", "none"]
+				},
+				"h1": {
+					"type": "object",
+					"properties": {
+						"size": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						},
+						"color": {
+							"type": "string"
+						},
+						"spaceBefore": {
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+								},
+								{
+									"type": "number",
+									"const": 0
+								}
+							]
+						},
+						"spaceAfter": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						}
+					},
+					"required": ["size", "color", "spaceBefore", "spaceAfter"],
+					"additionalProperties": false
+				},
+				"h2": {
+					"type": "object",
+					"properties": {
+						"size": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						},
+						"color": {
+							"type": "string"
+						},
+						"spaceBefore": {
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+								},
+								{
+									"type": "number",
+									"const": 0
+								}
+							]
+						},
+						"spaceAfter": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						}
+					},
+					"required": ["size", "color", "spaceBefore", "spaceAfter"],
+					"additionalProperties": false
+				},
+				"h3": {
+					"type": "object",
+					"properties": {
+						"size": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						},
+						"color": {
+							"type": "string"
+						},
+						"spaceBefore": {
+							"anyOf": [
+								{
+									"type": "string",
+									"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+								},
+								{
+									"type": "number",
+									"const": 0
+								}
+							]
+						},
+						"spaceAfter": {
+							"type": "string",
+							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+						}
+					},
+					"required": ["size", "color", "spaceBefore", "spaceAfter"],
+					"additionalProperties": false
+				}
+			},
+			"required": ["numbering", "h1", "h2", "h3"],
+			"additionalProperties": false
+		},
+		"paragraph": {
+			"type": "object",
+			"properties": {
+				"spaceAfter": {
+					"type": "string",
+					"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+				}
+			},
+			"required": ["spaceAfter"],
+			"additionalProperties": false
+		},
+		"list": {
+			"type": "object",
+			"properties": {
+				"bullet": {
+					"type": "string"
+				},
+				"indent": {
+					"type": "string",
+					"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+				},
+				"itemSpacing": {
+					"type": "string",
+					"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
+				}
+			},
+			"required": ["bullet", "indent", "itemSpacing"],
+			"additionalProperties": false
+		},
+		"cover": {
+			"type": "object",
+			"properties": {
+				"enabled": {
+					"type": "boolean"
+				},
+				"logo": {
+					"type": ["string", "null"]
+				},
+				"showOrgName": {
+					"type": "boolean"
+				},
+				"showDate": {
+					"type": "boolean"
+				},
+				"showResponsible": {
+					"type": "boolean"
+				}
+			},
+			"required": ["enabled", "logo", "showOrgName", "showDate", "showResponsible"],
+			"additionalProperties": false
+		},
+		"header": {
+			"type": "object",
+			"properties": {
+				"left": {
+					"type": "string"
+				},
+				"right": {
+					"type": "string"
+				}
+			},
+			"required": ["left", "right"],
+			"additionalProperties": false
+		},
+		"footer": {
+			"type": "object",
+			"properties": {
+				"left": {
+					"type": "string"
+				},
+				"right": {
+					"type": "string"
+				}
+			},
+			"required": ["left", "right"],
+			"additionalProperties": false
+		},
+		"toc": {
+			"type": "object",
+			"properties": {
+				"enabled": {
+					"type": "boolean"
+				}
+			},
+			"required": ["enabled"],
+			"additionalProperties": false
+		},
+		"metadata": {
+			"type": "object",
+			"properties": {
+				"title": {
+					"type": "string"
+				},
+				"author": {
+					"type": "string"
+				},
+				"language": {
+					"type": "string"
+				}
+			},
+			"required": ["title", "author", "language"],
+			"additionalProperties": false
+		},
+		"docx": {
+			"type": "object",
+			"properties": {
+				"fallbackFont": {
+					"type": "string"
+				},
+				"useBuiltInHeadingStyles": {
+					"type": "boolean"
+				},
+				"highlightGaps": {
+					"type": "string"
+				}
+			},
+			"required": ["fallbackFont", "useBuiltInHeadingStyles", "highlightGaps"],
+			"additionalProperties": false
+		}
+	},
+	"required": [
+		"page",
+		"fonts",
+		"colors",
+		"headings",
+		"paragraph",
+		"list",
+		"cover",
+		"header",
+		"footer",
+		"toc",
+		"metadata",
+		"docx"
+	],
+	"additionalProperties": false
+}

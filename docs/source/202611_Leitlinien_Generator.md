@@ -55,14 +55,14 @@ Auswahlfragen vorab:
 
 Diese Leitlinie regelt die Nutzung von Werkzeugen basierend auf
 generativer Künstlicher Intelligenz (im folgenden “KI-Tools” genannt) in
-der Organisation *\[Name einfügen\]*. Die Leitlinie soll einen
+der Organisation _\[Name einfügen\]_. Die Leitlinie soll einen
 verantwortungsvollen, sicheren und ethischen Umgang mit KI-Tools in
 unserer Organisation gewährleisten, die Rechte betroffener Personen
 schützen und unsere Geschäftsgeheimnisse wahren. Unser Ziel ist es,
 gesetzliche Vorgaben einzuhalten, Risiken zu minimieren und KI-Tools
 transparent sowie verantwortungsvoll einzusetzen.
 
-*Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar*
+_Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar_
 
 - **Zweck der Nutzung:** Wenn wir in unserer Organisation KI-Tools
   nutzen, dann setzen wir sie dafür ein, die Mission unserer
@@ -95,7 +95,7 @@ transparent sowie verantwortungsvoll einzusetzen.
 
 Governance und Verantwortlichkeiten
 
-*Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar*
+_Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar_
 
 - Die Verantwortung für die Nutzung mithilfe eines KI-Tools generierten
   Inhalts (z.B. Bild, Text oder Code) übernehmen immer die jeweiligen
@@ -107,13 +107,13 @@ Governance und Verantwortlichkeiten
   Leistungsbewertung**,** Bewerber\*innen-Auswahl) treffen und
   kontrollieren Vorschläge und Texte aktiv, bevor wir ihnen folgen.
 
-*Auswahl, für eine dieser Varianten entscheiden:*
+_Auswahl, für eine dieser Varianten entscheiden:_
 
 - Bei agentischen KI-Funktionen, die eigenständig Aktionen ausführen –
   etwa Dateien anlegen, E-Mails selbstständig versenden oder externe
   Dienste ansprechen, sind wir besonders aufmerksam. Wir aktivieren
   solche Funktionen **nur**, nachdem wir die Abläufe und Zugriffsrechte
-  vorab mit *\[Rolle/Stelle*\] geklärt und ausreichende
+  vorab mit _\[Rolle/Stelle_\] geklärt und ausreichende
   Qualitätsstandards implementiert haben.
 
 - Agentische KI-Funktionen, die eigenständig Aktionen ausführen – etwa
@@ -127,19 +127,19 @@ Governance und Verantwortlichkeiten
 Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation
 geprüft haben.
 
-*Auswahl, mehrere Optionen möglich*
+_Auswahl, mehrere Optionen möglich_
 
 - Die Nutzung dieser Tools empfehlen wir.
 
-- Erlaubt ist nur die Nutzung dieser Tools *\[für den dienstlichen
-  Gebrauch / für die Nutzung im Ehrenamt\].*
+- Erlaubt ist nur die Nutzung dieser Tools _\[für den dienstlichen
+  Gebrauch / für die Nutzung im Ehrenamt\]._
 
-- Die Liste ist einsehbar unter *\[...\]*
+- Die Liste ist einsehbar unter _\[...\]_
 
-*Nur relevant, wenn unter Tool-Auswahl <u>nicht</u> “Erlaubt ist nur die
-Nutzung dieser Tools”:*
+_Nur relevant, wenn unter Tool-Auswahl <u>nicht</u> “Erlaubt ist nur die
+Nutzung dieser Tools”:_
 
-*Auswahl, für eine dieser Varianten entscheiden*
+_Auswahl, für eine dieser Varianten entscheiden_
 
 - Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann
   genutzt werden, wenn sie ein Impressum und eine eigene
@@ -147,7 +147,7 @@ Nutzung dieser Tools”:*
   Sprachmodellen sie arbeiten und wozu Daten genutzt werden.
 
 - Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann
-  genutzt werden, wenn eine Erlaubnis von *\[Rolle/Stelle\]* eingeholt
+  genutzt werden, wenn eine Erlaubnis von _\[Rolle/Stelle\]_ eingeholt
   wurde. Diese Ausnahmen werden dokumentiert.
 
 - Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen
@@ -156,7 +156,7 @@ Nutzung dieser Tools”:*
 
 Grundeinstellungen bei KI-Tools
 
-*Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar*
+_Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar_
 
 - Wenn KI-Tools auf einem dienstlichen Smartphone installiert werden
   oder auf einem privaten Smartphone für Zwecke der Organisation genutzt
@@ -176,7 +176,7 @@ Grundeinstellungen bei KI-Tools
 - Neue Verbindungen zu Festplatten, Cloud-Speichern, E-Mail, Kalendern,
   Datenbanken oder anderer Software (z. B. MCP-Connectoren, Plugins,
   Browser-Erweiterungen) richten wir nur nach Freigabe durch
-  *\[Rolle/Stelle\]* ein. Die freigegebenen Verbindungen führen wir in
+  _\[Rolle/Stelle\]_ ein. Die freigegebenen Verbindungen führen wir in
   einer Liste.
 
 - Wir nutzen nur Connectoren aus vertrauenswürdigen Quellen, also von
@@ -190,7 +190,7 @@ Urheberrecht, Datenschutz und Vertraulichkeit
 
 #### Datenschutz
 
-*Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar*
+_Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar_
 
 - Als allgemeine Leitlinie gilt: Alles, was wir nicht öffentlich ins
   Netz stellen dürfen, sollte auch nicht in KI-Tools eingegeben werden.
@@ -215,8 +215,8 @@ Urheberrecht, Datenschutz und Vertraulichkeit
   - Kombinationen aus indirekten Identifikatoren, die eine Person
     eindeutig identifizieren (z.B. Wohnort, Alter und Gender)
 
-  - *\[hier können weitere Beispiele, die zur Organisation passen, als
-    Freitext ergänzt werden\]*
+  - _\[hier können weitere Beispiele, die zur Organisation passen, als
+    Freitext ergänzt werden\]_
 
 - Das gilt insbesondere für besonders sensible Kategorien
   personenbezogener Daten, wie z.B. Gesundheitsdaten, biometrische
@@ -255,16 +255,16 @@ Urheberrecht, Datenschutz und Vertraulichkeit
 
 Vertraulichkeit
 
-*Default, kann man nicht abwählen:*
+_Default, kann man nicht abwählen:_
 
 - In KI-Tools teilen wir keine vertraulichen oder sicherheitskritischen
   Daten. Das betrifft z.B. Geschäftsgeheimnisse, interne
-  Strategie-Papiere, sensible Konversationen *\[Hier ggf. weitere Daten
-  ergänzen.\]*
+  Strategie-Papiere, sensible Konversationen _\[Hier ggf. weitere Daten
+  ergänzen.\]_
 
 Urheberrecht
 
-*Default, kann man nicht abwählen:*
+_Default, kann man nicht abwählen:_
 
 - Wir laden keine Materialien in KI-Tools, an denen andere die Rechte
   haben. Das gilt insbesondere für urheberrechtlich geschütztes
@@ -277,7 +277,7 @@ Urheberrecht
   denn dies kann gegen das Urheberrecht, aber auch gegen das Marken-
   oder Persönlichkeitsrecht verstoßen.
 
-*Auswahl, kann ab- oder angewählt werden*
+_Auswahl, kann ab- oder angewählt werden_
 
 - Wir sind umsichtig beim Hochladen und Weiterarbeiten von
   **Foto-Protokollen, Aufzeichnungen** z.B. Team- oder
@@ -285,7 +285,7 @@ Urheberrecht
   holen aktiv ihre Zustimmung ein, bevor wir Aufzeichnungen von ihnen
   mit KI-Tools teilen.
 
-*Auswahl, für eine dieser Varianten entscheiden:*
+_Auswahl, für eine dieser Varianten entscheiden:_
 
 - Bilder, Texte oder Videos, die mit KI-Tools generiert werden, sind
   urheberrechtlich nicht geschützt. Daher verwenden wir sie nur nach
@@ -296,13 +296,13 @@ Urheberrecht
 
 # Transparenz und Kennzeichnung
 
-*Auswahl, für eine dieser Varianten entscheiden:*
+_Auswahl, für eine dieser Varianten entscheiden:_
 
 - Wir kennzeichnen jede Form von mit KI-Tools generierten Informationen
   oder Ergebnissen, sowohl für die interne Nutzung als auch bei
   Veröffentlichungen.
 
-  - *optional:* Wir geben über die rechtliche Verpflichtung hinaus an
+  - _optional:_ Wir geben über die rechtliche Verpflichtung hinaus an
     geeigneten Stellen (Datenschutzinfos, Impressum, jeweilige Artikel)
     die generelle Art der KI-Nutzung an (z.B. Erstellung, Redaktion,
     Ko-Kreatives Arbeiten, Illustration).
@@ -310,15 +310,15 @@ Urheberrecht
 - Wir kennzeichnen jede Form von mit KI-Tools generierten Informationen
   oder Ergebnissen, wenn sie veröffentlicht werden.
 
-*Auswahl, für eine dieser Varianten entscheiden:*
+_Auswahl, für eine dieser Varianten entscheiden:_
 
 - Zur Kennzeichnung von KI-generierten Inhalten nutzen wir die von der
   EU zur Verfügung gestellten
   [<u>Icons</u>](https://digital-strategy.ec.europa.eu/de/policies/eu-icons-labelling-ai-generated-content).
 
-- *\[Eigene Regelung zur Kennzeichnung einfügen\]*
+- _\[Eigene Regelung zur Kennzeichnung einfügen\]_
 
-*Auswahl, für eine dieser Varianten entscheiden:*
+_Auswahl, für eine dieser Varianten entscheiden:_
 
 - Wir kennzeichnen entsprechend des EU AI Acts (Artikel 50, Absatz 4)
   DeepFakes (fotorealistische Bilder, Videos, Audios).
@@ -326,7 +326,7 @@ Urheberrecht
 - Wir verzichten auf die Erstellung von DeepFakes (fotorealistische
   Bilder, Videos, Audios) gemäß des EU AI Acts.
 
-*Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar:*
+_Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar:_
 
 - Wenn wir selbst KI-Tools anderen zu Verfügung stellen: In der direkten
   automatisierten Interaktion mit Nutzer\*innen durch z.B. Chatbots
@@ -343,13 +343,13 @@ Urheberrecht
 
 # Bildung und Sensibilisierung
 
-*Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar*
+_Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar_
 
 - Wir fördern die kontinuierliche Fortbildung unserer Mitarbeitenden im
   Umgang mit KI-Tools.
 
-- Eine Fortbildung zu KI-Tools ist für alle Mitarbeitenden *\[einmal pro
-  Jahr\]* verpflichtend.
+- Eine Fortbildung zu KI-Tools ist für alle Mitarbeitenden _\[einmal pro
+  Jahr\]_ verpflichtend.
 
 - Wir sensibilisieren unsere Mitarbeitenden für die ethischen und
   sozialen Auswirkungen der Arbeit mit KI-Tools, z.B. Risiken für die
@@ -362,7 +362,7 @@ Urheberrecht
 
 Ethik / Ressourcenschonung / Umweltschutz
 
-*Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar*
+_Auswahl, jeder Punkt ist einzeln anwähl- oder abwählbar_
 
 - Wir sind uns bewusst, dass die Nutzung von KI-Tools ressourcenintensiv
   ist und wägen den Einsatz ab.
@@ -420,4 +420,4 @@ Ethik / Ressourcenschonung / Umweltschutz
 - Mehr zu Anonymisierung:
   [<u>https://civic-data.de/machen/werkstattboxen/anonymisierung/praxisanleitung/</u>](https://civic-data.de/machen/werkstattboxen/anonymisierung/praxisanleitung/)
 
-- 
+-

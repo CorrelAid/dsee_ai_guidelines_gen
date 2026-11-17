@@ -1,0 +1,16 @@
+{
+	"app.title": "KI-Leitlinien-Generator",
+	"nav.intro": "Start",
+	"nav.setup": "Fragen vorab",
+	"nav.review": "Prüfen",
+	"nav.download": "Herunterladen",
+	"nav.links": "Weiterführende Links",
+	"badge.legal": "Pflicht",
+	"badge.recommended": "Empfohlen",
+	"action.restart": "Neu beginnen",
+	"action.resetSection": "Abschnitt zurücksetzen",
+	"action.append": "Ergänzen",
+	"action.addItem": "Eintrag hinzufügen",
+	"help.summary": "Warum ist das wichtig?",
+	"preview.toggle": "Vorschau"
+}

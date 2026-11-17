@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=../content.schema.json
+# STARTER CONTENT (supervisor) — Stream C replaces this with the full port of the source text.
+meta:
+  id: ki-leitlinien
+  version: 0.1.0
+  locale: de
+  documentTitle: "Leitlinie zur Nutzung generativer KI – {{orgName}}"
+  disclaimer: "Dieser Entwurf ist keine Rechtsberatung. Bitte prüft ihn gemeinsam mit eurem Team und lasst rechtliche Fragen fachkundig klären."
+  footerNote: "Erstellt mit dem KI-Leitlinien-Generator von CorrelAid, Version {{version}}"
+
+variables:
+  - id: orgName
+    label: Name der Organisation
+    type: text
+    required: true
+    gapLabel: Name der Organisation
+  - id: responsibleRole
+    label: Welche Rolle/Stelle ist für Entscheidungen im Bereich KI zuständig?
+    type: text
+    required: true
+    placeholder: z. B. Geschäftsführung, KI-Beauftragte
+    gapLabel: Rolle/Stelle
+  - id: genderStyle
+    label: Wie soll in der Leitlinie gegendert werden?
+    type: radio
+    default: star
+    options:
+      - { value: star, label: "Sternchen (Partner*innen)" }
+      - { value: colon, label: "Doppelpunkt (Partner:innen)" }
+      - { value: binary, label: "Binär (Partnerinnen und Partner)" }
+  - id: date
+    label: Tag der Erstellung / letzten Aktualisierung
+    type: date
+    default: today
+
+sections:
+  - id: praeambel
+    title: Präambel
+    intro: >-
+      Diese Leitlinie regelt die Nutzung von Werkzeugen basierend auf generativer Künstlicher
+      Intelligenz (im Folgenden „KI-Tools“ genannt) in der Organisation {{orgName}}.
+    blocks:
+      - id: zweck
+        type: toggle
+        default: true
+        text: "**Zweck der Nutzung:** Wenn wir in unserer Organisation KI-Tools nutzen, dann setzen wir sie dafür ein, die Mission unserer Organisation voranzubringen."
+      - id: transparenz
+        type: toggle
+        default: true
+        text: "**Transparenz und Wahrhaftigkeit:** Wir gehen sowohl intern als auch öffentlich und gegenüber {{g:Partner*innen|Partnerinnen und Partnern}} transparent mit unserer Nutzung von KI-Tools um."
+
+  - id: grundregeln
+    title: Grundregeln
+    subsections:
+      - id: tools
+        title: Auswahl von KI-Tools
+        blocks:
+          - id: liste
+            type: fixed
+            reason: recommended
+            text: Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
+          - id: liste-optionen
+            type: anyOf
+            default: [empfohlen]
+            variants:
+              - id: empfohlen
+                text: Die Nutzung dieser Tools empfehlen wir.
+              - id: nur-liste
+                text: Erlaubt ist nur die Nutzung dieser Tools {{input:zweck}}.
+                inputs:
+                  zweck:
+                    type: select
+                    label: Zweck
+                    options:
+                      - für den dienstlichen Gebrauch
+                      - für die Nutzung im Ehrenamt
+              - id: link
+                text: Die Liste ist einsehbar unter {{input:url}}.
+                inputs:
+                  url: { type: url, label: Link zur Tool-Liste }
+          - id: weitere-tools
+            type: oneOf
+            when: { notSelected: grundregeln.liste-optionen.nur-liste }
+            default: impressum
+            variants:
+              - id: impressum
+                text: Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann genutzt werden, wenn sie ein Impressum und eine eigene Datenschutzerklärung haben.
+              - id: erlaubnis
+                text: Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann genutzt werden, wenn eine Erlaubnis von {{responsibleRole}} eingeholt wurde. Diese Ausnahmen werden dokumentiert.
+              - id: frei
+                text: Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen genutzt werden. Es ist keine Absprache oder Dokumentation erforderlich.
+
+  - id: datenschutz
+    title: Urheberrecht, Datenschutz und Vertraulichkeit
+    navTitle: Datenschutz & Co.
+    subsections:
+      - id: datenschutz
+        title: Datenschutz
+        blocks:
+          - id: avv
+            type: toggle
+            default: true
+            text: In KI-Tools, mit denen wir keinen Auftragsverarbeitungsvertrag (AVV) abgeschlossen haben, teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
+            children:
+              - id: beispiele
+                type: list
+                allowCustom: true
+                customLabel: Weiteres Beispiel
+                items:
+                  - { id: namen, text: Namen und Adressen }
+                  - { id: email, text: E-Mail-Adressen }
+      - id: vertraulichkeit
+        title: Vertraulichkeit
+        blocks:
+          - id: daten
+            type: fixed
+            reason: recommended
+            appendLabel: Weitere vertrauliche Daten
+            text: In KI-Tools teilen wir keine vertraulichen oder sicherheitskritischen Daten. Das betrifft z. B. Geschäftsgeheimnisse, interne Strategie-Papiere, sensible Konversationen{{append}}.
+
+links:
+  - title: "IdeeQuadrat: Wie Du wirksame KI-Leitlinien in Teams und Organisationen der Sozialwirtschaft erarbeiten kannst"
+    url: https://www.ideequadrat.org/ki-leitlinien-sozialwirtschaft-erarbeiten/
+    group: Prozess
+
+ui:
+  intro: |
+    Willkommen beim Generator für KI-Leitlinien von CorrelAid!
+
+    Am Ende erhaltet ihr euren Entwurf für eine Leitlinie als PDF oder Word-Dokument.
