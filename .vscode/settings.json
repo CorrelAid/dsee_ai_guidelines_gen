@@ -1,0 +1,6 @@
+{
+	"yaml.schemas": {
+		"./content.schema.json": ["content/de.yaml", "tests/fixtures/content/*.yaml"],
+		"./theme.schema.json": ["theme/theme.yaml"]
+	}
+}
