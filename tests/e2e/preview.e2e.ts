@@ -38,3 +38,22 @@ test.describe('block preview', () => {
 		await expect(preview).toContainText(/Leitlinie/);
 	});
 });
+
+test('clicking a card text selects it for the preview but does not toggle it', async ({ page }) => {
+	await page.goto('/abschnitt/datenschutz/');
+	const box = page.getByRole('checkbox', { name: 'Kategorien bilden', exact: true });
+	const before = await box.isChecked();
+	await page
+		.getByRole('main')
+		.getByText(/Informationen, die für statistische Auswertungen wertvoll/)
+		.click();
+	await expect(box).toBeChecked({ checked: before });
+	// the block is selected: with the default (on) it's highlighted in the preview
+	if (before) {
+		const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+		await expect(preview.locator('.is-selected')).toContainText('statistische Auswertungen');
+	}
+	// the checkbox itself still toggles
+	await box.click();
+	await expect(box).toBeChecked({ checked: !before });
+});

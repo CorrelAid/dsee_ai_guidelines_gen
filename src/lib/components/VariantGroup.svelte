@@ -60,7 +60,7 @@
 					value={o.id}
 					checked={isOn}
 					aria-labelledby={o.label ? undefined : hasInputs ? tid : undefined}
-					aria-describedby={o.label && hasInputs ? tid : undefined}
+					aria-describedby={o.label ? tid : undefined}
 					onchange={(e) => choose(o, e.currentTarget.checked)}
 				/>
 				<div class="body">
@@ -74,6 +74,11 @@
 								appendKey={okey}
 								onfill={() => choose(o, true)}
 							/>
+						</div>
+					{:else if o.label}
+						<!-- text only describes the option; clicking it selects the card for the preview -->
+						<div id={tid} class="text">
+							<CardText {rich} owner={okey} appendKey={okey} phrasing />
 						</div>
 					{:else}
 						<label id={tid} for={cid} class="text">

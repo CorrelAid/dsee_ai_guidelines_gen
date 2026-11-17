@@ -28,7 +28,8 @@ import {
 const SELECTED_BLOCK = 'Zweck der Nutzung';
 // accessible name = variant label (its text contains an inline <select>, so it isn't part of the label)
 const NUR_LISTE = /Nur diese Tools erlaubt/;
-const WEITERE_TOOLS_IMPRESSUM = /Impressum und eine eigene Datenschutzerklärung/;
+// accessible name = option title; its text is the description
+const WEITERE_TOOLS_IMPRESSUM = /Erlaubt bei Impressum und Transparenz/;
 
 const squash = (s: string) => s.replace(/[\s­-]+/g, '');
 

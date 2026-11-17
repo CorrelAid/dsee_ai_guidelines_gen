@@ -47,9 +47,17 @@
 		/>
 	</div>
 {:else}
-	<label id={tid} for={cid} class="text" class:off={!on}>
-		<CardText {rich} owner={key} appendKey={key} {disabled} phrasing />
-	</label>
+	<!-- only the checkbox and its title toggle; clicking the text just selects the card for the preview.
+	     Without a title the text is the checkbox's label (accessible name). -->
+	{#if block.label}
+		<div id={tid} class="text" class:off={!on}>
+			<CardText {rich} owner={key} appendKey={key} {disabled} phrasing />
+		</div>
+	{:else}
+		<label id={tid} for={cid} class="text" class:off={!on}>
+			<CardText {rich} owner={key} appendKey={key} {disabled} phrasing />
+		</label>
+	{/if}
 {/if}
 
 <style>
@@ -72,7 +80,5 @@
 	}
 	.off {
 		color: var(--color-muted);
-		text-decoration: line-through;
-		text-decoration-color: var(--color-border-strong);
 	}
 </style>
