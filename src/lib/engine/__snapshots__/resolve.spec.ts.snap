@@ -1,0 +1,2935 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`resolve snapshots (engine-basic × settings) > all-defaults 1`] = `
+{
+  "body": [
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Präambel",
+        },
+      ],
+      "id": "praeambel",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Diese Leitlinie gilt für Beispiel e.V. in ",
+        },
+        {
+          "label": "Region",
+          "src": {
+            "field": "region",
+            "ref": "region",
+            "step": "setup",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "praeambel#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "Zweck:",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": " Wir arbeiten mit Partner*innen zusammen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.zweck",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Verantwortlich ist ",
+                },
+                {
+                  "label": "Rolle/Stelle",
+                  "src": {
+                    "field": "responsibleRole",
+                    "ref": "responsibleRole",
+                    "step": "setup",
+                  },
+                  "t": "gap",
+                },
+                {
+                  "t": "text",
+                  "v": ". Das betrifft z. B. Namen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.pflicht",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Grundregeln",
+        },
+      ],
+      "id": "regeln",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Auswahl von KI-Tools",
+        },
+      ],
+      "id": "regeln/tools",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Regeln zur ",
+        },
+        {
+          "c": [
+            {
+              "t": "text",
+              "v": "Tool-Liste",
+            },
+          ],
+          "href": "https://example.org",
+          "t": "link",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "regeln/tools#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir stellen eine Liste bereit.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.liste",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Die Nutzung dieser Tools empfehlen wir.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.empfohlen",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Weitere Tools brauchen ein Impressum.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.weitere.impressum",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Neue Tools prüfen wir einmal pro Jahr.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.pruefung",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Die Prüfung wird dokumentiert.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.pruefung-detail",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Kanäle",
+        },
+      ],
+      "id": "regeln/kanaele",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                },
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "sozialen Medien",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Immer sichtbar",
+        },
+      ],
+      "id": "regeln/immer",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Dieser Abschnitt bleibt stehen.",
+        },
+      ],
+      "src": "regeln/immer#intro",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Datenschutz",
+        },
+      ],
+      "id": "datenschutz",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Personenbezogene Daten",
+        },
+      ],
+      "id": "datenschutz/daten",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Namen und Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.namen",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "E-Mail-Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.email",
+                },
+              ],
+              "t": "ul",
+            },
+          ],
+          "src": "datenschutz.avv",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Bildung",
+        },
+      ],
+      "id": "bildung",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir bilden uns weiter.",
+        },
+      ],
+      "src": "bildung#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "erster Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "zweiter Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir schulen alle ",
+        },
+        {
+          "label": "Häufigkeit",
+          "src": {
+            "field": "haeufigkeit",
+            "ref": "bildung.schulung",
+            "step": "bildung",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "bildung.schulung",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Schulungen finden in Präsenz statt.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Sie dauern einen Tag.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Thema Recht.",
+        },
+      ],
+      "src": "bildung.themen.recht",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Weitere Themen sind möglich.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen-extra",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Material:",
+        },
+      ],
+      "src": "bildung.material",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Folien",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.folien",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Videos",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.videos",
+        },
+      ],
+      "t": "ul",
+    },
+  ],
+  "frame": {
+    "configId": "engine-test",
+    "configVersion": "1.2.0",
+    "date": "2026-11-17",
+    "dateDisplay": "17.11.2026",
+    "disclaimer": [
+      {
+        "t": "text",
+        "v": "Keine Rechtsberatung.",
+      },
+    ],
+    "footerNote": [
+      {
+        "t": "text",
+        "v": "Erstellt mit dem Generator, Version 1.2.0",
+      },
+    ],
+    "language": "de-DE",
+    "orgName": "Beispiel e.V.",
+    "responsibleRole": null,
+    "title": [
+      {
+        "t": "text",
+        "v": "Leitlinie – Beispiel e.V.",
+      },
+    ],
+  },
+  "issues": [
+    {
+      "kind": "gap",
+      "label": "Region",
+      "src": {
+        "field": "region",
+        "ref": "region",
+        "step": "setup",
+      },
+    },
+    {
+      "kind": "gap",
+      "label": "Rolle/Stelle",
+      "src": {
+        "field": "responsibleRole",
+        "ref": "responsibleRole",
+        "step": "setup",
+      },
+    },
+    {
+      "kind": "gap",
+      "label": "Häufigkeit",
+      "src": {
+        "field": "haeufigkeit",
+        "ref": "bildung.schulung",
+        "step": "bildung",
+      },
+    },
+  ],
+}
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > all-defaults 2`] = `
+"## Präambel
+Diese Leitlinie gilt für Beispiel e.V. in [Region].
+- Zweck: Wir arbeiten mit Partner*innen zusammen.
+- Verantwortlich ist [Rolle/Stelle]. Das betrifft z. B. Namen.
+## Grundregeln
+### Auswahl von KI-Tools
+Regeln zur Tool-Liste.
+- Wir stellen eine Liste bereit.
+- Die Nutzung dieser Tools empfehlen wir.
+- Weitere Tools brauchen ein Impressum.
+- Neue Tools prüfen wir einmal pro Jahr.
+- Die Prüfung wird dokumentiert.
+### Kanäle
+- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien.
+### Immer sichtbar
+Dieser Abschnitt bleibt stehen.
+## Datenschutz
+### Personenbezogene Daten
+- Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
+  - Namen und Adressen
+  - E-Mail-Adressen
+## Bildung
+Wir bilden uns weiter.
+- erster Punkt
+- zweiter Punkt
+Wir schulen alle [Häufigkeit].
+Schulungen finden in Präsenz statt.
+Sie dauern einen Tag.
+Thema Recht.
+- Weitere Themen sind möglich.
+Material:
+- Folien
+- Videos"
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > all-off 1`] = `
+{
+  "body": [
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Präambel",
+        },
+      ],
+      "id": "praeambel",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Diese Leitlinie gilt für ",
+        },
+        {
+          "label": "Name der Organisation",
+          "src": {
+            "field": "orgName",
+            "ref": "orgName",
+            "step": "setup",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": " in ",
+        },
+        {
+          "label": "Region",
+          "src": {
+            "field": "region",
+            "ref": "region",
+            "step": "setup",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "praeambel#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Verantwortlich ist ",
+                },
+                {
+                  "label": "Rolle/Stelle",
+                  "src": {
+                    "field": "responsibleRole",
+                    "ref": "responsibleRole",
+                    "step": "setup",
+                  },
+                  "t": "gap",
+                },
+                {
+                  "t": "text",
+                  "v": ". Das betrifft z. B. Namen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.pflicht",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Grundregeln",
+        },
+      ],
+      "id": "regeln",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Auswahl von KI-Tools",
+        },
+      ],
+      "id": "regeln/tools",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Regeln zur ",
+        },
+        {
+          "c": [
+            {
+              "t": "text",
+              "v": "Tool-Liste",
+            },
+          ],
+          "href": "https://example.org",
+          "t": "link",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "regeln/tools#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir stellen eine Liste bereit.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.liste",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Weitere Tools dürfen frei genutzt werden.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.weitere.frei",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Immer sichtbar",
+        },
+      ],
+      "id": "regeln/immer",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Dieser Abschnitt bleibt stehen.",
+        },
+      ],
+      "src": "regeln/immer#intro",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Bildung",
+        },
+      ],
+      "id": "bildung",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir bilden uns weiter.",
+        },
+      ],
+      "src": "bildung#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "erster Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "zweiter Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir schulen alle ",
+        },
+        {
+          "label": "Häufigkeit",
+          "src": {
+            "field": "haeufigkeit",
+            "ref": "bildung.schulung",
+            "step": "bildung",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "bildung.schulung",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Schulungen finden online statt.",
+        },
+      ],
+      "src": "bildung.format.online",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Weitere Themen sind möglich.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen-extra",
+        },
+      ],
+      "t": "ul",
+    },
+  ],
+  "frame": {
+    "configId": "engine-test",
+    "configVersion": "1.2.0",
+    "date": "2026-01-05",
+    "dateDisplay": "05.01.2026",
+    "disclaimer": [
+      {
+        "t": "text",
+        "v": "Keine Rechtsberatung.",
+      },
+    ],
+    "footerNote": null,
+    "language": "de-DE",
+    "orgName": null,
+    "responsibleRole": null,
+    "title": [
+      {
+        "t": "text",
+        "v": "Leitlinie – ",
+      },
+      {
+        "label": "Name der Organisation",
+        "src": {
+          "field": "orgName",
+          "ref": "orgName",
+          "step": "setup",
+        },
+        "t": "gap",
+      },
+    ],
+  },
+  "issues": [
+    {
+      "kind": "gap",
+      "label": "Name der Organisation",
+      "src": {
+        "field": "orgName",
+        "ref": "orgName",
+        "step": "setup",
+      },
+    },
+    {
+      "kind": "gap",
+      "label": "Region",
+      "src": {
+        "field": "region",
+        "ref": "region",
+        "step": "setup",
+      },
+    },
+    {
+      "kind": "gap",
+      "label": "Rolle/Stelle",
+      "src": {
+        "field": "responsibleRole",
+        "ref": "responsibleRole",
+        "step": "setup",
+      },
+    },
+    {
+      "kind": "gap",
+      "label": "Häufigkeit",
+      "src": {
+        "field": "haeufigkeit",
+        "ref": "bildung.schulung",
+        "step": "bildung",
+      },
+    },
+    {
+      "count": 0,
+      "kind": "minmax",
+      "max": 2,
+      "min": 1,
+      "ref": "regeln.optionen",
+      "src": {
+        "ref": "regeln.optionen",
+        "step": "regeln",
+      },
+    },
+  ],
+}
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > all-off 2`] = `
+"## Präambel
+Diese Leitlinie gilt für [Name der Organisation] in [Region].
+- Verantwortlich ist [Rolle/Stelle]. Das betrifft z. B. Namen.
+## Grundregeln
+### Auswahl von KI-Tools
+Regeln zur Tool-Liste.
+- Wir stellen eine Liste bereit.
+- Weitere Tools dürfen frei genutzt werden.
+### Immer sichtbar
+Dieser Abschnitt bleibt stehen.
+## Bildung
+Wir bilden uns weiter.
+- erster Punkt
+- zweiter Punkt
+Wir schulen alle [Häufigkeit].
+Schulungen finden online statt.
+- Weitere Themen sind möglich."
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
+{
+  "body": [
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Präambel",
+        },
+      ],
+      "id": "praeambel",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Diese Leitlinie gilt für Alles **an** e.V. in Süd.",
+        },
+      ],
+      "src": "praeambel#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "Zweck:",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": " Wir arbeiten mit Partnerinnen und Partnern zusammen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.zweck",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "Umsicht:",
+                    },
+                  ],
+                  "t": "italic",
+                },
+                {
+                  "t": "text",
+                  "v": " Stand 31.12.2026.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.umsicht",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Verantwortlich ist KI-Beauftragte. Das betrifft z. B. Namen, Kontodaten.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.pflicht",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Grundregeln",
+        },
+      ],
+      "id": "regeln",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Auswahl von KI-Tools",
+        },
+      ],
+      "id": "regeln/tools",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Regeln zur ",
+        },
+        {
+          "c": [
+            {
+              "t": "text",
+              "v": "Tool-Liste",
+            },
+          ],
+          "href": "https://example.org",
+          "t": "link",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "regeln/tools#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir stellen eine Liste bereit.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.liste",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Die Nutzung dieser Tools empfehlen wir.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.empfohlen",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Erlaubt ist nur die Nutzung dieser Tools für den dienstlichen Gebrauch.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.nur-liste",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Die Liste ist einsehbar unter https://example.org/[a](b).",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.link",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Kanäle",
+        },
+      ],
+      "id": "regeln/kanaele",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                },
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "sozialen Medien",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": ". Wir nutzen KI für Druckwerke.",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Druckwerke werden gekennzeichnet.",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "regeln.print-hinweis",
+                },
+              ],
+              "t": "ul",
+            },
+          ],
+          "src": "regeln.kanal",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Leerer Abschnitt",
+        },
+      ],
+      "id": "regeln/leer",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Optionaler Punkt.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optional",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Immer sichtbar",
+        },
+      ],
+      "id": "regeln/immer",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Dieser Abschnitt bleibt stehen.",
+        },
+      ],
+      "src": "regeln/immer#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Noch ein optionaler Punkt.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optional-zwei",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Datenschutz",
+        },
+      ],
+      "id": "datenschutz",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Personenbezogene Daten",
+        },
+      ],
+      "id": "datenschutz/daten",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Namen und Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.namen",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "E-Mail-Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.email",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Fotos",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.fotos",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Mitgliedsnummern **nicht fett** {{orgName}} [a](b)",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele",
+                },
+              ],
+              "t": "ul",
+            },
+          ],
+          "src": "datenschutz.avv",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Besonders schützen wir:",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Gesundheitsdaten",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.kategorien.gesundheit",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Daten von Schülerinnen und Schülern",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.kategorien.minderjaehrige",
+                },
+              ],
+              "t": "ul",
+            },
+          ],
+          "src": "datenschutz.kategorien",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir teilen Daten nur nach Rücksprache.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "datenschutz.allgemein",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Bildung",
+        },
+      ],
+      "id": "bildung",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir bilden uns weiter.",
+        },
+      ],
+      "src": "bildung#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "erster Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "zweiter Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir schulen alle monatlich.",
+        },
+      ],
+      "src": "bildung.schulung",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Schulungen finden in Präsenz statt.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Sie dauern einen Tag.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Thema Recht.",
+        },
+      ],
+      "src": "bildung.themen.recht",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Thema Technik.",
+        },
+      ],
+      "src": "bildung.themen.technik",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Weitere Themen sind möglich.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen-extra",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir verwenden die binäre Form.",
+        },
+      ],
+      "src": "bildung.binaer-hinweis",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Monatliche Schulungen sind Pflicht.",
+        },
+      ],
+      "src": "bildung.monatlich",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Material:",
+        },
+      ],
+      "src": "bildung.material",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Folien",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.folien",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Videos",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.videos",
+        },
+      ],
+      "t": "ul",
+    },
+  ],
+  "frame": {
+    "configId": "engine-test",
+    "configVersion": "1.2.0",
+    "date": "2026-12-31",
+    "dateDisplay": "31.12.2026",
+    "disclaimer": [
+      {
+        "t": "text",
+        "v": "Keine Rechtsberatung.",
+      },
+    ],
+    "footerNote": [
+      {
+        "t": "text",
+        "v": "Erstellt mit dem Generator, Version 1.2.0",
+      },
+    ],
+    "language": "de-DE",
+    "orgName": "Alles **an** e.V.",
+    "responsibleRole": "KI-Beauftragte",
+    "title": [
+      {
+        "t": "text",
+        "v": "Leitlinie – Alles **an** e.V.",
+      },
+    ],
+  },
+  "issues": [
+    {
+      "count": 3,
+      "kind": "minmax",
+      "max": 2,
+      "min": 1,
+      "ref": "regeln.optionen",
+      "src": {
+        "ref": "regeln.optionen",
+        "step": "regeln",
+      },
+    },
+    {
+      "a": "datenschutz.allgemein",
+      "b": "datenschutz.avv",
+      "kind": "conflict",
+      "message": "Widerspricht der AVV-Regel.",
+      "src": {
+        "ref": "datenschutz.allgemein",
+        "step": "datenschutz",
+      },
+    },
+  ],
+}
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > everything-on 2`] = `
+"## Präambel
+Diese Leitlinie gilt für Alles **an** e.V. in Süd.
+- Zweck: Wir arbeiten mit Partnerinnen und Partnern zusammen.
+- Umsicht: Stand 31.12.2026.
+- Verantwortlich ist KI-Beauftragte. Das betrifft z. B. Namen, Kontodaten.
+## Grundregeln
+### Auswahl von KI-Tools
+Regeln zur Tool-Liste.
+- Wir stellen eine Liste bereit.
+- Die Nutzung dieser Tools empfehlen wir.
+- Erlaubt ist nur die Nutzung dieser Tools für den dienstlichen Gebrauch.
+- Die Liste ist einsehbar unter https://example.org/[a](b).
+### Kanäle
+- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien. Wir nutzen KI für Druckwerke.
+  - Druckwerke werden gekennzeichnet.
+### Leerer Abschnitt
+- Optionaler Punkt.
+### Immer sichtbar
+Dieser Abschnitt bleibt stehen.
+- Noch ein optionaler Punkt.
+## Datenschutz
+### Personenbezogene Daten
+- Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
+  - Namen und Adressen
+  - E-Mail-Adressen
+  - Fotos
+  - Mitgliedsnummern **nicht fett** {{orgName}} [a](b)
+- Besonders schützen wir:
+  - Gesundheitsdaten
+  - Daten von Schülerinnen und Schülern
+- Wir teilen Daten nur nach Rücksprache.
+## Bildung
+Wir bilden uns weiter.
+- erster Punkt
+- zweiter Punkt
+Wir schulen alle monatlich.
+Schulungen finden in Präsenz statt.
+Sie dauern einen Tag.
+Thema Recht.
+Thema Technik.
+- Weitere Themen sind möglich.
+Wir verwenden die binäre Form.
+Monatliche Schulungen sind Pflicht.
+Material:
+- Folien
+- Videos"
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > nur-liste 1`] = `
+{
+  "body": [
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Präambel",
+        },
+      ],
+      "id": "praeambel",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Diese Leitlinie gilt für Verein Nord in Nord.",
+        },
+      ],
+      "src": "praeambel#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "Zweck:",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": " Wir arbeiten mit Partner:innen zusammen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.zweck",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Verantwortlich ist Geschäftsführung. Das betrifft z. B. Namen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.pflicht",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Grundregeln",
+        },
+      ],
+      "id": "regeln",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Auswahl von KI-Tools",
+        },
+      ],
+      "id": "regeln/tools",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Regeln zur ",
+        },
+        {
+          "c": [
+            {
+              "t": "text",
+              "v": "Tool-Liste",
+            },
+          ],
+          "href": "https://example.org",
+          "t": "link",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "regeln/tools#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir stellen eine Liste bereit.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.liste",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Die Nutzung dieser Tools empfehlen wir.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.empfohlen",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Erlaubt ist nur die Nutzung dieser Tools für das Ehrenamt.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.nur-liste",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Kanäle",
+        },
+      ],
+      "id": "regeln/kanaele",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                },
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "sozialen Medien",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Immer sichtbar",
+        },
+      ],
+      "id": "regeln/immer",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Dieser Abschnitt bleibt stehen.",
+        },
+      ],
+      "src": "regeln/immer#intro",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Datenschutz",
+        },
+      ],
+      "id": "datenschutz",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Personenbezogene Daten",
+        },
+      ],
+      "id": "datenschutz/daten",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Namen und Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.namen",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "E-Mail-Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.email",
+                },
+              ],
+              "t": "ul",
+            },
+          ],
+          "src": "datenschutz.avv",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Bildung",
+        },
+      ],
+      "id": "bildung",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir bilden uns weiter.",
+        },
+      ],
+      "src": "bildung#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "erster Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "zweiter Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir schulen alle ",
+        },
+        {
+          "label": "Häufigkeit",
+          "src": {
+            "field": "haeufigkeit",
+            "ref": "bildung.schulung",
+            "step": "bildung",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "bildung.schulung",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Schulungen finden in Präsenz statt.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Sie dauern einen Tag.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Thema Recht.",
+        },
+      ],
+      "src": "bildung.themen.recht",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Weitere Themen sind möglich.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen-extra",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Monatliche Schulungen sind Pflicht.",
+        },
+      ],
+      "src": "bildung.monatlich",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Material:",
+        },
+      ],
+      "src": "bildung.material",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Folien",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.folien",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Videos",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.videos",
+        },
+      ],
+      "t": "ul",
+    },
+  ],
+  "frame": {
+    "configId": "engine-test",
+    "configVersion": "1.2.0",
+    "date": "2026-11-17",
+    "dateDisplay": "17.11.2026",
+    "disclaimer": [
+      {
+        "t": "text",
+        "v": "Keine Rechtsberatung.",
+      },
+    ],
+    "footerNote": [
+      {
+        "t": "text",
+        "v": "Erstellt mit dem Generator, Version 1.2.0",
+      },
+    ],
+    "language": "de-DE",
+    "orgName": "Verein Nord",
+    "responsibleRole": "Geschäftsführung",
+    "title": [
+      {
+        "t": "text",
+        "v": "Leitlinie – Verein Nord",
+      },
+    ],
+  },
+  "issues": [
+    {
+      "kind": "gap",
+      "label": "Häufigkeit",
+      "src": {
+        "field": "haeufigkeit",
+        "ref": "bildung.schulung",
+        "step": "bildung",
+      },
+    },
+  ],
+}
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > nur-liste 2`] = `
+"## Präambel
+Diese Leitlinie gilt für Verein Nord in Nord.
+- Zweck: Wir arbeiten mit Partner:innen zusammen.
+- Verantwortlich ist Geschäftsführung. Das betrifft z. B. Namen.
+## Grundregeln
+### Auswahl von KI-Tools
+Regeln zur Tool-Liste.
+- Wir stellen eine Liste bereit.
+- Die Nutzung dieser Tools empfehlen wir.
+- Erlaubt ist nur die Nutzung dieser Tools für das Ehrenamt.
+### Kanäle
+- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien.
+### Immer sichtbar
+Dieser Abschnitt bleibt stehen.
+## Datenschutz
+### Personenbezogene Daten
+- Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
+  - Namen und Adressen
+  - E-Mail-Adressen
+## Bildung
+Wir bilden uns weiter.
+- erster Punkt
+- zweiter Punkt
+Wir schulen alle [Häufigkeit].
+Schulungen finden in Präsenz statt.
+Sie dauern einen Tag.
+Thema Recht.
+- Weitere Themen sind möglich.
+Monatliche Schulungen sind Pflicht.
+Material:
+- Folien
+- Videos"
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > old-version 1`] = `
+{
+  "body": [
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Präambel",
+        },
+      ],
+      "id": "praeambel",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Diese Leitlinie gilt für Altverein in ",
+        },
+        {
+          "label": "Region",
+          "src": {
+            "field": "region",
+            "ref": "region",
+            "step": "setup",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "praeambel#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "Zweck:",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": " Wir arbeiten mit Partner*innen zusammen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.zweck",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "Umsicht:",
+                    },
+                  ],
+                  "t": "italic",
+                },
+                {
+                  "t": "text",
+                  "v": " Stand 17.11.2026.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.umsicht",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Verantwortlich ist Vorstand. Das betrifft z. B. Namen, Spendenquittungen.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "praeambel.pflicht",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Grundregeln",
+        },
+      ],
+      "id": "regeln",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Auswahl von KI-Tools",
+        },
+      ],
+      "id": "regeln/tools",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Regeln zur ",
+        },
+        {
+          "c": [
+            {
+              "t": "text",
+              "v": "Tool-Liste",
+            },
+          ],
+          "href": "https://example.org",
+          "t": "link",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "regeln/tools#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir stellen eine Liste bereit.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.liste",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Die Nutzung dieser Tools empfehlen wir.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.empfohlen",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Erlaubt ist nur die Nutzung dieser Tools für das Ehrenamt.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.optionen.nur-liste",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Kanäle",
+        },
+      ],
+      "id": "regeln/kanaele",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                },
+                {
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "sozialen Medien",
+                    },
+                  ],
+                  "t": "bold",
+                },
+                {
+                  "t": "text",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Immer sichtbar",
+        },
+      ],
+      "id": "regeln/immer",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Dieser Abschnitt bleibt stehen.",
+        },
+      ],
+      "src": "regeln/immer#intro",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Datenschutz",
+        },
+      ],
+      "id": "datenschutz",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Personenbezogene Daten",
+        },
+      ],
+      "id": "datenschutz/daten",
+      "level": 3,
+      "t": "heading",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Namen und Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.namen",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "E-Mail-Adressen",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele.email",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Vereinsakten",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "datenschutz.beispiele",
+                },
+              ],
+              "t": "ul",
+            },
+          ],
+          "src": "datenschutz.avv",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Bildung",
+        },
+      ],
+      "id": "bildung",
+      "level": 2,
+      "t": "heading",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir bilden uns weiter.",
+        },
+      ],
+      "src": "bildung#intro",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "erster Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "zweiter Punkt",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Wir schulen alle ",
+        },
+        {
+          "label": "Häufigkeit",
+          "src": {
+            "field": "haeufigkeit",
+            "ref": "bildung.schulung",
+            "step": "bildung",
+          },
+          "t": "gap",
+        },
+        {
+          "t": "text",
+          "v": ".",
+        },
+      ],
+      "src": "bildung.schulung",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Schulungen finden in Präsenz statt.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Sie dauern einen Tag.",
+        },
+      ],
+      "src": "bildung.format.praesenz",
+      "t": "p",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Thema Recht.",
+        },
+      ],
+      "src": "bildung.themen.recht",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Weitere Themen sind möglich.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen-extra",
+        },
+      ],
+      "t": "ul",
+    },
+    {
+      "c": [
+        {
+          "t": "text",
+          "v": "Material:",
+        },
+      ],
+      "src": "bildung.material",
+      "t": "p",
+    },
+    {
+      "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Folien",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.folien",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Videos",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.material.videos",
+        },
+      ],
+      "t": "ul",
+    },
+  ],
+  "frame": {
+    "configId": "engine-test",
+    "configVersion": "1.2.0",
+    "date": "2026-11-17",
+    "dateDisplay": "17.11.2026",
+    "disclaimer": [
+      {
+        "t": "text",
+        "v": "Keine Rechtsberatung.",
+      },
+    ],
+    "footerNote": [
+      {
+        "t": "text",
+        "v": "Erstellt mit dem Generator, Version 1.2.0",
+      },
+    ],
+    "language": "de-DE",
+    "orgName": "Altverein",
+    "responsibleRole": "Vorstand",
+    "title": [
+      {
+        "t": "text",
+        "v": "Leitlinie – Altverein",
+      },
+    ],
+  },
+  "issues": [
+    {
+      "kind": "gap",
+      "label": "Region",
+      "src": {
+        "field": "region",
+        "ref": "region",
+        "step": "setup",
+      },
+    },
+    {
+      "kind": "gap",
+      "label": "Häufigkeit",
+      "src": {
+        "field": "haeufigkeit",
+        "ref": "bildung.schulung",
+        "step": "bildung",
+      },
+    },
+  ],
+}
+`;
+
+exports[`resolve snapshots (engine-basic × settings) > old-version 2`] = `
+"## Präambel
+Diese Leitlinie gilt für Altverein in [Region].
+- Zweck: Wir arbeiten mit Partner*innen zusammen.
+- Umsicht: Stand 17.11.2026.
+- Verantwortlich ist Vorstand. Das betrifft z. B. Namen, Spendenquittungen.
+## Grundregeln
+### Auswahl von KI-Tools
+Regeln zur Tool-Liste.
+- Wir stellen eine Liste bereit.
+- Die Nutzung dieser Tools empfehlen wir.
+- Erlaubt ist nur die Nutzung dieser Tools für das Ehrenamt.
+### Kanäle
+- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien.
+### Immer sichtbar
+Dieser Abschnitt bleibt stehen.
+## Datenschutz
+### Personenbezogene Daten
+- Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
+  - Namen und Adressen
+  - E-Mail-Adressen
+  - Vereinsakten
+## Bildung
+Wir bilden uns weiter.
+- erster Punkt
+- zweiter Punkt
+Wir schulen alle [Häufigkeit].
+Schulungen finden in Präsenz statt.
+Sie dauern einen Tag.
+Thema Recht.
+- Weitere Themen sind möglich.
+Material:
+- Folien
+- Videos"
+`;
