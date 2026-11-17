@@ -4,9 +4,9 @@ meta:
   id: ki-leitlinien
   version: 0.1.0
   locale: de
-  documentTitle: "Leitlinie zur Nutzung generativer KI – {{orgName}}"
-  disclaimer: "Dieser Entwurf ist keine Rechtsberatung. Bitte prüft ihn gemeinsam mit eurem Team und lasst rechtliche Fragen fachkundig klären."
-  footerNote: "Erstellt mit dem KI-Leitlinien-Generator von CorrelAid, Version {{version}}"
+  documentTitle: 'Leitlinie zur Nutzung generativer KI – {{orgName}}'
+  disclaimer: 'Dieser Entwurf ist keine Rechtsberatung. Bitte prüft ihn gemeinsam mit eurem Team und lasst rechtliche Fragen fachkundig klären.'
+  footerNote: 'Erstellt mit dem KI-Leitlinien-Generator von CorrelAid, Version {{version}}'
 
 variables:
   - id: orgName
@@ -25,9 +25,9 @@ variables:
     type: radio
     default: star
     options:
-      - { value: star, label: "Sternchen (Partner*innen)" }
-      - { value: colon, label: "Doppelpunkt (Partner:innen)" }
-      - { value: binary, label: "Binär (Partnerinnen und Partner)" }
+      - { value: star, label: 'Sternchen (Partner*innen)' }
+      - { value: colon, label: 'Doppelpunkt (Partner:innen)' }
+      - { value: binary, label: 'Binär (Partnerinnen und Partner)' }
   - id: date
     label: Tag der Erstellung / letzten Aktualisierung
     type: date
@@ -43,11 +43,11 @@ sections:
       - id: zweck
         type: toggle
         default: true
-        text: "**Zweck der Nutzung:** Wenn wir in unserer Organisation KI-Tools nutzen, dann setzen wir sie dafür ein, die Mission unserer Organisation voranzubringen."
+        text: '**Zweck der Nutzung:** Wenn wir in unserer Organisation KI-Tools nutzen, dann setzen wir sie dafür ein, die Mission unserer Organisation voranzubringen.'
       - id: transparenz
         type: toggle
         default: true
-        text: "**Transparenz und Wahrhaftigkeit:** Wir gehen sowohl intern als auch öffentlich und gegenüber {{g:Partner*innen|Partnerinnen und Partnern}} transparent mit unserer Nutzung von KI-Tools um."
+        text: '**Transparenz und Wahrhaftigkeit:** Wir gehen sowohl intern als auch öffentlich und gegenüber {{g:Partner*innen|Partnerinnen und Partnern}} transparent mit unserer Nutzung von KI-Tools um.'
 
   - id: grundregeln
     title: Grundregeln
@@ -100,7 +100,7 @@ sections:
           - id: avv
             type: toggle
             default: true
-            text: In KI-Tools, mit denen wir keinen Auftragsverarbeitungsvertrag (AVV) abgeschlossen haben, teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
+            text: 'In KI-Tools, mit denen wir keinen Auftragsverarbeitungsvertrag (AVV) abgeschlossen haben, teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:'
             children:
               - id: beispiele
                 type: list
@@ -119,7 +119,7 @@ sections:
             text: In KI-Tools teilen wir keine vertraulichen oder sicherheitskritischen Daten. Das betrifft z. B. Geschäftsgeheimnisse, interne Strategie-Papiere, sensible Konversationen{{append}}.
 
 links:
-  - title: "IdeeQuadrat: Wie Du wirksame KI-Leitlinien in Teams und Organisationen der Sozialwirtschaft erarbeiten kannst"
+  - title: 'IdeeQuadrat: Wie Du wirksame KI-Leitlinien in Teams und Organisationen der Sozialwirtschaft erarbeiten kannst'
     url: https://www.ideequadrat.org/ki-leitlinien-sozialwirtschaft-erarbeiten/
     group: Prozess
 
