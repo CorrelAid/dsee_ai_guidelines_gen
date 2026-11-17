@@ -6,30 +6,38 @@
  *
  * Path format:
  *   "<section>.<block>.<field>"            block (ids are unique per section, subsections are not part of the path)
- *   "<section>.<block>.<variant>.<field>"  variant / list item
+ *   "<section>.<block>.<option>.<field>"   option
  *   "<section>.<field>", "<section>/<subsection>.<field>"
  *   "variables.<id>.<field>", "meta.<field>", "links[<i>].<field>", "ui.<key>"
  */
-import type { Block, Condition, ContentConfig, Input, Section } from '#lib/schema/content.ts';
-import { walkBlocks } from '#lib/engine/compile.ts';
+import {
+	isChoice,
+	type Block,
+	type ContentConfig,
+	type Field,
+	type Section
+} from '#lib/schema/content.ts';
+import { compileCondition, walkBlocks } from '#lib/engine/compile.ts';
+import { checkOperators, conditionRefs } from '#lib/engine/conditions.ts';
 import { findConditionCycle } from '#lib/engine/resolve.ts';
+import {
+	BUILTIN_PLACEHOLDERS,
+	GENDER_RE,
+	scanPlaceholders,
+	toInput,
+	variablePlaceholders
+} from '#lib/engine/placeholders.ts';
 
 export interface ContentError {
-	/** e.g. "grundregeln.weitere-tools.when" */
+	/** e.g. "grundregeln.weitere-tools.onlyIf" */
 	path: string;
 	message: string;
 }
 
 // ---------- helpers ----------
 
-/** Same token syntax as tokenize.ts. */
-const TOKEN_RE = /\{\{([^{}]*)\}\}/g;
-const VAR_RE = /^[a-zA-Z][a-zA-Z0-9]*$/;
-/** Variables that are always available besides the declared ones. */
-const BUILTIN_VARS = new Set(['version']);
-
 /**
- * Raw gender forms that must be written as {{g:star|binary}} (G12).
+ * Raw gender forms that must be written as {Partner*innen|Partnerinnen und Partner} (G12).
  * A letter must precede the marker so Markdown emphasis like "**in**" is not flagged.
  */
 const RAW_GENDER: { re: RegExp; what: string }[] = [
@@ -42,26 +50,6 @@ const RAW_GENDER: { re: RegExp; what: string }[] = [
 /** Variable whose option labels demonstrate the raw forms; exempt from the gender lint. */
 const GENDER_STYLE_VAR = 'genderStyle';
 
-/** Local ref walker (stream B owns conditionRefs; this avoids depending on its implementation). */
-function refsOf(cond: Condition, out = { selection: [] as string[], values: [] as string[] }) {
-	if ('selected' in cond) out.selection.push(cond.selected);
-	else if ('notSelected' in cond) out.selection.push(cond.notSelected);
-	else if ('equals' in cond) out.values.push(cond.equals.ref);
-	else if ('all' in cond) cond.all.forEach((c) => refsOf(c, out));
-	else if ('any' in cond) cond.any.forEach((c) => refsOf(c, out));
-	else if ('not' in cond) refsOf(cond.not, out);
-	return out;
-}
-
-/** Collects equals clauses with their values, for option checks. */
-function equalsOf(cond: Condition, out: { ref: string; value: unknown }[] = []) {
-	if ('equals' in cond) out.push(cond.equals);
-	else if ('all' in cond) cond.all.forEach((c) => equalsOf(c, out));
-	else if ('any' in cond) cond.any.forEach((c) => equalsOf(c, out));
-	else if ('not' in cond) equalsOf(cond.not, out);
-	return out;
-}
-
 function duplicates(ids: string[]): string[] {
 	const seen = new Set<string>();
 	const dup = new Set<string>();
@@ -72,28 +60,24 @@ function duplicates(ids: string[]): string[] {
 interface TextSpec {
 	path: string;
 	text: string;
-	/** tokenized texts can use tokens; other strings (labels, help) are only linted */
+	/** tokenized texts can use placeholders; other strings (labels, help) are only linted */
 	tokens: boolean;
-	/** inputs usable via {{input:x}} in this text; undefined = none allowed */
-	inputs?: Record<string, Input>;
+	/** block or option text: local inputs and [+Label] are allowed */
+	local?: boolean;
 }
 
 /** Every human-readable string in the config, with its path. */
 function collectTexts(config: ContentConfig): TextSpec[] {
 	const out: TextSpec[] = [];
-	const add = (
-		path: string,
-		text: string | undefined,
-		tokens = false,
-		inputs?: TextSpec['inputs']
-	) => {
-		if (text !== undefined) out.push({ path, text, tokens, inputs });
+	const add = (path: string, text: string | undefined, tokens = false, local = false) => {
+		if (text !== undefined) out.push({ path, text, tokens, local });
 	};
-	const addInputs = (base: string, inputs: Record<string, Input> | undefined) => {
-		for (const [id, inp] of Object.entries(inputs ?? {})) {
-			add(`${base}.inputs.${id}.label`, inp.label);
-			add(`${base}.inputs.${id}.placeholder`, inp.placeholder);
-			inp.options?.forEach((o, i) => add(`${base}.inputs.${id}.options[${i}]`, o));
+	const addFields = (base: string, fields: Record<string, Field> | undefined) => {
+		for (const [label, f] of Object.entries(fields ?? {})) {
+			const input = toInput(label, f);
+			input.options?.forEach((o, i) => add(`${base}.fields.${label}[${i}]`, o));
+			add(`${base}.fields.${label}.default`, input.default);
+			add(`${base}.fields.${label}.example`, input.example);
 		}
 	};
 
@@ -105,8 +89,8 @@ function collectTexts(config: ContentConfig): TextSpec[] {
 	for (const v of config.variables) {
 		const p = `variables.${v.id}`;
 		add(`${p}.label`, v.label);
-		add(`${p}.gapLabel`, v.gapLabel);
 		add(`${p}.placeholder`, v.placeholder);
+		add(`${p}.example`, v.example);
 		add(`${p}.help`, v.help);
 		// the gender-style choice shows the raw forms on purpose ("Sternchen (Partner*innen)")
 		if (v.id !== GENDER_STYLE_VAR)
@@ -127,20 +111,18 @@ function collectTexts(config: ContentConfig): TextSpec[] {
 		for (const { block: b } of walkBlocks(s)) {
 			const p = `${s.id}.${b.id}`;
 			add(`${p}.label`, b.label);
-			add(`${p}.text`, b.text, true, b.inputs ?? {});
+			add(`${p}.text`, b.text, true, true);
 			add(`${p}.help`, b.help);
-			add(`${p}.customLabel`, b.customLabel);
-			add(`${p}.appendLabel`, b.appendLabel);
-			add(`${p}.whenReason`, b.whenReason);
-			add(`${p}.conflictMessage`, b.conflictMessage);
-			addInputs(p, b.inputs);
-			for (const v of b.variants ?? []) {
-				add(`${p}.${v.id}.label`, v.label);
-				add(`${p}.${v.id}.text`, v.text, true, v.inputs ?? {});
-				add(`${p}.${v.id}.help`, v.help);
-				addInputs(`${p}.${v.id}`, v.inputs);
+			addFields(p, b.fields);
+			if (isChoice(b)) {
+				add(`${p}.allowCustom`, b.allowCustom);
+				for (const o of b.options) {
+					add(`${p}.${o.id}.label`, o.label);
+					add(`${p}.${o.id}.text`, o.text, true, true);
+					add(`${p}.${o.id}.help`, o.help);
+					addFields(`${p}.${o.id}`, o.fields);
+				}
 			}
-			for (const it of b.items ?? []) add(`${p}.${it.id}.text`, it.text, true);
 		}
 	}
 
@@ -153,22 +135,27 @@ function collectTexts(config: ContentConfig): TextSpec[] {
 	return out;
 }
 
+const refList = (r: string | string[] | undefined): string[] =>
+	r === undefined ? [] : Array.isArray(r) ? r : [r];
+
 // ---------- validation ----------
 
 export function validateContent(config: ContentConfig): ContentError[] {
 	const errors: ContentError[] = [];
 	const err = (path: string, message: string) => errors.push({ path, message });
+	const vars = variablePlaceholders(config);
 
 	// --- id uniqueness ---
 	for (const id of duplicates(config.sections.map((s) => s.id)))
 		err(id, `section id "${id}" is used more than once`);
 	for (const id of duplicates(config.variables.map((v) => v.id)))
 		err(`variables.${id}`, `variable id "${id}" is used more than once`);
+	for (const s of config.sections)
+		if (config.variables.some((v) => v.id === s.id))
+			err(s.id, `section id "${s.id}" is also a variable id`);
 
-	/** selectable refs: "s.b" → block, "s.b.v" → variant/item */
+	/** selectable refs: "s.b" → block, "s.b.o" → option */
 	const selectable = new Set<string>();
-	/** input paths for equals: "s.b.input", "s.b.v.input" */
-	const inputPaths = new Map<string, Input>();
 	const blocks: { section: Section; block: Block; path: string }[] = [];
 
 	for (const s of config.sections) {
@@ -186,14 +173,11 @@ export function validateContent(config: ContentConfig): ContentError[] {
 			const p = `${s.id}.${b.id}`;
 			blocks.push({ section: s, block: b, path: p });
 			selectable.add(p);
-			const subIds = [...(b.variants ?? []), ...(b.items ?? [])].map((x) => x.id);
-			for (const id of duplicates(subIds))
-				err(`${p}.${id}`, `variant/item id "${id}" is used more than once in block "${p}"`);
-			for (const id of subIds) selectable.add(`${p}.${id}`);
-			for (const [id, inp] of Object.entries(b.inputs ?? {})) inputPaths.set(`${p}.${id}`, inp);
-			for (const v of b.variants ?? [])
-				for (const [id, inp] of Object.entries(v.inputs ?? {}))
-					inputPaths.set(`${p}.${v.id}.${id}`, inp);
+			if (!isChoice(b)) continue;
+			const optionIds = b.options.map((x) => x.id);
+			for (const id of duplicates(optionIds))
+				err(`${p}.${id}`, `option id "${id}" is used more than once in block "${p}"`);
+			for (const id of optionIds) selectable.add(`${p}.${id}`);
 		}
 	}
 
@@ -201,32 +185,29 @@ export function validateContent(config: ContentConfig): ContentError[] {
 
 	// --- per block ---
 	for (const { block: b, path: p } of blocks) {
-		const variantIds = new Set((b.variants ?? []).map((v) => v.id));
+		const own = (ref: string) => ref === p || ref.startsWith(`${p}.`);
 
-		if (b.when) {
-			const { selection, values } = refsOf(b.when);
-			for (const ref of selection)
+		// conditions: shorthand refs must be selectable; `when` refs selectable or a variable
+		for (const key of ['onlyIf', 'hiddenIf'] as const)
+			for (const ref of refList(b[key]))
 				if (!selectable.has(ref))
 					err(
-						`${p}.when`,
-						`unknown ref "${ref}" (expected "section.block" or "section.block.variant")`
+						`${p}.${key}`,
+						`unknown ref "${ref}" (expected "section.block" or "section.block.option")`
 					);
-				else if (ref === p || ref.startsWith(`${p}.`))
-					err(`${p}.when`, `block refers to itself ("${ref}")`);
-			for (const ref of values)
-				if (!variables.has(ref) && !inputPaths.has(ref))
+				else if (own(ref)) err(`${p}.${key}`, `block refers to itself ("${ref}")`);
+		if (b.when !== undefined) {
+			for (const ref of conditionRefs(b.when))
+				if (!selectable.has(ref) && !variables.has(ref))
 					err(
 						`${p}.when`,
-						`equals.ref "${ref}" is neither a variable nor a declared input ("section.block[.variant].input")`
+						`unknown ref "${ref}" in {"var": …} (expected "section.block", "section.block.option" or a variable id)`
 					);
-			for (const eq of equalsOf(b.when)) {
-				const opts =
-					variables.get(eq.ref)?.options?.map((o) => o.value) ?? inputPaths.get(eq.ref)?.options;
-				if (opts && !opts.includes(String(eq.value)))
-					err(
-						`${p}.when`,
-						`equals value "${eq.value}" is not an option of "${eq.ref}" (${opts.join(', ')})`
-					);
+				else if (own(ref)) err(`${p}.when`, `block refers to itself ("${ref}")`);
+			try {
+				checkOperators(b.when);
+			} catch (e) {
+				err(`${p}.when`, `invalid JSON Logic: ${(e as Error).message}`);
 			}
 		}
 
@@ -235,45 +216,49 @@ export function validateContent(config: ContentConfig): ContentError[] {
 			else if (ref === p) err(`${p}.conflictsWith`, 'block conflicts with itself');
 		}
 
-		if (b.type === 'oneOf' && typeof b.default === 'string' && !variantIds.has(b.default))
-			err(`${p}.default`, `default "${b.default}" is not a variant of this block`);
-		if (b.type === 'anyOf' && Array.isArray(b.default)) {
-			for (const d of b.default)
-				if (!variantIds.has(d))
-					err(`${p}.default`, `default "${d}" is not a variant of this block`);
-			for (const d of duplicates(b.default))
+		// defaults
+		if (isChoice(b) && b.default !== undefined) {
+			const ids = new Set(b.options.map((o) => o.id));
+			const defaults = Array.isArray(b.default) ? b.default : [b.default];
+			for (const d of defaults)
+				if (!ids.has(d)) err(`${p}.default`, `default "${d}" is not an option of this block`);
+			for (const d of duplicates(defaults))
 				err(`${p}.default`, `default "${d}" is listed more than once`);
 		}
 
-		if (b.type === 'anyOf') {
-			const n = b.variants?.length ?? 0;
-			if (b.min !== undefined && b.max !== undefined && b.min > b.max)
-				err(`${p}.min`, `min (${b.min}) is greater than max (${b.max})`);
-			if (b.max !== undefined && b.max > n)
-				err(`${p}.max`, `max (${b.max}) is greater than the number of variants (${n})`);
-			if (b.min !== undefined && b.min > n)
-				err(`${p}.min`, `min (${b.min}) is greater than the number of variants (${n})`);
-		}
-
-		if (b.whenFalse === 'disable' && !b.whenReason?.trim())
-			err(`${p}.whenReason`, 'whenFalse: disable needs a whenReason');
-		if (b.whenFalse && !b.when) err(`${p}.whenFalse`, 'whenFalse without when has no effect');
-
-		for (const [base, inputs] of [
-			[p, b.inputs] as const,
-			...(b.variants ?? []).map((v) => [`${p}.${v.id}`, v.inputs] as const)
-		])
-			for (const [id, inp] of Object.entries(inputs ?? {})) {
-				if (inp.type === 'select' && !inp.options?.length)
-					err(`${base}.inputs.${id}.options`, 'select input needs options');
-				if (inp.type !== 'select' && inp.options)
-					err(`${base}.inputs.${id}.options`, 'options are only allowed on select inputs');
-				if (
-					inp.type === 'select' &&
-					inp.default !== undefined &&
-					!inp.options?.includes(String(inp.default))
-				)
-					err(`${base}.inputs.${id}.default`, `default "${inp.default}" is not one of the options`);
+		// fields: each entry must belong to a [Label] in its texts
+		const scopes: {
+			base: string;
+			fields?: Record<string, Field>;
+			texts: (string | undefined)[];
+		}[] = [
+			{
+				base: p,
+				fields: b.fields,
+				texts: [b.text, ...(isChoice(b) ? b.options.map((o) => o.text) : [])]
+			},
+			...(isChoice(b)
+				? b.options.map((o) => ({ base: `${p}.${o.id}`, fields: o.fields, texts: [o.text] }))
+				: [])
+		];
+		for (const { base, fields, texts } of scopes)
+			for (const [label, f] of Object.entries(fields ?? {})) {
+				const path = `${base}.fields.${label}`;
+				if (vars.has(label)) {
+					err(path, `"${label}" is a variable placeholder; it can't have fields`);
+					continue;
+				}
+				const used = texts.some((t) =>
+					scanPlaceholders(t ?? '', vars).some((x) => x.kind === 'input' && x.label === label)
+				);
+				if (!used) err(path, `no "[${label}]" in the text, so this field is never used`);
+				const input = toInput(label, f);
+				if (input.type === 'select' && !input.options?.length)
+					err(path, 'a dropdown (type select) needs options');
+				if (input.type !== 'select' && input.options)
+					err(path, 'options are only allowed for dropdowns (type select)');
+				if (input.options && input.default !== undefined && !input.options.includes(input.default))
+					err(`${path}.default`, `default "${input.default}" is not one of the options`);
 			}
 	}
 
@@ -295,6 +280,18 @@ export function validateContent(config: ContentConfig): ContentError[] {
 			!/^\d{4}-\d{2}-\d{2}$/.test(v.default)
 		)
 			err(`${p}.default`, `date default must be "today" or yyyy-mm-dd, got "${v.default}"`);
+		if (v.placeholder !== undefined) {
+			const ph = v.placeholder.trim();
+			if (/[[\]]/.test(ph) || ph.startsWith('+'))
+				err(`${p}.placeholder`, 'write the placeholder without brackets, e.g. "Rolle/Stelle"');
+			else if (ph in BUILTIN_PLACEHOLDERS) err(`${p}.placeholder`, `"[${ph}]" is built in`);
+			else if (
+				config.variables
+					.slice(0, config.variables.indexOf(v))
+					.some((o) => o.placeholder?.trim() === ph)
+			)
+				err(`${p}.placeholder`, `placeholder "[${ph}]" is used by more than one variable`);
+		}
 	}
 
 	// --- migrations ---
@@ -305,40 +302,56 @@ export function validateContent(config: ContentConfig): ContentError[] {
 			err(`meta.migrations.renamed.${from}`, `renamed id "${from}" still exists in the config`);
 	}
 
-	// --- texts: tokens + gender lint ---
+	// --- texts: placeholders + gender lint ---
 	for (const t of collectTexts(config)) {
-		// lint the raw string with all {{…}} tokens blanked out
-		const bare = t.text.replace(TOKEN_RE, ' ');
+		// lint the raw string with all gender tokens blanked out
+		const bare = t.text.replace(GENDER_RE, ' ');
 		for (const { re, what } of RAW_GENDER) {
 			const m = re.exec(bare);
 			if (m)
 				err(
 					t.path,
-					`raw gender form ${what} in "…${bare.slice(Math.max(0, m.index - 15), m.index + 15).trim()}…"; use {{g:Partner*innen|Partnerinnen und Partner}}`
+					`raw gender form ${what} in "…${bare.slice(Math.max(0, m.index - 15), m.index + 15).trim()}…"; use {Partner*innen|Partnerinnen und Partner}`
 				);
 		}
 		if (!t.tokens) continue;
 
 		let appends = 0;
-		for (const [, body] of t.text.matchAll(TOKEN_RE)) {
-			const s = body.trim();
-			if (s === 'append') appends++;
-			else if (s.startsWith('input:')) {
-				const id = s.slice('input:'.length);
-				if (!t.inputs)
-					err(t.path, `{{input:${id}}} is not allowed here (inputs only in block or variant text)`);
-				else if (!(id in t.inputs))
-					err(t.path, `{{input:${id}}} is not declared in this block's/variant's inputs`);
-			} else if (VAR_RE.test(s) && !variables.has(s) && !BUILTIN_VARS.has(s))
-				err(t.path, `{{${s}}} is not a declared variable`);
+		const labelsBySlug = new Map<string, string>();
+		for (const ph of scanPlaceholders(bare, vars)) {
+			if (ph.kind === 'append') {
+				appends++;
+				if (!t.local) err(t.path, `"${ph.raw}" is only allowed in block or option texts`);
+				else if (!ph.label) err(t.path, `"${ph.raw}" needs a label, e.g. [+Weitere Beispiele]`);
+			} else if (ph.kind === 'input') {
+				if (!t.local)
+					err(
+						t.path,
+						`"${ph.raw}" is not a variable placeholder (${[...vars.keys()].map((k) => `[${k}]`).join(', ')}); inputs are only allowed in block or option texts`
+					);
+				else if (!ph.id) err(t.path, `"${ph.raw}" needs letters or digits in its label`);
+				else {
+					const other = labelsBySlug.get(ph.id);
+					if (other !== undefined && other !== ph.label)
+						err(t.path, `"[${other}]" and "${ph.raw}" are too similar; use one spelling`);
+					labelsBySlug.set(ph.id, ph.label);
+				}
+			}
 		}
-		if (appends > 1) err(t.path, `{{append}} may appear at most once per text (found ${appends})`);
+		if (appends > 1) err(t.path, `[+…] may appear at most once per text (found ${appends})`);
 	}
 
 	// Cycle check needs resolvable refs, so only run it on otherwise valid content.
 	if (errors.length === 0) {
 		const cycle = findConditionCycle(config);
-		if (cycle) err(`${cycle[0]}.when`, `cyclic condition: ${cycle.join(' → ')}`);
+		if (cycle) {
+			const first = blocks.find((x) => x.path === cycle[0])?.block;
+			const key = first?.when !== undefined ? 'when' : first?.onlyIf ? 'onlyIf' : 'hiddenIf';
+			err(
+				`${cycle[0]}.${first && compileCondition(first) ? key : 'children'}`,
+				`cyclic condition: ${cycle.join(' → ')}`
+			);
+		}
 	}
 
 	return errors;
