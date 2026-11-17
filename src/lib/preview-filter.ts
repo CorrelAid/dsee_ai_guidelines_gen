@@ -74,3 +74,15 @@ export function plainText(list: DocBlock[]): string {
 		.join(' ')
 		.trim();
 }
+
+/** The part of `body` belonging to one section: its heading up to the next section heading. */
+export function sectionBody(body: DocBlock[], sectionId: string): DocBlock[] {
+	const start = body.findIndex((b) => b.t === 'heading' && b.level === 2 && b.id === sectionId);
+	if (start < 0) return [];
+	const rest = body.slice(start + 1);
+	const end = rest.findIndex((b) => b.t === 'heading' && b.level === 2);
+	return [body[start], ...(end < 0 ? rest : rest.slice(0, end))];
+}
+
+/** True if a `data-src` value belongs to one of `refs` (the block or anything nested in it). */
+export const srcMatches = (src: string | undefined, refs: string[]): boolean => matches(src, refs);

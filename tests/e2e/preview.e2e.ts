@@ -1,4 +1,4 @@
-/** The preview shows only the selected block (section steps) or the document frame (setup). */
+/** The preview shows the current section with the selected block highlighted, or the frame (setup). */
 import { expect, test } from '@playwright/test';
 import { ui } from './helpers.ts';
 
@@ -11,18 +11,23 @@ test.describe('block preview', () => {
 		await page.goto('/abschnitt/grundregeln/');
 		const preview = page.getByRole('complementary', { name: ui['preview.title'] });
 		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
-		await expect(preview).toContainText(NUR_LISTE_TEXT);
-		await expect(preview).not.toContainText(OTHER_BLOCK_TEXT);
+		// whole section is shown, the selected block is highlighted
+		await expect(preview).toContainText(OTHER_BLOCK_TEXT);
+		await expect(preview.locator('.is-selected')).toContainText(NUR_LISTE_TEXT);
+		await expect(preview.locator('.is-selected')).not.toContainText(OTHER_BLOCK_TEXT);
+		// and only this section
+		await expect(preview).not.toContainText('Präambel');
 		await expect(preview.getByRole('link', { name: ui['preview.full'] })).toHaveAttribute(
 			'href',
 			/pruefen/
 		);
 	});
 
-	test('section step: hint before any selection', async ({ page }) => {
+	test('section step: whole section before any selection', async ({ page }) => {
 		await page.goto('/abschnitt/grundregeln/');
 		const preview = page.getByRole('complementary', { name: ui['preview.title'] });
-		await expect(preview).toContainText(ui['preview.hint']);
+		await expect(preview).toContainText(OTHER_BLOCK_TEXT);
+		await expect(preview.locator('.is-selected')).toHaveCount(0);
 	});
 
 	test('setup step: preview shows the document title', async ({ page }) => {

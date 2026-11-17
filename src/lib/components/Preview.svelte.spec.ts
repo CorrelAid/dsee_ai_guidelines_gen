@@ -37,6 +37,11 @@ const config: ContentConfig = {
 					]
 				}
 			]
+		},
+		{
+			id: 'z',
+			title: 'Anderer Abschnitt',
+			blocks: [{ id: 'x', type: 'toggle', default: true, text: 'Text aus anderem Abschnitt' }]
 		}
 	],
 	links: [],
@@ -48,7 +53,7 @@ function setup() {
 		configId: 'test',
 		configVersion: '1.0.0',
 		variables: { orgName: '', responsibleRole: '', genderStyle: 'star', date: '2026-11-17' },
-		selections: { 's.eins': true, 's.zwei': true, 's.aus': false, 's.pick': 'b' },
+		selections: { 's.eins': true, 's.zwei': true, 's.aus': false, 's.pick': 'b', 'z.x': true },
 		inputs: {},
 		customItems: {},
 		appends: {},
@@ -59,45 +64,47 @@ function setup() {
 	return new Map<unknown, unknown>([[APP_CONTEXT, store]]);
 }
 
+const selectedText = (root: Element) =>
+	[...root.querySelectorAll('.is-selected')].map((e) => e.textContent ?? '').join(' ');
+
 describe('Preview', () => {
 	beforeEach(() => focus.clear());
 
-	it('shows only the selected toggle with its section heading', async () => {
-		focus.select('s', 's.zwei');
+	it('shows the whole current section, not other sections', async () => {
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
+		await expect.element(screen.getByText('Text des ersten Bausteins').first()).toBeInTheDocument();
 		await expect
 			.element(screen.getByText('Text des zweiten Bausteins').first())
 			.toBeInTheDocument();
-		expect(screen.container.textContent).not.toContain('Text des ersten Bausteins');
-		await expect
-			.element(screen.getByText('Abschnitt', { exact: true }).first())
-			.toBeInTheDocument();
+		await expect.element(screen.getByText('Variante B').first()).toBeInTheDocument();
+		const text = screen.container.textContent ?? '';
+		expect(text).not.toContain('Text aus anderem Abschnitt');
+		expect(text).not.toContain('Ausgeschalteter Text');
+		expect(text).not.toContain('Variante A');
+		expect(screen.container.querySelectorAll('.is-selected')).toHaveLength(0);
 	});
 
-	it('shows the chosen variant of an option block', async () => {
+	it('highlights the selected block', async () => {
+		focus.select('s', 's.zwei');
+		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
+		await expect.poll(() => selectedText(screen.container)).toContain('Text des zweiten Bausteins');
+		expect(selectedText(screen.container)).not.toContain('Text des ersten');
+	});
+
+	it('highlights the chosen variant of an option block', async () => {
 		focus.select('s', 's.pick');
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
-		await expect.element(screen.getByText('Variante B').first()).toBeInTheDocument();
-		expect(screen.container.textContent).not.toContain('Variante A');
-		expect(screen.container.textContent).not.toContain('Text des ersten');
+		await expect.poll(() => selectedText(screen.container)).toContain('Variante B');
 	});
 
-	it('shows a note for a block that is switched off', async () => {
+	it('notes a selected block that is switched off, still showing the section', async () => {
 		focus.select('s', 's.aus');
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
 		await expect
 			.element(screen.getByText('Dieser Baustein ist nicht in eurer Leitlinie enthalten.').first())
 			.toBeInTheDocument();
-		expect(screen.container.textContent).not.toContain('Ausgeschalteter Text');
-	});
-
-	it('shows a hint and the first active block when nothing is selected', async () => {
-		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
-		await expect
-			.element(screen.getByText('Wählt einen Baustein aus, um seine Vorschau zu sehen.').first())
-			.toBeInTheDocument();
 		await expect.element(screen.getByText('Text des ersten Bausteins').first()).toBeInTheDocument();
-		expect(screen.container.textContent).not.toContain('Text des zweiten');
+		expect(screen.container.textContent).not.toContain('Ausgeschalteter Text');
 	});
 
 	it('shows the document frame on the setup step', async () => {

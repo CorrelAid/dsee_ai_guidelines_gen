@@ -1,5 +1,5 @@
 <!--
-  Live preview. Shows only the selected block of the current step (with its section heading);
+  Live preview. Shows the current section; the selected block is highlighted and scrolled into view;
   on the setup step the document frame. Desktop: sticky panel. Mobile (≤ 768px): hidden behind a
   toggle button that opens a Bits UI Dialog.
 -->
@@ -8,7 +8,14 @@
 	import { Debounced } from 'runed';
 	import { resolve } from '$app/paths';
 	import type { DocModel } from '#lib/model.ts';
-	import { filterBody, inlineText, plainText } from '#lib/preview-filter.ts';
+	import {
+		blockRefs,
+		filterBody,
+		inlineText,
+		plainText,
+		sectionBody,
+		srcMatches
+	} from '#lib/preview-filter.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { focus } from '#lib/state/focus.svelte.ts';
 	import { indexBlocks } from '#lib/state/keys.ts';
@@ -26,56 +33,74 @@
 
 	const index = $derived(indexBlocks(app.content.config));
 	const section = $derived(app.content.config.sections.find((s) => s.id === step));
-	const picked = $derived(focus.get(step));
-
-	/** Default when nothing is selected: first block of the section that is part of the document. */
-	const fallback = $derived.by(() => {
-		const doc = app.result.doc;
-		if (!doc || !section) return null;
-		for (const [ref, info] of index)
-			if (info.section === section.id && filterBody(doc.body, index, ref).length) return ref;
-		return null;
+	const picked = $derived.by(() => {
+		const p = focus.get(step);
+		return p && index.has(p) ? p : null;
 	});
-	const ref = $derived(picked && index.has(picked) ? picked : fallback);
-	const hint = $derived(section !== undefined && !picked);
+	/** the selected block and everything nested in it */
+	const selRefs = $derived(picked ? blockRefs(index, picked) : []);
+	/** output of the selected block alone (empty when it's switched off / excluded) */
+	const selBody = $derived(
+		picked && app.result.doc ? filterBody(app.result.doc.body, index, picked) : []
+	);
 
-	const view = $derived.by((): { doc: DocModel; frame: boolean; excluded: boolean } | null => {
+	/** Whole current section; on the setup step the document frame. */
+	const view = $derived.by((): { doc: DocModel; frame: boolean } | null => {
 		const doc = app.result.doc;
 		if (!doc) return null;
-		if (!section) return { doc: { ...doc, body: [] }, frame: true, excluded: false };
-		const body = ref ? filterBody(doc.body, index, ref) : [];
-		return { doc: { ...doc, body }, frame: false, excluded: body.length === 0 };
+		if (!section) return { doc: { ...doc, body: [] }, frame: true };
+		return { doc: { ...doc, body: sectionBody(doc.body, section.id) }, frame: false };
 	});
 
-	/** Announce changes politely, but not on every keystroke. */
-	const announcement = new Debounced(
-		() =>
-			view
-				? view.frame
-					? inlineText(view.doc.frame.title)
-					: view.excluded
-						? t('preview.excluded')
-						: plainText(view.doc.body)
-				: '',
-		300
-	);
+	/**
+	 * Highlight the selected block in the rendered section and scroll it into view inside the
+	 * preview panel (not the page). Re-runs when the selection or the document changes.
+	 */
+	function highlight(refs: string[], _doc: unknown) {
+		return (node: HTMLElement) => {
+			const frame = requestAnimationFrame(() => {
+				let first: HTMLElement | null = null;
+				for (const el of node.querySelectorAll<HTMLElement>('[data-src]')) {
+					const on = srcMatches(el.dataset.src, refs) && !el.parentElement?.closest('.is-selected');
+					el.classList.toggle('is-selected', on);
+					if (on) first ??= el;
+				}
+				const box = node.closest<HTMLElement>('.preview, .preview-dialog');
+				if (!first || !box) return;
+				const top =
+					first.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+				const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				box.scrollTo({
+					top: Math.max(0, top - box.clientHeight / 4),
+					behavior: reduce ? 'auto' : 'smooth'
+				});
+			});
+			return () => cancelAnimationFrame(frame);
+		};
+	}
+
+	/** Announce the selected block politely, but not on every keystroke. */
+	const announcement = new Debounced(() => {
+		if (!view) return '';
+		if (view.frame) return inlineText(view.doc.frame.title);
+		if (!picked) return '';
+		return selBody.length ? plainText(selBody) : t('preview.excluded');
+	}, 300);
 </script>
 
 {#snippet body()}
 	{#if view}
-		{#if hint}<p class="hint">{t('preview.hint')}</p>{/if}
-		<div class="paper" style:--doc-color-primary={primary}>
-			{#if view.excluded}
-				<p class="muted">{t('preview.excluded')}</p>
-			{:else}
-				<DocView
-					doc={view.doc}
-					numbering="none"
-					titleLevel={2}
-					frame={view.frame}
-					showEmpty={false}
-				/>
-			{/if}
+		{#if picked && !selBody.length && !view.frame}
+			<p class="muted">{t('preview.excluded')}</p>
+		{/if}
+		<div class="paper" style:--doc-color-primary={primary} {@attach highlight(selRefs, view)}>
+			<DocView
+				doc={view.doc}
+				numbering="none"
+				titleLevel={2}
+				frame={view.frame}
+				showEmpty={false}
+			/>
 		</div>
 		<p class="full"><a href={resolve('pruefen/')}>{t('preview.full')}</a></p>
 	{:else}
@@ -136,7 +161,11 @@
 	.error {
 		color: var(--color-warning);
 	}
-	.hint,
+	.paper :global(.is-selected) {
+		background: var(--color-bg-blue);
+		border-radius: var(--radius-md);
+		box-shadow: 0 0 0 var(--spacing-sm) var(--color-bg-blue);
+	}
 	.muted {
 		color: var(--color-muted);
 	}

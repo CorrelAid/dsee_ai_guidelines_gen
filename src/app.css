@@ -72,6 +72,8 @@ input[type='checkbox'],
 input[type='radio'] {
 	width: var(--control-check-size);
 	height: var(--control-check-size);
+	/* keep full size when the label next to it wraps onto several lines (flex rows) */
+	flex-shrink: 0;
 	accent-color: var(--color-primary);
 }
 
