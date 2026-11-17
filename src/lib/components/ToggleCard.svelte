@@ -1,0 +1,78 @@
+<script lang="ts">
+	import type { Block } from '#lib/schema/content.ts';
+	import { useApp } from '#lib/state/context.ts';
+	import { blockKey, richHas } from '#lib/state/keys.ts';
+	import { toggleOn } from '#lib/state/selection.ts';
+	import { t } from '#lib/ui.ts';
+	import CardText from './CardText.svelte';
+
+	let {
+		section,
+		block,
+		disabled = false
+	}: { section: string; block: Block; disabled?: boolean } = $props();
+	const app = useApp();
+	const key = $derived(blockKey(section, block.id));
+	const on = $derived(toggleOn(app.state, key, block));
+	const rich = $derived(app.content.rich[key]);
+	const hasInputs = $derived(richHas(rich, 'input'));
+	const cid = $derived(`c-${key}`);
+	const tid = $derived(`t-${key}`);
+
+	function set(v: boolean) {
+		app.state.selections[key] = v;
+	}
+</script>
+
+<div class="head">
+	<input
+		type="checkbox"
+		id={cid}
+		checked={on}
+		{disabled}
+		aria-describedby={tid}
+		onchange={(e) => set(e.currentTarget.checked)}
+	/>
+	<label for={cid} class="title">{block.label ?? t('toggle.include')}</label>
+</div>
+{#if hasInputs}
+	<div id={tid} class="text" class:off={!on}>
+		<CardText
+			{rich}
+			owner={key}
+			inputs={block.inputs}
+			appendKey={key}
+			{disabled}
+			onfill={() => set(true)}
+		/>
+	</div>
+{:else}
+	<label id={tid} for={cid} class="text" class:off={!on}>
+		<CardText {rich} owner={key} appendKey={key} {disabled} phrasing />
+	</label>
+{/if}
+
+<style>
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.35rem;
+	}
+	.title {
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.text {
+		display: block;
+		padding-left: 1.75rem;
+	}
+	label.text {
+		cursor: pointer;
+	}
+	.off {
+		color: var(--ui-muted);
+		text-decoration: line-through;
+		text-decoration-color: var(--ui-border-strong);
+	}
+</style>

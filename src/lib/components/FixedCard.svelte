@@ -1,0 +1,58 @@
+<!-- Fixed block: always included. The reason it can't be removed is visible text, not only a tooltip. -->
+<script lang="ts">
+	import { Tooltip } from 'bits-ui';
+	import type { Block } from '#lib/schema/content.ts';
+	import { useApp } from '#lib/state/context.ts';
+	import { blockKey } from '#lib/state/keys.ts';
+	import { t } from '#lib/ui.ts';
+	import CardText from './CardText.svelte';
+
+	let {
+		section,
+		block,
+		disabled = false
+	}: { section: string; block: Block; disabled?: boolean } = $props();
+	const app = useApp();
+	const key = $derived(blockKey(section, block.id));
+	const reason = $derived(block.reason ?? 'recommended');
+</script>
+
+<div class="head">
+	<Tooltip.Root>
+		<Tooltip.Trigger class="badge badge-{reason}">
+			{t(reason === 'legal' ? 'badge.legal' : 'badge.recommended')}
+		</Tooltip.Trigger>
+		<Tooltip.Portal>
+			<Tooltip.Content class="tooltip" sideOffset={6}>
+				{t(reason === 'legal' ? 'fixed.tooltip.legal' : 'fixed.tooltip.recommended')}
+			</Tooltip.Content>
+		</Tooltip.Portal>
+	</Tooltip.Root>
+	{#if block.label}<span class="title">{block.label}</span>{/if}
+</div>
+<p class="why">{t(reason === 'legal' ? 'fixed.legal' : 'fixed.recommended')}</p>
+<CardText
+	rich={app.content.rich[key]}
+	owner={key}
+	inputs={block.inputs}
+	appendKey={key}
+	{disabled}
+/>
+
+<style>
+	.head {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+		margin-bottom: 0.25rem;
+	}
+	.title {
+		font-weight: 600;
+	}
+	.why {
+		margin: 0 0 0.5rem;
+		font-size: 0.9em;
+		color: var(--ui-muted);
+	}
+</style>

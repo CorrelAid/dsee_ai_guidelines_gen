@@ -1,0 +1,153 @@
+<!--
+  Full text of a config block/variant/item (RichText from content.rich) for the form cards.
+  Inputs appear inline at their token, global variables as chips linking to /setup,
+  gender tokens follow the chosen style, {{append}} shows the user's addition if filled.
+-->
+<script lang="ts">
+	/* eslint-disable svelte/no-navigation-without-resolve -- external links from the config; internal hrefs come from resolve() */
+	import { resolve } from '$app/paths';
+	import type { RichText, RtInline } from '#lib/model.ts';
+	import type { Input } from '#lib/schema/content.ts';
+	import { useApp } from '#lib/state/context.ts';
+	import { anchor, displayDate, inputKey } from '#lib/state/keys.ts';
+	import { t } from '#lib/ui.ts';
+	import InlineInput from './InlineInput.svelte';
+
+	interface Props {
+		rich: RichText | undefined;
+		/** "section.block" or "section.block.variant": owner of local inputs */
+		owner?: string;
+		inputs?: Record<string, Input>;
+		/** state.appends key ("section.block") */
+		appendKey?: string;
+		disabled?: boolean;
+		onfill?: () => void;
+		/** render only phrasing content (spans), for use inside a <label> */
+		phrasing?: boolean;
+	}
+
+	let {
+		rich = [],
+		owner = '',
+		inputs = {},
+		appendKey,
+		disabled = false,
+		onfill,
+		phrasing = false
+	}: Props = $props();
+	const app = useApp();
+	const variables = $derived(app.content.config.variables);
+
+	function varText(name: string): { text: string; empty: boolean } {
+		if (name === 'version') return { text: app.content.config.meta.version, empty: false };
+		const raw = app.state.variables[name] ?? '';
+		const def = variables.find((v) => v.id === name);
+		if (raw.trim() === '') return { text: def?.gapLabel ?? def?.label ?? name, empty: true };
+		if (def?.type === 'date') return { text: displayDate(raw), empty: false };
+		return { text: raw, empty: false };
+	}
+</script>
+
+{#snippet inlines(nodes: RtInline[])}
+	{#each nodes as n, i (i)}
+		{#if n.t === 'text'}{n.v}{:else if n.t === 'bold'}<strong>{@render inlines(n.c)}</strong
+			>{:else if n.t === 'italic'}<em>{@render inlines(n.c)}</em>{:else if n.t === 'link'}<a
+				href={n.href}
+				target="_blank"
+				rel="noopener noreferrer">{@render inlines(n.c)}</a
+			>{:else if n.t === 'gender'}{app.gender(n.star, n.binary)}{:else if n.t === 'var'}
+			{@const v = varText(n.name)}
+			{#if n.name === 'version'}{v.text}{:else}<a
+					class="chip"
+					class:empty={v.empty}
+					href="{resolve('setup/')}#{anchor.variable(n.name)}"
+					title={t('chip.edit')}>{v.empty ? `[${v.text}]` : v.text}</a
+				>{/if}
+		{:else if n.t === 'input'}
+			{@const def = inputs[n.id]}
+			{#if def}<InlineInput
+					key={inputKey(owner, n.id)}
+					id={anchor.field(owner, n.id)}
+					{def}
+					{disabled}
+					{onfill}
+				/>{:else}[{n.id}]{/if}
+		{:else if n.t === 'append' && appendKey && (app.state.appends[appendKey] ?? '').trim()}<span
+				class="append">{app.state.appends[appendKey]}</span
+			>{/if}
+	{/each}
+{/snippet}
+
+{#if phrasing}
+	<span class="card-text">
+		{#each rich as block, i (i)}
+			{#if block.t === 'p'}
+				<span class="p">{@render inlines(block.c)}</span>
+			{:else}
+				{#each block.items as item, j (j)}
+					<span class="li">{@render inlines(item)}</span>
+				{/each}
+			{/if}
+		{/each}
+	</span>
+{:else}
+	<div class="card-text">
+		{#each rich as block, i (i)}
+			{#if block.t === 'p'}
+				<p>{@render inlines(block.c)}</p>
+			{:else}
+				<ul>
+					{#each block.items as item, j (j)}
+						<li>{@render inlines(item)}</li>
+					{/each}
+				</ul>
+			{/if}
+		{/each}
+	</div>
+{/if}
+
+<style>
+	.card-text :global(p) {
+		margin: 0 0 0.5em;
+	}
+	.card-text :global(p:last-child) {
+		margin-bottom: 0;
+	}
+	.card-text :global(ul) {
+		margin: 0.25em 0 0.5em;
+		padding-left: 1.25em;
+	}
+	.card-text {
+		display: block;
+	}
+	.p {
+		display: block;
+		margin: 0 0 0.5em;
+	}
+	.p:last-child {
+		margin-bottom: 0;
+	}
+	.li {
+		display: list-item;
+		margin-left: 1.25em;
+	}
+	.chip {
+		display: inline-block;
+		padding: 0 0.4em;
+		border-radius: 999px;
+		background: var(--ui-chip);
+		color: inherit;
+		text-decoration: none;
+		border: 1px solid var(--ui-border);
+		line-height: 1.4;
+	}
+	.chip:hover {
+		text-decoration: underline;
+	}
+	.chip.empty {
+		background: var(--color-gap, #fff3b0);
+	}
+	.append {
+		background: var(--ui-chip);
+	}
+</style>
