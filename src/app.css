@@ -1,0 +1,226 @@
+/*
+ * Global UI styles. Theme tokens (--color-*, --font-*, sizes) come from themeToCss (injected in
+ * +layout.svelte); every use has a fallback. --ui-* tokens are UI-only.
+ */
+:root {
+	--ui-text: var(--color-text, #1d1d1b);
+	--ui-muted: #555;
+	--ui-bg: #f4f6f7;
+	--ui-surface: #fff;
+	--ui-surface-muted: #eef1f3;
+	--ui-paper: #fff;
+	--ui-border: #d5dadd;
+	--ui-border-strong: #8a949a;
+	--ui-chip: #e6eff4;
+	--ui-link: #2a6382;
+	--ui-focus: #1f5f99;
+	--ui-info-bg: #e6eff4;
+	--ui-ok-bg: #d8efdf;
+	--ui-ok-text: #1d5c30;
+	--ui-warn-bg: #fff4d6;
+	--ui-warn-text: #8a4b00;
+	--ui-error-bg: #fbe3e1;
+	--ui-error-text: #a1261b;
+	--ui-radius: 6px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+	font-size: 1rem;
+	line-height: 1.5;
+	color: var(--ui-text);
+	background: var(--ui-bg);
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-heading, inherit);
+	line-height: 1.25;
+}
+
+a {
+	color: var(--ui-link);
+}
+
+img {
+	max-width: 100%;
+}
+
+:focus-visible {
+	outline: 3px solid var(--ui-focus);
+	outline-offset: 2px;
+}
+
+input,
+select,
+textarea,
+button {
+	font: inherit;
+	color: inherit;
+}
+
+input[type='text'],
+input[type='url'],
+input[type='date'],
+input[type='number'],
+select,
+textarea {
+	border: 1px solid var(--ui-border-strong);
+	border-radius: 4px;
+	padding: 0.35rem 0.5rem;
+	background: var(--ui-surface);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+	width: 1.1rem;
+	height: 1.1rem;
+	accent-color: var(--color-primary, #3e7a99);
+}
+
+/* Buttons: <button class="primary|secondary|link">, links styled as buttons with .button */
+button,
+.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.5rem 1rem;
+	border-radius: var(--ui-radius);
+	border: 1px solid transparent;
+	cursor: pointer;
+	text-decoration: none;
+	line-height: 1.3;
+	background: var(--ui-surface-muted);
+}
+
+.primary {
+	background: var(--color-primary, #3e7a99);
+	border-color: var(--color-primary, #3e7a99);
+	color: #fff;
+}
+
+.primary:hover {
+	filter: brightness(0.92);
+}
+
+.secondary {
+	background: var(--ui-surface);
+	border-color: var(--ui-border-strong);
+	color: var(--ui-text);
+}
+
+.secondary:hover {
+	border-color: var(--color-primary, #3e7a99);
+}
+
+button.link {
+	background: none;
+	border: 0;
+	padding: 0.1rem 0.25rem;
+	color: var(--ui-link);
+	text-decoration: underline;
+}
+
+button:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Badges + tooltip (Bits UI parts are rendered outside component scope) */
+.badge {
+	display: inline-block;
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 700;
+	border: 1px solid transparent;
+	cursor: help;
+}
+
+.badge-legal {
+	background: var(--ui-error-bg);
+	color: var(--ui-error-text);
+}
+
+.badge-recommended {
+	background: var(--ui-info-bg);
+	color: var(--ui-link);
+}
+
+.tooltip {
+	max-width: 18rem;
+	padding: 0.4rem 0.6rem;
+	border-radius: 4px;
+	background: #1d1d1b;
+	color: #fff;
+	font-size: 0.85rem;
+	z-index: 50;
+}
+
+/* Bits UI dialog (mobile preview) */
+.dialog-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgb(0 0 0 / 0.45);
+	z-index: 40;
+}
+
+.dialog-content {
+	position: fixed;
+	inset: 0.5rem;
+	z-index: 41;
+	overflow: auto;
+	background: var(--ui-paper);
+	border-radius: 10px;
+	padding: 1rem;
+}
+
+.dialog-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+
+.dialog-title {
+	margin: 0;
+	font-size: 1.1rem;
+}
+
+.preview-toggle {
+	position: fixed;
+	right: 1rem;
+	bottom: 1rem;
+	z-index: 30;
+	background: var(--color-primary, #3e7a99);
+	color: #fff;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+	border-radius: 999px;
+	padding: 0.65rem 1.2rem;
+}

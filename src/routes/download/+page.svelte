@@ -1,0 +1,249 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import PrevNext from '#lib/components/PrevNext.svelte';
+	import SettingsTransfer from '#lib/components/SettingsTransfer.svelte';
+	import { theme } from '#lib/content.ts';
+	import { exportFileName } from '#lib/export/filename.ts';
+	import { saveBlob } from '#lib/state/app.svelte.ts';
+	import { useApp } from '#lib/state/context.ts';
+	import { t, tn } from '#lib/ui.ts';
+
+	const MAX_LOGO = 500 * 1024;
+	const app = useApp();
+
+	let format = $state<'pdf' | 'docx'>('pdf');
+	let busy = $state(false);
+	let warnGaps = $state(false);
+	let logoError = $state<string | null>(null);
+	const issueCount = $derived(app.issues.length);
+	const color = $derived(app.state.branding.primary ?? theme.colors.primary);
+
+	function start() {
+		if (issueCount > 0) warnGaps = true;
+		else void download();
+	}
+
+	async function download() {
+		const doc = app.doc;
+		if (!doc) return;
+		busy = true;
+		try {
+			const branding = $state.snapshot(app.state.branding);
+			const blob =
+				format === 'pdf'
+					? await (await import('#lib/pdf/render.ts')).renderPdf(doc, theme, branding)
+					: await (await import('#lib/docx/render.ts')).renderDocx(doc, theme, branding);
+			const name = exportFileName(app.state.variables.orgName, app.state.variables.date, format);
+			saveBlob(blob, name);
+			app.notify(t('download.done', { name }));
+		} catch (e) {
+			app.notify(
+				t('download.failed', { error: e instanceof Error ? e.message : String(e) }),
+				'error'
+			);
+		} finally {
+			busy = false;
+		}
+	}
+
+	function onLogo(e: Event & { currentTarget: HTMLInputElement }) {
+		const input = e.currentTarget;
+		const file = input.files?.[0];
+		logoError = null;
+		if (!file) return;
+		if (!/^image\/(png|jpeg|svg\+xml)$/.test(file.type)) logoError = t('download.logoType');
+		else if (file.size > MAX_LOGO) logoError = t('download.logoTooBig');
+		if (logoError) {
+			input.value = '';
+			return;
+		}
+		const reader = new FileReader();
+		reader.onload = () => {
+			app.state.branding.logo = String(reader.result);
+		};
+		reader.readAsDataURL(file);
+	}
+</script>
+
+<svelte:head>
+	<title>{t('download.title')} – {t('app.title')}</title>
+</svelte:head>
+
+<h1>{t('download.title')}</h1>
+
+<form
+	class="panel"
+	onsubmit={(e) => {
+		e.preventDefault();
+		start();
+	}}
+>
+	<fieldset>
+		<legend>{t('download.format')}</legend>
+		<label class="option">
+			<input type="radio" name="format" value="pdf" bind:group={format} />
+			<span><strong>{t('download.pdf')}</strong> – {t('download.pdfHint')}</span>
+		</label>
+		<label class="option">
+			<input type="radio" name="format" value="docx" bind:group={format} />
+			<span><strong>{t('download.docx')}</strong> – {t('download.docxHint')}</span>
+		</label>
+	</fieldset>
+
+	<fieldset>
+		<legend>{t('download.options')}</legend>
+		<label class="option">
+			<input type="checkbox" bind:checked={app.state.options.footerNote} />
+			<span>{t('download.footerNote')}</span>
+		</label>
+
+		<div class="row">
+			<label for="logo">{t('download.logo')}</label>
+			<input
+				id="logo"
+				type="file"
+				accept="image/png,image/jpeg,image/svg+xml"
+				aria-describedby={logoError ? 'logo-error' : undefined}
+				onchange={onLogo}
+			/>
+			{#if logoError}<p id="logo-error" class="error" role="alert">{logoError}</p>{/if}
+			{#if app.state.branding.logo}
+				<div class="logo-preview">
+					<img src={app.state.branding.logo} alt="" />
+					<button type="button" class="link" onclick={() => (app.state.branding.logo = null)}>
+						{t('download.logoRemove')}
+					</button>
+				</div>
+			{/if}
+		</div>
+
+		<div class="row inline">
+			<label for="color">{t('download.color')}</label>
+			<input
+				id="color"
+				type="color"
+				value={color}
+				oninput={(e) => (app.state.branding.primary = e.currentTarget.value)}
+			/>
+			{#if app.state.branding.primary}
+				<button type="button" class="link" onclick={() => (app.state.branding.primary = null)}>
+					{t('download.colorReset')}
+				</button>
+			{/if}
+		</div>
+	</fieldset>
+
+	<p>
+		<button type="submit" class="primary big" disabled={busy || !app.doc}>
+			{busy ? t('download.working') : t('download.button')}
+		</button>
+	</p>
+	{#if issueCount > 0}
+		<p class="gaps">
+			{tn('download.gapsText', issueCount)}
+			<a href={resolve('pruefen/')}>{t('download.gapsReview')}</a>
+		</p>
+	{/if}
+</form>
+
+<section class="panel">
+	<SettingsTransfer />
+</section>
+
+<p><a href={resolve('links/')}>{t('nav.links')}</a></p>
+
+<PrevNext current="download" />
+
+<ConfirmDialog
+	bind:open={warnGaps}
+	title={t('download.gapsTitle')}
+	confirmLabel={t('download.anyway')}
+	onconfirm={() => void download()}
+>
+	<p>{tn('download.gapsText', issueCount)}</p>
+	{#snippet extra()}
+		<a href={resolve('pruefen/')} class="review-link">{t('download.gapsReview')}</a>
+	{/snippet}
+</ConfirmDialog>
+
+<style>
+	.panel {
+		background: var(--ui-surface);
+		border: 1px solid var(--ui-border);
+		border-radius: 8px;
+		padding: 1rem 1.25rem;
+		margin-bottom: 1.5rem;
+	}
+	fieldset {
+		border: 0;
+		padding: 0;
+		margin: 0 0 1.25rem;
+	}
+	legend {
+		font-weight: 700;
+		margin-bottom: 0.5rem;
+		padding: 0;
+	}
+	.option {
+		display: flex;
+		gap: 0.5rem;
+		align-items: flex-start;
+		margin: 0.4rem 0;
+		cursor: pointer;
+	}
+	.option input {
+		margin-top: 0.25em;
+		flex: none;
+	}
+	.row {
+		margin-top: 0.85rem;
+	}
+	.row > label {
+		display: block;
+		margin-bottom: 0.25rem;
+	}
+	.row.inline {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+	.row.inline > label {
+		margin: 0;
+	}
+	input[type='file'] {
+		max-width: 100%;
+	}
+	input[type='color'] {
+		width: 3rem;
+		height: 2.2rem;
+		padding: 0.1rem;
+		border: 1px solid var(--ui-border-strong);
+		border-radius: 4px;
+	}
+	.logo-preview {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
+	}
+	.logo-preview img {
+		max-height: 3rem;
+		max-width: 10rem;
+	}
+	.big {
+		font-size: 1.1rem;
+		padding: 0.7rem 1.4rem;
+	}
+	.gaps {
+		color: var(--ui-muted);
+	}
+	.error {
+		color: var(--ui-error-text);
+		margin: 0.25rem 0 0;
+	}
+	.review-link {
+		margin-right: auto;
+	}
+</style>

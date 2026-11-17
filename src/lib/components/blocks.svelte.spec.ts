@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { compileContent } from '#lib/engine/compile.ts';
+import type { ContentConfig, Section } from '#lib/schema/content.ts';
+import type { AppState } from '#lib/schema/state.ts';
+import type { DocModel } from '#lib/model.ts';
+import { AppStore } from '#lib/state/app.svelte.ts';
+import { APP_CONTEXT } from '#lib/state/context.ts';
+import sample from '../../../tests/fixtures/docmodel/sample.json';
+import BlockCard from './BlockCard.svelte';
+import DocView from './DocView.svelte';
+
+/** Own small config so the tests don't depend on content/de.yaml. */
+const section: Section = {
+	id: 's',
+	title: 'Test',
+	blocks: [
+		{
+			id: 'parent',
+			type: 'toggle',
+			default: true,
+			text: 'Eltern-Punkt',
+			children: [
+				{
+					id: 'kids',
+					type: 'list',
+					allowCustom: true,
+					customLabel: 'Weiteres Beispiel',
+					items: [
+						{ id: 'a', text: 'Eintrag A' },
+						{ id: 'b', text: 'Eintrag B' }
+					]
+				}
+			]
+		},
+		{
+			id: 'pick',
+			type: 'oneOf',
+			label: 'Eine Variante',
+			default: 'eins',
+			variants: [
+				{ id: 'eins', text: 'Variante eins' },
+				{ id: 'zwei', text: 'Variante zwei' }
+			]
+		}
+	]
+};
+
+const config: ContentConfig = {
+	meta: {
+		id: 'test',
+		version: '1.0.0',
+		locale: 'de',
+		documentTitle: 'Titel',
+		disclaimer: 'Hinweis',
+		footerNote: 'Fußnote'
+	},
+	variables: [],
+	sections: [section],
+	links: [],
+	ui: { intro: 'Intro' }
+};
+
+function setup(selections: AppState['selections'] = {}) {
+	const state: AppState = {
+		configId: 'test',
+		configVersion: '1.0.0',
+		variables: { orgName: '', responsibleRole: '', genderStyle: 'star', date: '2026-11-17' },
+		selections: { 's.parent': true, 's.kids': ['a', 'b'], 's.pick': 'eins', ...selections },
+		inputs: {},
+		customItems: {},
+		appends: {},
+		options: { footerNote: true },
+		branding: { primary: null, logo: null }
+	};
+	const store = new AppStore(compileContent(config), state);
+	const context = new Map<unknown, unknown>([[APP_CONTEXT, store]]);
+	return { store, context };
+}
+
+describe('block cards', () => {
+	it('disables nested children while the parent toggle is off', async () => {
+		const { store, context } = setup();
+		const screen = await render(BlockCard, {
+			props: { section: 's', block: section.blocks![0] },
+			context
+		});
+		const child = screen.getByRole('checkbox', { name: 'Eintrag A' });
+		await expect.element(child).toBeEnabled();
+
+		await screen.getByRole('checkbox', { name: /In die Leitlinie aufnehmen/ }).click();
+		expect(store.state.selections['s.parent']).toBe(false);
+		await expect.element(child).toBeDisabled();
+		await expect.element(screen.getByRole('button', { name: 'Eintrag hinzufügen' })).toBeDisabled();
+	});
+
+	it('keeps oneOf variants exclusive', async () => {
+		const { store, context } = setup();
+		const screen = await render(BlockCard, {
+			props: { section: 's', block: section.blocks![1] },
+			context
+		});
+		const eins = screen.getByRole('radio', { name: 'Variante eins' });
+		const zwei = screen.getByRole('radio', { name: 'Variante zwei' });
+		await expect.element(eins).toBeChecked();
+
+		await zwei.click();
+		await expect.element(zwei).toBeChecked();
+		await expect.element(eins).not.toBeChecked();
+		expect(store.state.selections['s.pick']).toBe('zwei');
+	});
+
+	it('adds and removes custom list entries, keeping config order for items', async () => {
+		const { store, context } = setup();
+		const screen = await render(BlockCard, {
+			props: { section: 's', block: section.blocks![0] },
+			context
+		});
+
+		await screen.getByRole('textbox', { name: 'Weiteres Beispiel' }).fill('Mitgliedsnummern');
+		await screen.getByRole('button', { name: 'Eintrag hinzufügen' }).click();
+		expect(store.state.customItems['s.kids']).toEqual(['Mitgliedsnummern']);
+		await expect
+			.element(screen.getByRole('textbox', { name: 'Weiteres Beispiel 1' }))
+			.toHaveValue('Mitgliedsnummern');
+
+		await screen.getByRole('checkbox', { name: 'Eintrag A' }).click();
+		await screen.getByRole('checkbox', { name: 'Eintrag A' }).click();
+		expect(store.state.selections['s.kids']).toEqual(['a', 'b']);
+
+		await screen.getByRole('button', { name: 'Eintrag „Mitgliedsnummern“ entfernen' }).click();
+		expect(store.state.customItems['s.kids']).toEqual([]);
+	});
+});
+
+describe('DocView', () => {
+	it('renders gaps as highlighted links to their step', async () => {
+		const screen = await render(DocView, { props: { doc: sample as DocModel } });
+		const gap = screen.getByRole('link', { name: '[Link zur Tool-Liste]' });
+		await expect.element(gap).toBeVisible();
+		expect(gap.element().closest('mark')).not.toBeNull();
+		expect(gap.element().getAttribute('href')).toMatch(
+			/abschnitt\/grundregeln\/#f-grundregeln\.liste-optionen\.link\.url$/
+		);
+		const role = screen.getByRole('link', { name: '[Rolle/Stelle]' });
+		expect(role.element().getAttribute('href')).toMatch(/setup\/#var-responsibleRole$/);
+		// user text is never parsed as Markdown
+		await expect.element(screen.getByText('Mitgliedsnummern **nicht fett**')).toBeVisible();
+		expect(screen.getByRole('heading', { level: 1 }).element().textContent).toContain(
+			'Beispiel e.V.'
+		);
+	});
+});
