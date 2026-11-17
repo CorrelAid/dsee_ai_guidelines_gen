@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`tokenize > parses tokens, bold, links, gender with * 1`] = `
+exports[`tokenize > parses placeholders, bold, links, gender with * 1`] = `
 [
   {
     "c": [
@@ -35,7 +35,7 @@ exports[`tokenize > parses tokens, bold, links, gender with * 1`] = `
         "v": ", ",
       },
       {
-        "id": "url",
+        "id": "link-zur-liste",
         "t": "input",
       },
       {

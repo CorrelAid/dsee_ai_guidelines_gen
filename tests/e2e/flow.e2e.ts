@@ -2,7 +2,7 @@
  * User flows against the UI (PLAN.md §4).
  *
  * Locators use roles and accessible names: UI strings from ui/de.json, content strings from
- * content/de.yaml (starter content: praeambel, grundregeln, datenschutz).
+ * content/de/ (praeambel, grundregeln, datenschutz, …).
  */
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -183,8 +183,10 @@ test.describe('flows (stream D UI)', () => {
 		await expect(impressum).toBeChecked(); // default variant
 
 		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
-		await expect(impressum).toBeDisabled(); // content: whenFalse: disable, with a visible reason
-		await expect(page.getByText(/Nicht relevant, wenn nur die Nutzung/)).toBeVisible();
+		await expect(impressum).toBeDisabled(); // content: hiddenIf → disabled with an automatic reason
+		await expect(
+			page.getByText(/Nicht relevant, weil „Nur diese Tools erlaubt“ gewählt ist/)
+		).toBeVisible();
 
 		await page.goto(routes.review);
 		const main = page.getByRole('main');

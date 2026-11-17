@@ -1,80 +1,50 @@
 import { describe, expect, it } from 'vitest';
-import type { Condition } from '#lib/schema/content.ts';
-import { ConditionSchema } from '#lib/schema/content.ts';
-import { conditionRefs, evaluate, type ConditionContext } from './conditions.ts';
+import { checkOperators, conditionRefs, evaluate, type ConditionContext } from './conditions.ts';
 
-const ctx: ConditionContext = {
-	isSelected: (ref) => ['a.on', 'a.list.x'].includes(ref),
-	value: (ref) =>
-		({ genderStyle: 'binary', 'a.b.n': '3', 'a.b.flag': 'true', 'a.b.empty': undefined })[ref]
+const values: Record<string, boolean | string> = {
+	'a.on': true,
+	'a.off': false,
+	'a.list.x': true,
+	genderStyle: 'binary'
 };
+const ctx: ConditionContext = { value: (ref) => values[ref] ?? false };
 
-describe('evaluate', () => {
-	it('selected / notSelected', () => {
-		expect(evaluate({ selected: 'a.on' }, ctx)).toBe(true);
-		expect(evaluate({ selected: 'a.off' }, ctx)).toBe(false);
-		expect(evaluate({ notSelected: 'a.on' }, ctx)).toBe(false);
-		expect(evaluate({ notSelected: 'a.off' }, ctx)).toBe(true);
+describe('evaluate (JSON Logic)', () => {
+	it('reads refs with dots as flat keys', () => {
+		expect(evaluate({ var: 'a.on' }, ctx)).toBe(true);
+		expect(evaluate({ var: 'a.off' }, ctx)).toBe(false);
+		expect(evaluate({ var: 'a.list.x' }, ctx)).toBe(true);
+		expect(evaluate({ '!': { var: 'a.on' } }, ctx)).toBe(false);
 	});
-	it('equals with strings, numbers, booleans and empty values', () => {
-		expect(evaluate({ equals: { ref: 'genderStyle', value: 'binary' } }, ctx)).toBe(true);
-		expect(evaluate({ equals: { ref: 'genderStyle', value: 'star' } }, ctx)).toBe(false);
-		expect(evaluate({ equals: { ref: 'a.b.n', value: 3 } }, ctx)).toBe(true);
-		expect(evaluate({ equals: { ref: 'a.b.n', value: 4 } }, ctx)).toBe(false);
-		expect(evaluate({ equals: { ref: 'a.b.flag', value: true } }, ctx)).toBe(true);
-		expect(evaluate({ equals: { ref: 'a.b.empty', value: '' } }, ctx)).toBe(false);
-		expect(evaluate({ equals: { ref: 'unknown', value: 'x' } }, ctx)).toBe(false);
-		const typed: ConditionContext = { isSelected: () => false, value: () => 5 };
-		expect(evaluate({ equals: { ref: 'n', value: 5 } }, typed)).toBe(true);
+	it('compares variable values', () => {
+		expect(evaluate({ '==': [{ var: 'genderStyle' }, 'binary'] }, ctx)).toBe(true);
+		expect(evaluate({ '!=': [{ var: 'genderStyle' }, 'binary'] }, ctx)).toBe(false);
+		expect(evaluate({ in: [{ var: 'genderStyle' }, ['star', 'binary']] }, ctx)).toBe(true);
 	});
-	it('all / any / not and nesting', () => {
-		const on: Condition = { selected: 'a.on' };
-		const off: Condition = { selected: 'a.off' };
-		expect(evaluate({ all: [on, on] }, ctx)).toBe(true);
-		expect(evaluate({ all: [on, off] }, ctx)).toBe(false);
-		expect(evaluate({ any: [off, on] }, ctx)).toBe(true);
-		expect(evaluate({ any: [off, off] }, ctx)).toBe(false);
-		expect(evaluate({ not: off }, ctx)).toBe(true);
-		expect(evaluate({ not: on }, ctx)).toBe(false);
-		const nested: Condition = {
-			all: [
-				{ any: [off, { selected: 'a.list.x' }] },
-				{ not: { all: [on, off] } },
-				{ equals: { ref: 'genderStyle', value: 'binary' } }
-			]
-		};
-		expect(evaluate(nested, ctx)).toBe(true);
-		expect(evaluate({ not: nested }, ctx)).toBe(false);
+	it('and / or / nesting / literals', () => {
+		expect(evaluate({ and: [{ var: 'a.on' }, { var: 'a.list.x' }] }, ctx)).toBe(true);
+		expect(evaluate({ and: [{ var: 'a.on' }, { var: 'a.off' }] }, ctx)).toBe(false);
+		expect(evaluate({ or: [{ var: 'a.off' }, { '!': { var: 'a.off' } }] }, ctx)).toBe(true);
+		expect(evaluate(true, ctx)).toBe(true);
+		expect(evaluate(false, ctx)).toBe(false);
+		expect(evaluate({ var: ['a.unknown', true] }, ctx)).toBe(false);
 	});
-	it('rejects unknown condition shapes', () => {
-		expect(() => evaluate({ foo: 1 } as unknown as Condition, ctx)).toThrow(/unknown condition/);
-	});
-	it('accepts every operator in the schema', () => {
-		const c = ConditionSchema.parse({
-			all: [{ selected: 'a.on' }, { not: { equals: { ref: 'x', value: 1 } } }]
-		});
-		expect(evaluate(c, ctx)).toBe(true);
+	it('throws on unknown operators', () => {
+		expect(() => checkOperators({ selected: 'a.on' })).toThrow(/Unrecognized operation/);
+		expect(() => checkOperators({ and: [{ var: 'a.on' }] })).not.toThrow();
 	});
 });
 
 describe('conditionRefs', () => {
-	it('collects selection and value refs from nested conditions, deduplicated', () => {
+	it('collects var refs from any depth, deduplicated', () => {
 		expect(
 			conditionRefs({
-				any: [
-					{ selected: 'a.b' },
-					{ all: [{ notSelected: 'a.c.v' }, { equals: { ref: 'genderStyle', value: 'star' } }] },
-					{ not: { selected: 'a.b' } },
-					{ equals: { ref: 'a.b.input', value: 1 } }
+				and: [
+					{ var: 'a.on' },
+					{ or: [{ '==': [{ var: ['genderStyle', 'star'] }, 'x'] }, { '!': { var: 'a.on' } }] }
 				]
 			})
-		).toEqual({ selection: ['a.b', 'a.c.v'], values: ['genderStyle', 'a.b.input'] });
-	});
-	it('single operators', () => {
-		expect(conditionRefs({ selected: 'x.y' })).toEqual({ selection: ['x.y'], values: [] });
-		expect(conditionRefs({ equals: { ref: 'v', value: true } })).toEqual({
-			selection: [],
-			values: ['v']
-		});
+		).toEqual(['a.on', 'genderStyle']);
+		expect(conditionRefs(true)).toEqual([]);
 	});
 });

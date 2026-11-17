@@ -1,12 +1,14 @@
-# Engine fixture (Stream B). Covers every block type, variant children, join: inline,
-# paragraphs layout, appends, inputs, cascading `when`, equals, conflicts, min/max, renames.
+# yaml-language-server: $schema=../../../content.schema.json
+# Engine fixture (Stream B). Covers both block shapes, option children, lead texts, own entries,
+# [+Label] additions, inputs ([Label] + fields), variable placeholders, onlyIf / hiddenIf / when
+# (JSON Logic) with cascading, conflicts, renames.
 meta:
   id: engine-test
   version: 1.2.0
   locale: de
-  documentTitle: 'Leitlinie – {{orgName}}'
+  documentTitle: 'Leitlinie – [Name der Organisation]'
   disclaimer: 'Keine Rechtsberatung.'
-  footerNote: 'Erstellt mit dem Generator, Version {{version}}'
+  footerNote: 'Erstellt mit dem Generator, Version [Version]'
   migrations:
     renamed:
       praeambel.vorsicht: praeambel.umsicht
@@ -17,11 +19,11 @@ variables:
   - id: orgName
     label: Name der Organisation
     type: text
-    gapLabel: Name der Organisation
+    placeholder: Name der Organisation
   - id: responsibleRole
     label: Zuständige Rolle
     type: text
-    gapLabel: Rolle/Stelle
+    placeholder: Rolle/Stelle
   - id: genderStyle
     label: Gendern
     type: radio
@@ -34,28 +36,28 @@ variables:
     label: Datum
     type: date
     default: today
+    placeholder: Datum
   - id: region
     label: Region
     type: text
+    placeholder: Region
 
 sections:
   - id: praeambel
     title: Präambel
-    intro: 'Diese Leitlinie gilt für {{orgName}} in {{region}}.'
+    intro: 'Diese Leitlinie gilt für [Name der Organisation] in [Region].'
     blocks:
       - id: zweck
-        type: toggle
-        default: true
-        text: '**Zweck:** Wir arbeiten mit {{g:Partner*innen|Partnerinnen und Partnern}} zusammen.'
+        label: Zweck
+        text: '**Zweck:** Wir arbeiten mit {Partner*innen|Partnerinnen und Partnern} zusammen.'
       - id: umsicht
-        type: toggle
+        label: Umsicht
         default: false
-        text: '*Umsicht:* Stand {{date}}.'
+        text: '*Umsicht:* Stand [Datum].'
       - id: pflicht
-        type: fixed
-        reason: legal
-        appendLabel: Weitere Daten
-        text: 'Verantwortlich ist {{responsibleRole}}. Das betrifft z. B. Namen{{append}}.'
+        label: Pflicht
+        required: legal
+        text: 'Verantwortlich ist [Rolle/Stelle]. Das betrifft z. B. Namen[+Weitere Daten].'
 
   - id: regeln
     title: Grundregeln
@@ -65,65 +67,62 @@ sections:
         intro: 'Regeln zur [Tool-Liste](https://example.org).'
         blocks:
           - id: liste
-            type: fixed
-            reason: recommended
+            label: Liste
+            required: recommended
             text: Wir stellen eine Liste bereit.
           - id: optionen
-            type: anyOf
-            min: 1
-            max: 2
+            label: Optionen
+            choose: many
             default: [empfohlen]
-            variants:
+            options:
               - id: empfohlen
+                label: Empfohlen
                 text: Die Nutzung dieser Tools empfehlen wir.
               - id: nur-liste
-                text: Erlaubt ist nur die Nutzung dieser Tools {{input:zweck}}.
-                inputs:
-                  zweck:
-                    type: select
-                    label: Zweck
-                    options: [für den dienstlichen Gebrauch, für das Ehrenamt]
+                label: Nur Liste
+                text: Erlaubt ist nur die Nutzung dieser Tools [Zweck].
+                fields:
+                  Zweck: [für den dienstlichen Gebrauch, für das Ehrenamt]
               - id: link
-                text: Die Liste ist einsehbar unter {{input:url}}.
-                inputs:
-                  url: { type: url, label: Link zur Tool-Liste }
+                label: Link
+                text: Die Liste ist einsehbar unter [URL].
+                fields:
+                  URL: url
           - id: weitere
-            type: oneOf
-            when: { notSelected: regeln.optionen.nur-liste }
+            label: Weitere Tools
+            choose: one
+            hiddenIf: regeln.optionen.nur-liste
             default: impressum
-            variants:
+            options:
               - id: impressum
                 text: Weitere Tools brauchen ein Impressum.
               - id: erlaubnis
-                text: Weitere Tools brauchen eine Erlaubnis von {{responsibleRole}}.
+                text: Weitere Tools brauchen eine Erlaubnis von [Rolle/Stelle].
               - id: frei
                 text: Weitere Tools dürfen frei genutzt werden.
                 children:
                   - id: frei-doku
-                    type: toggle
-                    default: true
+                    label: Doku
                     text: Wir dokumentieren die Nutzung trotzdem.
           - id: pruefung
-            type: toggle
-            default: true
-            when: { selected: regeln.weitere }
-            text: Neue Tools prüfen wir {{input:rhythmus}}.
-            inputs:
-              rhythmus: { type: text, label: Prüfrhythmus, default: einmal pro Jahr }
+            label: Prüfung
+            onlyIf: regeln.weitere
+            text: Neue Tools prüfen wir [Rhythmus].
+            fields:
+              Rhythmus: { default: einmal pro Jahr }
           - id: pruefung-detail
-            type: toggle
-            default: true
-            when:
-              { all: [{ selected: regeln.pruefung }, { not: { selected: regeln.weitere.frei } }] }
+            label: Prüfung im Detail
+            onlyIf: regeln.pruefung
+            hiddenIf: regeln.weitere.frei
             text: Die Prüfung wird dokumentiert.
       - id: kanaele
         title: Kanäle
         blocks:
           - id: kanal
-            type: anyOf
-            join: inline
+            label: Kanäle
+            choose: many
             default: [web, social]
-            variants:
+            options:
               - id: web
                 text: Wir nutzen KI auf der Website.
               - id: social
@@ -132,25 +131,16 @@ sections:
                 text: Wir nutzen KI für Druckwerke.
                 children:
                   - id: print-hinweis
-                    type: fixed
-                    reason: recommended
+                    label: Druck-Hinweis
+                    required: recommended
                     text: Druckwerke werden gekennzeichnet.
       - id: leer
         title: Leerer Abschnitt
         blocks:
           - id: optional
-            type: toggle
+            label: Optional
             default: false
             text: Optionaler Punkt.
-      - id: immer
-        title: Immer sichtbar
-        keepHeadingWhenEmpty: true
-        intro: Dieser Abschnitt bleibt stehen.
-        blocks:
-          - id: optional-zwei
-            type: toggle
-            default: false
-            text: Noch ein optionaler Punkt.
 
   - id: datenschutz
     title: Datenschutz
@@ -160,38 +150,33 @@ sections:
         title: Personenbezogene Daten
         blocks:
           - id: avv
-            type: toggle
-            default: true
+            label: AVV
             text: 'Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:'
             children:
               - id: beispiele
-                type: list
-                allowCustom: true
-                customLabel: Weiteres Beispiel
-                items:
+                label: Beispiele
+                choose: many
+                allowCustom: Weiteres Beispiel
+                default: [namen, email]
+                options:
                   - { id: namen, text: Namen und Adressen }
                   - { id: email, text: E-Mail-Adressen }
-                  - { id: fotos, text: Fotos, default: false }
+                  - { id: fotos, text: Fotos }
           - id: kategorien
-            type: list
+            label: Kategorien
+            choose: many
             text: 'Besonders schützen wir:'
-            items:
-              - { id: gesundheit, text: Gesundheitsdaten, default: false }
-              - {
-                  id: minderjaehrige,
-                  text: 'Daten von {{g:Schüler*innen|Schülerinnen und Schülern}}',
-                  default: false
-                }
+            options:
+              - { id: gesundheit, text: Gesundheitsdaten }
+              - { id: minderjaehrige, text: 'Daten von {Schüler*innen|Schülerinnen und Schülern}' }
           - id: allgemein
-            type: toggle
+            label: Allgemein
             default: false
             conflictsWith: [datenschutz.avv]
-            conflictMessage: Widerspricht der AVV-Regel.
             text: Wir teilen Daten nur nach Rücksprache.
 
   - id: bildung
     title: Bildung
-    layout: paragraphs
     intro: |
       Wir bilden uns weiter.
 
@@ -199,15 +184,14 @@ sections:
       - zweiter Punkt
     blocks:
       - id: schulung
-        type: fixed
-        reason: recommended
-        text: Wir schulen alle {{input:haeufigkeit}}.
-        inputs:
-          haeufigkeit: { type: text, label: Häufigkeit }
+        label: Schulung
+        required: recommended
+        text: Wir schulen alle [Häufigkeit].
       - id: format
-        type: oneOf
+        label: Format
+        choose: one
         default: praesenz
-        variants:
+        options:
           - id: praesenz
             text: |
               Schulungen finden in Präsenz statt.
@@ -216,39 +200,34 @@ sections:
           - id: online
             text: Schulungen finden online statt.
       - id: themen
-        type: anyOf
+        label: Themen
+        choose: many
         default: [recht]
-        variants:
-          - id: recht
-            text: Thema Recht.
-          - id: technik
-            text: Thema Technik.
+        options:
+          - { id: recht, text: Thema Recht. }
+          - { id: technik, text: Thema Technik. }
         children:
           - id: themen-extra
-            type: fixed
-            reason: recommended
+            label: Weitere Themen
+            required: recommended
             text: Weitere Themen sind möglich.
       - id: binaer-hinweis
-        type: toggle
-        default: true
-        when: { equals: { ref: genderStyle, value: binary } }
+        label: Binär
+        when: { '==': [{ var: genderStyle }, binary] }
         text: Wir verwenden die binäre Form.
-      - id: monatlich
-        type: toggle
-        default: true
+      - id: nord
+        label: Nord
         when:
-          {
-            any:
-              [
-                { equals: { ref: bildung.schulung.haeufigkeit, value: monatlich } },
-                { equals: { ref: region, value: Nord } }
-              ]
-          }
-        text: Monatliche Schulungen sind Pflicht.
+          or:
+            - { '==': [{ var: region }, Nord] }
+            - { and: [{ var: bildung.themen.technik }, { '!': { var: bildung.format.online } }] }
+        text: Regionale Schulungen sind Pflicht.
       - id: material
-        type: list
+        label: Material
+        choose: many
         text: 'Material:'
-        items:
+        default: [folien, videos]
+        options:
           - { id: folien, text: Folien }
           - { id: videos, text: Videos }
 

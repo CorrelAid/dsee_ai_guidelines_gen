@@ -21,11 +21,19 @@ interface ContentVariable {
 	id: string;
 	label: string;
 }
-/** Raw content config (only the fields the tests need). */
-export const content = parse(readFileSync(join(ROOT, 'content/de.yaml'), 'utf8')) as {
-	meta: { id: string; version: string };
-	variables: ContentVariable[];
-	sections: ContentSection[];
+const CONTENT_DIR = join(ROOT, 'content/de');
+const readYaml = (name: string) => parse(readFileSync(join(CONTENT_DIR, name), 'utf8'));
+
+/** Raw content config (only the fields the tests need): _meta.yaml + one file per section. */
+export const content = {
+	...(readYaml('_meta.yaml') as {
+		meta: { id: string; version: string };
+		variables: ContentVariable[];
+	}),
+	sections: readdirSync(CONTENT_DIR)
+		.filter((f) => f.endsWith('.yaml') && !f.startsWith('_'))
+		.sort()
+		.map((f) => readYaml(f) as ContentSection)
 };
 
 export function variableLabel(id: string): string {
