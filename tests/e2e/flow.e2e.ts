@@ -1,0 +1,234 @@
+/**
+ * User flows against the planned UI of stream D (PLAN.md §4). Marked fixme until stream D is
+ * merged; the supervisor removes the `test.fixme(...)` line after integration.
+ *
+ * Locators use roles and accessible names: UI strings from ui/de.json, content strings from
+ * content/de.yaml (starter content: praeambel, grundregeln, datenschutz).
+ */
+import { readFileSync } from 'node:fs';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { AppStateSchema } from '#lib/schema/state.ts';
+import {
+	content,
+	docxText,
+	downloadAs,
+	downloadBytes,
+	fillSetup,
+	isOwnOrigin,
+	ORG_NAME,
+	pdfText,
+	ROLE,
+	routes,
+	sectionNavName,
+	STORAGE_KEY,
+	ui,
+	variableLabel
+} from './helpers.ts';
+
+test.fixme(true, 'needs stream D');
+
+/** Text of a block that is selected by default (praeambel.zweck, toggle default true). */
+const SELECTED_BLOCK = 'Zweck der Nutzung';
+const NUR_LISTE = /Erlaubt ist nur die Nutzung dieser Tools/;
+const WEITERE_TOOLS_IMPRESSUM = /Impressum und eine eigene Datenschutzerklärung/;
+
+const squash = (s: string) => s.replace(/[\s­-]+/g, '');
+
+/** Press Tab until `target` has focus (fails after `max` presses). */
+async function tabTo(page: Page, target: Locator, max = 60): Promise<void> {
+	for (let i = 0; i < max; i++) {
+		if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return;
+		await page.keyboard.press('Tab');
+	}
+	throw new Error(`could not reach ${target} with Tab`);
+}
+
+async function savedState(page: Page): Promise<string> {
+	return (await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)) ?? '';
+}
+
+test.describe('flows (stream D UI)', () => {
+	test('full flow with defaults: intro → setup → sections → review → PDF + DOCX', async ({
+		page,
+		context,
+		baseURL
+	}) => {
+		const origin = new URL(baseURL!).origin;
+		const foreign: string[] = [];
+		context.on('request', (r) => {
+			if (!isOwnOrigin(r.url(), origin)) foreign.push(r.url());
+		});
+
+		await page.goto(routes.intro);
+		await expect(page.getByText('Willkommen beim Generator für KI-Leitlinien')).toBeVisible();
+		await page.getByRole('link', { name: ui['nav.setup'] }).first().click();
+		await expect(page).toHaveURL(/\/setup\/$/);
+
+		await fillSetup(page);
+
+		for (const section of content.sections) {
+			// Stepper: <ol> of links with the section's nav title.
+			await page
+				.getByRole('link', { name: sectionNavName(section.id) })
+				.first()
+				.click();
+			await expect(page).toHaveURL(new RegExp(`/abschnitt/${section.id}/$`));
+			await expect(page.getByRole('heading', { name: section.title, level: 1 })).toBeVisible();
+			await expect(
+				page.getByRole('link', { name: sectionNavName(section.id) }).first()
+			).toHaveAttribute('aria-current', 'step');
+		}
+
+		await page.getByRole('link', { name: ui['nav.review'] }).first().click();
+		await expect(page).toHaveURL(/\/pruefen\/$/);
+		await expect(page.getByRole('main').getByText(ORG_NAME).first()).toBeVisible();
+		await expect(page.getByRole('main').getByText(SELECTED_BLOCK).first()).toBeVisible();
+
+		await page.getByRole('link', { name: ui['nav.download'] }).first().click();
+		await expect(page).toHaveURL(/\/download\/$/);
+
+		const pdf = await downloadAs(page, 'PDF');
+		expect(pdf.suggestedFilename()).toMatch(/^KI-Leitlinie_.+\.pdf$/);
+		const pdfBody = squash(await pdfText(await downloadBytes(pdf)));
+		expect(pdfBody).toContain(squash(ORG_NAME));
+		expect(pdfBody).toContain(squash(SELECTED_BLOCK));
+
+		const docx = await downloadAs(page, 'Word');
+		expect(docx.suggestedFilename()).toMatch(/^KI-Leitlinie_.+\.docx$/);
+		const docxBody = squash(await docxText(await downloadBytes(docx)));
+		expect(docxBody).toContain(squash(ORG_NAME));
+		expect(docxBody).toContain(squash(SELECTED_BLOCK));
+
+		// Lazy renderers (fonts, wasm, …) must not come from a CDN either.
+		expect(foreign).toEqual([]);
+	});
+
+	test('reload restores state (localStorage autosave)', async ({ page }) => {
+		await fillSetup(page);
+		await expect.poll(() => savedState(page)).toContain(ORG_NAME); // autosave is debounced
+		await page.reload();
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
+		await expect(page.getByLabel(variableLabel('responsibleRole'))).toHaveValue(ROLE);
+	});
+
+	test('settings export → „Neu beginnen“ → import restores the state', async ({ page }) => {
+		await fillSetup(page);
+		await page.goto(routes.section('grundregeln'));
+		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
+
+		await page.goto(routes.download);
+		const exportPromise = page.waitForEvent('download');
+		await page
+			.getByRole('button', { name: /Einstellungen.*(speichern|exportieren|herunterladen)/i })
+			.click();
+		const exported = await exportPromise;
+		expect(exported.suggestedFilename()).toMatch(/\.json$/);
+		const file = await exported.path();
+		const json = JSON.parse(readFileSync(file, 'utf8'));
+		const parsed = AppStateSchema.safeParse(json);
+		expect(parsed.success, 'exported settings match AppStateSchema').toBe(true);
+		expect(json.variables.orgName).toBe(ORG_NAME);
+		expect(json.configId).toBe(content.meta.id);
+		expect(json.configVersion).toBe(content.meta.version);
+
+		// „Neu beginnen“ may ask for confirmation (native confirm() or a <dialog>).
+		page.once('dialog', (d) => d.accept());
+		await page.getByRole('button', { name: ui['action.restart'] }).first().click();
+		const confirm = page.getByRole('dialog');
+		if (await confirm.isVisible().catch(() => false)) {
+			await confirm.getByRole('button', { name: ui['action.restart'] }).click();
+		}
+		await page.goto(routes.setup);
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
+
+		await page.goto(routes.download);
+		await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(file);
+		await page.goto(routes.setup);
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
+		await page.goto(routes.section('grundregeln'));
+		await expect(page.getByRole('checkbox', { name: NUR_LISTE })).toBeChecked();
+	});
+
+	test('choosing „nur-liste“ hides the weitere-tools block', async ({ page }) => {
+		await page.goto(routes.section('grundregeln'));
+		const impressum = page.getByRole('radio', { name: WEITERE_TOOLS_IMPRESSUM });
+		await expect(impressum).toBeVisible();
+		await expect(impressum).toBeChecked(); // default variant
+
+		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
+		await expect(impressum).toBeHidden(); // whenFalse defaults to "hide"
+
+		await page.goto(routes.review);
+		const main = page.getByRole('main');
+		await expect(main.getByText(/Erlaubt ist nur die Nutzung dieser Tools/).first()).toBeVisible();
+		await expect(
+			main.getByText(/Weitere KI-Tools, die nicht in der Liste genannt werden/)
+		).toHaveCount(0);
+
+		await page.goto(routes.section('grundregeln'));
+		await page.getByRole('checkbox', { name: NUR_LISTE }).uncheck();
+		await expect(impressum).toBeVisible();
+	});
+
+	test('setup can be completed with the keyboard only', async ({ page }) => {
+		await page.goto(routes.setup);
+		const org = page.getByLabel(variableLabel('orgName'));
+		const role = page.getByLabel(variableLabel('responsibleRole'));
+
+		await tabTo(page, org);
+		await page.keyboard.type(ORG_NAME);
+		await tabTo(page, role);
+		await page.keyboard.type(ROLE);
+
+		// Radio group: Tab lands on the checked radio (default star), arrows change the choice.
+		const star = page.getByRole('radio', { name: /Sternchen/ });
+		await tabTo(page, star);
+		await page.keyboard.press('ArrowDown');
+		await expect(page.getByRole('radio', { name: /Doppelpunkt/ })).toBeChecked();
+
+		// Visible focus indicator on the focused control.
+		const outline = await page.evaluate(() => {
+			const s = getComputedStyle(document.activeElement as Element);
+			return `${s.outlineStyle} ${s.outlineWidth} ${s.boxShadow}`;
+		});
+		expect(outline).not.toMatch(/^none 0px none$/);
+
+		// Move on to the first section with the keyboard.
+		const next = page.getByRole('link', { name: sectionNavName(content.sections[0].id) }).first();
+		await tabTo(page, next);
+		await page.keyboard.press('Enter');
+		await expect(page).toHaveURL(new RegExp(`/abschnitt/${content.sections[0].id}/$`));
+
+		await page.goto(routes.setup);
+		await expect(org).toHaveValue(ORG_NAME);
+		await expect(role).toHaveValue(ROLE);
+	});
+
+	test('gap warning dialog before download (never blocks)', async ({ page }) => {
+		// Fresh state: org name and role empty → gaps.
+		await page.goto(routes.download);
+		await page.getByRole('radio', { name: /PDF/i }).check();
+		await page.getByRole('button', { name: /herunterladen/i }).click();
+
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+		await expect(dialog).toContainText(/Lücke|offen|ausgefüllt/i);
+		await expect(dialog).toContainText(variableLabel('orgName'));
+
+		// Cancel closes the dialog without a download …
+		await dialog.getByRole('button', { name: /abbrechen|zurück|ergänzen/i }).click();
+		await expect(dialog).toBeHidden();
+
+		// … and „trotzdem herunterladen“ still produces the file.
+		await page.getByRole('button', { name: /herunterladen/i }).click();
+		const downloadPromise = page.waitForEvent('download');
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: /trotzdem|herunterladen/i })
+			.click();
+		const download = await downloadPromise;
+		expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+		// Gap labels are highlighted as [label] in the output.
+		expect(await pdfText(await downloadBytes(download))).toContain('Name der Organisation');
+	});
+});
