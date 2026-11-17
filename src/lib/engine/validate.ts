@@ -12,6 +12,7 @@
  */
 import type { Block, Condition, ContentConfig, Input, Section } from '#lib/schema/content.ts';
 import { walkBlocks } from '#lib/engine/compile.ts';
+import { findConditionCycle } from '#lib/engine/resolve.ts';
 
 export interface ContentError {
 	/** e.g. "grundregeln.weitere-tools.when" */
@@ -332,6 +333,12 @@ export function validateContent(config: ContentConfig): ContentError[] {
 				err(t.path, `{{${s}}} is not a declared variable`);
 		}
 		if (appends > 1) err(t.path, `{{append}} may appear at most once per text (found ${appends})`);
+	}
+
+	// Cycle check needs resolvable refs, so only run it on otherwise valid content.
+	if (errors.length === 0) {
+		const cycle = findConditionCycle(config);
+		if (cycle) err(`${cycle[0]}.when`, `cyclic condition: ${cycle.join(' → ')}`);
 	}
 
 	return errors;
