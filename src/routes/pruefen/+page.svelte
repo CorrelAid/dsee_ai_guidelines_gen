@@ -37,21 +37,21 @@
 
 <style>
 	.ok {
-		padding: 0.6rem 0.8rem;
-		border-radius: 6px;
-		background: var(--ui-ok-bg);
-		color: var(--ui-ok-text);
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--radius-md);
+		background: var(--color-success-bg);
+		color: var(--color-success);
 	}
 	.document {
-		margin-top: 2rem;
-		background: var(--ui-paper);
-		border: 1px solid var(--ui-border);
-		border-radius: 8px;
-		padding: 1.5rem;
+		margin-top: var(--spacing-xl);
+		background: var(--color-surface);
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-lg);
+		padding: var(--spacing-lg);
 	}
 	@media (max-width: 768px) {
 		.document {
-			padding: 1rem;
+			padding: var(--spacing-base);
 		}
 	}
 </style>

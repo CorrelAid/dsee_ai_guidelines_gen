@@ -23,34 +23,34 @@
 <style>
 	.notices {
 		display: grid;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.notices:not(:empty) {
-		margin-bottom: 1rem;
+		margin-bottom: var(--spacing-base);
 	}
 	.notice {
 		display: flex;
-		gap: 0.75rem;
+		gap: var(--spacing-md);
 		align-items: flex-start;
 		justify-content: space-between;
-		padding: 0.6rem 0.8rem;
-		border-radius: 6px;
-		background: var(--ui-info-bg);
-		border-left: 4px solid var(--color-primary, #3e7a99);
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--radius-md);
+		background: var(--color-surface-muted);
+		border-left: var(--border-accent-width-md) solid var(--color-primary);
 	}
 	.notice.warning {
-		background: var(--ui-warn-bg);
-		border-left-color: var(--ui-warn-text);
+		background: var(--color-warning-bg);
+		border-left-color: var(--color-warning);
 	}
 	.notice.error {
-		background: var(--ui-error-bg);
-		border-left-color: var(--ui-error-text);
+		background: var(--color-danger-bg);
+		border-left-color: var(--color-danger);
 	}
 	p {
 		margin: 0;
 	}
 	button {
-		font-size: 1.25rem;
+		font-size: var(--font-size-xl);
 		line-height: 1;
 	}
 </style>

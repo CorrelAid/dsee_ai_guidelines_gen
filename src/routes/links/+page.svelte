@@ -37,13 +37,13 @@
 
 <style>
 	h2 {
-		font-size: 1.2rem;
+		font-size: var(--font-size-xl);
 	}
 	li {
-		margin-bottom: 0.6rem;
+		margin-bottom: var(--spacing-sm);
 	}
 	li p {
-		margin: 0.2rem 0 0;
-		color: var(--ui-muted);
+		margin: var(--spacing-xs) 0 0;
+		color: var(--color-muted);
 	}
 </style>

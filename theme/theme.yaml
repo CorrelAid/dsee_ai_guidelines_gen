@@ -3,17 +3,18 @@ page:
   size: A4
   margins: { top: 25mm, right: 22mm, bottom: 25mm, left: 22mm }
 fonts:
-  body: { family: Source Sans 3, files: fonts/SourceSans3-*.ttf }
-  heading: { family: Source Sans 3, weight: 700 }
+  body: { family: Roboto, files: fonts/Roboto-*.ttf } # same roles as the CorrelAid website: Roboto body, Inter headings
+  heading: { family: Inter, weight: 700 }
   baseSize: 10.5pt
   lineHeight: 1.45
   hyphenate: true # ignored by renderers without hyphenation
 colors:
-  text: '#1d1d1b'
-  muted: '#6b6b6b'
-  primary: '#3e7a99'
-  rule: '#d9d9d9'
-  gap: '#fff3b0' # highlight for unfilled placeholders
+  # CorrelAid palette (tokens/correlaid.json): gray.dark-ish text, gray.muted, primary, gray.border, tertiary
+  text: '#1f2937'
+  muted: '#374151'
+  primary: '#00468a'
+  rule: '#e5e7eb'
+  gap: '#c4e38a' # highlight for unfilled placeholders
 headings:
   numbering: '1.1' # "1.", "1.1" or none
   h1: { size: 20pt, color: primary, spaceBefore: 0, spaceAfter: 8pt }

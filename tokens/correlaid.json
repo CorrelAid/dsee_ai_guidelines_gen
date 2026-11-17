@@ -1,0 +1,764 @@
+{
+	"color": {
+		"primary": {
+			"$type": "color",
+			"$value": "#00468a",
+			"$description": "Primary brand color (Blue)"
+		},
+		"blue-decorative": {
+			"$type": "color",
+			"$value": "#4787e5",
+			"$description": "Decorative brand blue. NOT FOR CONTENT ELEMENTS (fails accessibility checks)."
+		},
+		"secondary": {
+			"$type": "color",
+			"$value": "#89cc96",
+			"$description": "Secondary brand color (Accent Green)"
+		},
+		"tertiary": {
+			"$type": "color",
+			"$value": "#c4e38a",
+			"$description": "Tertiary brand color (Light Lime)"
+		},
+		"gradient-main": {
+			"$type": "gradient",
+			"$value": [
+				{
+					"color": "#4787e5",
+					"position": 0
+				},
+				{
+					"color": "#89cc96",
+					"position": 0.5
+				},
+				{
+					"color": "#c4e38a",
+					"position": 1
+				}
+			],
+			"$description": "Main gradient from decorative blue through accent green to tertiary lime"
+		},
+		"gradient-correllab": {
+			"$type": "gradient",
+			"$value": [
+				{
+					"color": "#4787e5",
+					"position": 0
+				},
+				{
+					"color": "#ffa4be",
+					"position": 1
+				}
+			],
+			"$description": "CorrelLab gradient from blue to pink (65deg)"
+		},
+		"gradient-correlaidx": {
+			"$type": "gradient",
+			"$value": [
+				{
+					"color": "#e94553",
+					"position": 0
+				},
+				{
+					"color": "#b35a75",
+					"position": 0.33
+				},
+				{
+					"color": "#5b669e",
+					"position": 0.66
+				},
+				{
+					"color": "#214f8f",
+					"position": 1
+				}
+			],
+			"$description": "CorrelAidX gradient from red through purple to dark blue"
+		},
+		"bg-blue": {
+			"$type": "color",
+			"$value": "#ebf2fc",
+			"$description": "Light blue background surface"
+		},
+		"bg-green": {
+			"$type": "color",
+			"$value": "#f3f8f4",
+			"$description": "Light green background surface"
+		},
+		"bg-teal": {
+			"$type": "color",
+			"$value": "#dceded",
+			"$description": "Light teal background surface. Used for the badge on pinned event cards."
+		},
+		"white": {
+			"$type": "color",
+			"$value": "#ffffff"
+		},
+		"black": {
+			"$type": "color",
+			"$value": "#111827",
+			"$description": "Pure black (Neutrals)"
+		},
+		"text": {
+			"$type": "color",
+			"$value": "#1f2937",
+			"$description": "Default text color"
+		},
+		"text-lighter": {
+			"$type": "color",
+			"$value": "#374151",
+			"$description": "Secondary text color for de-emphasized content: navigation links, card descriptions, metadata, supporting text. Creates visual hierarchy while maintaining accessibility."
+		},
+		"text-soft-surface": {
+			"$type": "color",
+			"$value": "#374151",
+			"$description": "Body text on soft background surfaces (bg-blue, bg-green). Matches gray.muted. AAA contrast on both surfaces."
+		},
+		"gray": {
+			"bg": {
+				"$type": "color",
+				"$value": "#f3f4f6",
+				"$description": "Subtle background for hover states and UI elements"
+			},
+			"border": {
+				"$type": "color",
+				"$value": "#e5e7eb",
+				"$description": "Standard border and divider color"
+			},
+			"muted": {
+				"$type": "color",
+				"$value": "#374151",
+				"$description": "De-emphasized text and placeholders (AAA compliant on white)"
+			},
+			"disabled": {
+				"$type": "color",
+				"$value": "#737373",
+				"$description": "Disabled / under-construction text on white (AA compliant, 4.84:1)"
+			},
+			"dark": {
+				"$type": "color",
+				"$value": "#111827",
+				"$description": "Intense dark color for headings or high-contrast text"
+			}
+		},
+		"correlaidx": {
+			"red": {
+				"$type": "color",
+				"$value": "#e94553",
+				"$description": "CorrelAidX primary red"
+			},
+			"red-light": {
+				"$type": "color",
+				"$value": "#ea5164",
+				"$description": "CorrelAidX light red"
+			},
+			"purple-muted": {
+				"$type": "color",
+				"$value": "#b35a75",
+				"$description": "CorrelAidX muted purple (red-blue transition)"
+			},
+			"blue-muted": {
+				"$type": "color",
+				"$value": "#5b669e",
+				"$description": "CorrelAidX muted blue"
+			},
+			"blue-dark": {
+				"$type": "color",
+				"$value": "#214f8f",
+				"$description": "CorrelAidX dark blue"
+			},
+			"blue-medium": {
+				"$type": "color",
+				"$value": "#3864a3",
+				"$description": "CorrelAidX medium blue"
+			},
+			"purple-dark": {
+				"$type": "color",
+				"$value": "#7c6491",
+				"$description": "CorrelAidX dark purple"
+			},
+			"purple-medium": {
+				"$type": "color",
+				"$value": "#906389",
+				"$description": "CorrelAidX medium purple"
+			}
+		},
+		"lab": {
+			"blue-medium": {
+				"$type": "color",
+				"$value": "#4787e5",
+				"$description": "CorrelLab medium blue"
+			},
+			"blue-dark": {
+				"$type": "color",
+				"$value": "#2467b8",
+				"$description": "CorrelLab dark blue"
+			},
+			"purple": {
+				"$type": "color",
+				"$value": "#a369d2",
+				"$description": "CorrelLab purple"
+			},
+			"purple-light": {
+				"$type": "color",
+				"$value": "#d19dc8",
+				"$description": "CorrelLab light purple"
+			},
+			"pink-medium": {
+				"$type": "color",
+				"$value": "#ffa4be",
+				"$description": "CorrelLab medium pink"
+			},
+			"pink-dark": {
+				"$type": "color",
+				"$value": "#fe6d97",
+				"$description": "CorrelLab dark pink"
+			},
+			"pink-hot": {
+				"$type": "color",
+				"$value": "#fc356f",
+				"$description": "CorrelLab hot pink"
+			},
+			"text-on-light": {
+				"$type": "color",
+				"$value": "{color.primary}",
+				"$description": "High-contrast text color for light lab backgrounds (e.g. pink-medium)"
+			}
+		}
+	},
+	"layout": {
+		"canvas-max": {
+			"$type": "dimension",
+			"$value": "1920px",
+			"$description": "Maximum width of the entire page body"
+		},
+		"content-max": {
+			"$type": "dimension",
+			"$value": "1100px",
+			"$description": "Standard container width for content"
+		},
+		"prose-max": {
+			"$type": "string",
+			"$value": "75ch",
+			"$description": "Optimized width for readable text blocks"
+		},
+		"section-gap": {
+			"$type": "dimension",
+			"$value": "2rem",
+			"$description": "Default vertical spacing between major sections"
+		}
+	},
+	"spacing": {
+		"xs": {
+			"$type": "dimension",
+			"$value": "0.25rem"
+		},
+		"sm": {
+			"$type": "dimension",
+			"$value": "0.5rem"
+		},
+		"md": {
+			"$type": "dimension",
+			"$value": "0.75rem"
+		},
+		"base": {
+			"$type": "dimension",
+			"$value": "1rem"
+		},
+		"lg": {
+			"$type": "dimension",
+			"$value": "1.5rem"
+		},
+		"xl": {
+			"$type": "dimension",
+			"$value": "2rem"
+		},
+		"2xl": {
+			"$type": "dimension",
+			"$value": "3rem"
+		},
+		"3xl": {
+			"$type": "dimension",
+			"$value": "4rem"
+		},
+		"4xl": {
+			"$type": "dimension",
+			"$value": "6rem"
+		},
+		"5xl": {
+			"$type": "dimension",
+			"$value": "8rem"
+		}
+	},
+	"radius": {
+		"sm": {
+			"$type": "dimension",
+			"$value": "0.125rem",
+			"$description": "2px"
+		},
+		"base": {
+			"$type": "dimension",
+			"$value": "0.25rem",
+			"$description": "4px"
+		},
+		"md": {
+			"$type": "dimension",
+			"$value": "0.375rem",
+			"$description": "6px"
+		},
+		"lg": {
+			"$type": "dimension",
+			"$value": "0.5rem",
+			"$description": "8px"
+		},
+		"xl": {
+			"$type": "dimension",
+			"$value": "0.75rem",
+			"$description": "12px"
+		},
+		"2xl": {
+			"$type": "dimension",
+			"$value": "1rem",
+			"$description": "16px"
+		},
+		"full": {
+			"$type": "dimension",
+			"$value": "9999px"
+		}
+	},
+	"border": {
+		"accent": {
+			"width-sm": {
+				"$type": "dimension",
+				"$value": "2px",
+				"$description": "Small accent border width"
+			},
+			"width-md": {
+				"$type": "dimension",
+				"$value": "4px",
+				"$description": "Medium accent border width"
+			},
+			"sm": {
+				"$type": "border",
+				"$value": {
+					"color": "{color.blue-decorative}",
+					"width": "{border.accent.width-sm}",
+					"style": "solid"
+				},
+				"$description": "Small accent border for card-like elements"
+			},
+			"md": {
+				"$type": "border",
+				"$value": {
+					"color": "{color.blue-decorative}",
+					"width": "{border.accent.width-md}",
+					"style": "solid"
+				},
+				"$description": "Medium accent border for card-like elements"
+			}
+		}
+	},
+	"fontSize": {
+		"body-min": {
+			"$type": "number",
+			"$value": 17
+		},
+		"body-max": {
+			"$type": "number",
+			"$value": 18
+		},
+		"h1-min": {
+			"$type": "number",
+			"$value": 26
+		},
+		"h1-max": {
+			"$type": "number",
+			"$value": 34
+		},
+		"hero-min": {
+			"$type": "number",
+			"$value": 30,
+			"$description": "Fluid min for hero headline"
+		},
+		"hero-max": {
+			"$type": "number",
+			"$value": 42,
+			"$description": "Fluid max for hero headline"
+		},
+		"h2-min": {
+			"$type": "number",
+			"$value": 22
+		},
+		"h2-max": {
+			"$type": "number",
+			"$value": 30
+		},
+		"h3-min": {
+			"$type": "number",
+			"$value": 20
+		},
+		"h3-max": {
+			"$type": "number",
+			"$value": 26
+		},
+		"h4-min": {
+			"$type": "number",
+			"$value": 16
+		},
+		"h4-max": {
+			"$type": "number",
+			"$value": 20
+		},
+		"small-min": {
+			"$type": "number",
+			"$value": 16
+		},
+		"small-max": {
+			"$type": "number",
+			"$value": 16
+		}
+	},
+	"fluid": {
+		"from-screen": {
+			"$type": "number",
+			"$value": 470
+		},
+		"to-screen": {
+			"$type": "number",
+			"$value": 740
+		},
+		"root-font-size": {
+			"$type": "number",
+			"$value": 16
+		}
+	},
+	"fontWeight": {
+		"thin": {
+			"$type": "number",
+			"$value": 100,
+			"$description": "Thin weight"
+		},
+		"extralight": {
+			"$type": "number",
+			"$value": 200,
+			"$description": "Extra light weight"
+		},
+		"light": {
+			"$type": "number",
+			"$value": 300,
+			"$description": "Light weight"
+		},
+		"normal": {
+			"$type": "number",
+			"$value": 400,
+			"$description": "Normal/regular weight"
+		},
+		"medium": {
+			"$type": "number",
+			"$value": 500,
+			"$description": "Medium weight"
+		},
+		"semibold": {
+			"$type": "number",
+			"$value": 600,
+			"$description": "Semibold weight"
+		},
+		"bold": {
+			"$type": "number",
+			"$value": 700,
+			"$description": "Bold weight"
+		},
+		"extrabold": {
+			"$type": "number",
+			"$value": 800,
+			"$description": "Extra bold weight"
+		},
+		"black": {
+			"$type": "number",
+			"$value": 850,
+			"$description": "Black/heavy weight"
+		}
+	},
+	"lineHeight": {
+		"tight": {
+			"$type": "number",
+			"$value": 1.25
+		},
+		"normal": {
+			"$type": "number",
+			"$value": 1.5
+		},
+		"relaxed": {
+			"$type": "number",
+			"$value": 1.75
+		},
+		"loose": {
+			"$type": "number",
+			"$value": 2
+		}
+	},
+	"letterSpacing": {
+		"sm": {
+			"$type": "dimension",
+			"$value": "0.02em",
+			"$description": "Subtle tracking for small caption and overline text."
+		},
+		"md": {
+			"$type": "dimension",
+			"$value": "0.03em",
+			"$description": "Medium tracking."
+		},
+		"lg": {
+			"$type": "dimension",
+			"$value": "0.05em",
+			"$description": "Wide tracking for uppercase labels: card eyebrows, filter labels, section overlines."
+		}
+	},
+	"fontFamily": {
+		"main": {
+			"$type": "fontFamily",
+			"$value": [
+				"Roboto Variable",
+				"-apple-system",
+				"BlinkMacSystemFont",
+				"Segoe UI",
+				"Oxygen",
+				"Ubuntu",
+				"Cantarell",
+				"sans-serif"
+			]
+		},
+		"accent": {
+			"$type": "fontFamily",
+			"$value": [
+				"Inter Variable",
+				"-apple-system",
+				"BlinkMacSystemFont",
+				"Segoe UI",
+				"Oxygen",
+				"Ubuntu",
+				"Cantarell",
+				"sans-serif"
+			]
+		},
+		"mono": {
+			"$type": "fontFamily",
+			"$value": [
+				"Monaspace Neon",
+				"ui-monospace",
+				"Cascadia Code",
+				"Source Code Pro",
+				"Menlo",
+				"Consolas",
+				"DejaVu Sans Mono",
+				"monospace"
+			]
+		}
+	},
+	"shadow": {
+		"sm": {
+			"$type": "shadow",
+			"$value": [
+				{
+					"offsetX": "0px",
+					"offsetY": "1px",
+					"blur": "2px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.05)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "1px",
+					"blur": "3px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.03)"
+				}
+			]
+		},
+		"base": {
+			"$type": "shadow",
+			"$value": [
+				{
+					"offsetX": "0px",
+					"offsetY": "1px",
+					"blur": "3px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.12)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "1px",
+					"blur": "2px",
+					"spread": "-1px",
+					"color": "rgba(0, 0, 0, 0.08)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "2px",
+					"blur": "4px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.04)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "0px",
+					"blur": "0px",
+					"spread": "1px",
+					"color": "rgba(0, 0, 0, 0.02)"
+				}
+			]
+		},
+		"md": {
+			"$type": "shadow",
+			"$value": [
+				{
+					"offsetX": "0px",
+					"offsetY": "4px",
+					"blur": "6px",
+					"spread": "-1px",
+					"color": "rgba(0, 0, 0, 0.12)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "2px",
+					"blur": "4px",
+					"spread": "-2px",
+					"color": "rgba(0, 0, 0, 0.08)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "8px",
+					"blur": "12px",
+					"spread": "-2px",
+					"color": "rgba(0, 0, 0, 0.04)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "0px",
+					"blur": "0px",
+					"spread": "1px",
+					"color": "rgba(0, 0, 0, 0.02)"
+				}
+			],
+			"$description": "Medium shadow - used in cards and components"
+		},
+		"lg": {
+			"$type": "shadow",
+			"$value": [
+				{
+					"offsetX": "0px",
+					"offsetY": "10px",
+					"blur": "15px",
+					"spread": "-3px",
+					"color": "rgba(0, 0, 0, 0.12)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "4px",
+					"blur": "6px",
+					"spread": "-4px",
+					"color": "rgba(0, 0, 0, 0.08)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "16px",
+					"blur": "24px",
+					"spread": "-4px",
+					"color": "rgba(0, 0, 0, 0.06)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "2px",
+					"blur": "8px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.04)"
+				}
+			]
+		},
+		"xl": {
+			"$type": "shadow",
+			"$value": [
+				{
+					"offsetX": "0px",
+					"offsetY": "20px",
+					"blur": "25px",
+					"spread": "-5px",
+					"color": "rgba(0, 0, 0, 0.14)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "8px",
+					"blur": "10px",
+					"spread": "-6px",
+					"color": "rgba(0, 0, 0, 0.1)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "32px",
+					"blur": "48px",
+					"spread": "-8px",
+					"color": "rgba(0, 0, 0, 0.08)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "4px",
+					"blur": "12px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.05)"
+				}
+			]
+		},
+		"2xl": {
+			"$type": "shadow",
+			"$value": [
+				{
+					"offsetX": "0px",
+					"offsetY": "25px",
+					"blur": "50px",
+					"spread": "-12px",
+					"color": "rgba(0, 0, 0, 0.25)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "12px",
+					"blur": "24px",
+					"spread": "-8px",
+					"color": "rgba(0, 0, 0, 0.12)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "48px",
+					"blur": "64px",
+					"spread": "-12px",
+					"color": "rgba(0, 0, 0, 0.1)"
+				},
+				{
+					"offsetX": "0px",
+					"offsetY": "8px",
+					"blur": "16px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.06)"
+				}
+			]
+		},
+		"stacked": {
+			"$type": "shadow",
+			"$value": [
+				{
+					"offsetX": "0.25rem",
+					"offsetY": "0.25rem",
+					"blur": "0px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.1)"
+				},
+				{
+					"offsetX": "0.5rem",
+					"offsetY": "0.5rem",
+					"blur": "0px",
+					"spread": "0px",
+					"color": "rgba(0, 0, 0, 0.1)"
+				}
+			],
+			"$description": "Hard stacked shadow for elevated card effect"
+		}
+	}
+}

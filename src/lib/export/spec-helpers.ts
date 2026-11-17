@@ -17,10 +17,13 @@ export const loadThemeFile = (): Theme =>
 const bytes = (rel: string) => new Uint8Array(readFileSync(resolve(ROOT, rel)));
 
 export const fontFiles = async (): Promise<FontFiles> => ({
-	regular: bytes('theme/fonts/SourceSans3-Regular.ttf'),
-	italic: bytes('theme/fonts/SourceSans3-It.ttf'),
-	bold: bytes('theme/fonts/SourceSans3-Bold.ttf'),
-	boldItalic: bytes('theme/fonts/SourceSans3-BoldIt.ttf')
+	regular: bytes('theme/fonts/Roboto-Regular.ttf'),
+	italic: bytes('theme/fonts/Roboto-Italic.ttf'),
+	bold: bytes('theme/fonts/Roboto-Bold.ttf'),
+	boldItalic: bytes('theme/fonts/Roboto-BoldItalic.ttf'),
+	headingRegular: bytes('theme/fonts/Inter-Regular.ttf'),
+	headingSemiBold: bytes('theme/fonts/Inter-SemiBold.ttf'),
+	headingBold: bytes('theme/fonts/Inter-Bold.ttf')
 });
 
 export const typstWasm = async () =>

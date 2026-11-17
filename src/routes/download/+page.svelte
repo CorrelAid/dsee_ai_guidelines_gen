@@ -184,6 +184,7 @@
 			<p>{t('download.pdfFailed', { error: pdfError })}</p>
 			<button
 				type="button"
+				class="secondary"
 				onclick={() => {
 					format = 'docx';
 					void download();
@@ -228,52 +229,52 @@
 
 <style>
 	.gap-list {
-		margin: 0 0 1rem;
-		padding-left: 1.25rem;
+		margin: 0 0 var(--spacing-base);
+		padding-left: var(--spacing-base);
 	}
 	.gap-list mark {
-		background: var(--color-gap, #fff3b0);
+		background: var(--color-gap);
 		color: inherit;
 	}
 	.panel {
-		background: var(--ui-surface);
-		border: 1px solid var(--ui-border);
-		border-radius: 8px;
-		padding: 1rem 1.25rem;
-		margin-bottom: 1.5rem;
+		background: var(--color-surface);
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-lg);
+		padding: var(--spacing-base) var(--spacing-base);
+		margin-bottom: var(--spacing-lg);
 	}
 	fieldset {
 		border: 0;
 		padding: 0;
-		margin: 0 0 1.25rem;
+		margin: 0 0 var(--spacing-base);
 	}
 	legend {
 		font-weight: 700;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--spacing-sm);
 		padding: 0;
 	}
 	.option {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		align-items: flex-start;
-		margin: 0.4rem 0;
+		margin: var(--spacing-sm) 0;
 		cursor: pointer;
 	}
 	.option input {
-		margin-top: 0.25em;
+		margin-top: var(--spacing-xs);
 		flex: none;
 	}
 	.row {
-		margin-top: 0.85rem;
+		margin-top: var(--spacing-md);
 	}
 	.row > label {
 		display: block;
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--spacing-xs);
 	}
 	.row.inline {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--spacing-md);
 		flex-wrap: wrap;
 	}
 	.row.inline > label {
@@ -283,34 +284,56 @@
 		max-width: 100%;
 	}
 	input[type='color'] {
-		width: 3rem;
-		height: 2.2rem;
-		padding: 0.1rem;
-		border: 1px solid var(--ui-border-strong);
-		border-radius: 4px;
+		width: var(--spacing-2xl);
+		height: var(--control-min-height);
+		padding: var(--spacing-xs);
+		border: var(--control-border-width) solid var(--color-border-strong);
+		border-radius: var(--radius-base);
 	}
 	.logo-preview {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		margin-top: 0.5rem;
+		gap: var(--spacing-md);
+		margin-top: var(--spacing-sm);
 	}
 	.logo-preview img {
-		max-height: 3rem;
-		max-width: 10rem;
+		max-height: var(--spacing-2xl);
+		max-width: var(--layout-logo-max);
 	}
 	.big {
-		font-size: 1.1rem;
-		padding: 0.7rem 1.4rem;
+		font-size: var(--font-size-lg);
+		padding: var(--spacing-md) var(--spacing-lg);
 	}
 	.gaps {
-		color: var(--ui-muted);
+		color: var(--color-muted);
 	}
 	.error {
-		color: var(--ui-error-text);
-		margin: 0.25rem 0 0;
+		color: var(--color-danger);
+		margin: var(--spacing-xs) 0 0;
 	}
 	.review-link {
 		margin-right: auto;
+	}
+	.status {
+		margin: var(--spacing-sm) 0;
+		color: var(--color-muted);
+		font-size: var(--font-size-sm);
+	}
+	progress {
+		display: block;
+		width: 100%;
+		height: var(--spacing-md);
+		accent-color: var(--color-primary);
+	}
+	.pdf-error {
+		margin-top: var(--spacing-md);
+		padding: var(--spacing-md) var(--spacing-base);
+		border-left: var(--border-accent-width-md) solid var(--color-danger);
+		border-radius: var(--radius-md);
+		background: var(--color-danger-bg);
+		color: var(--color-danger);
+	}
+	.pdf-error p {
+		margin: 0 0 var(--spacing-sm);
 	}
 </style>

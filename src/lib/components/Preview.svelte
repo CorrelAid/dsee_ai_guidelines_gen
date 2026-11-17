@@ -64,7 +64,7 @@
 {#snippet body()}
 	{#if view}
 		{#if hint}<p class="hint">{t('preview.hint')}</p>{/if}
-		<div class="paper" style:--color-primary={primary}>
+		<div class="paper" style:--doc-color-primary={primary}>
 			{#if view.excluded}
 				<p class="muted">{t('preview.excluded')}</p>
 			{:else}
@@ -114,34 +114,34 @@
 <style>
 	.preview {
 		position: sticky;
-		top: 1rem;
-		max-height: calc(100vh - 2rem);
+		top: var(--spacing-base);
+		max-height: calc(100vh - 2 * var(--spacing-base));
 		overflow: auto;
-		border: 1px solid var(--ui-border);
-		border-radius: 8px;
-		background: var(--ui-paper);
-		padding: 1rem 1.25rem 1.5rem;
-		font-size: 0.9rem;
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		padding: var(--spacing-base) var(--spacing-base) var(--spacing-lg);
+		font-size: var(--font-size-sm);
 	}
 	.preview-title {
-		font-size: 0.8rem;
+		font-size: var(--font-size-xs);
 		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--ui-muted);
-		margin: 0 0 0.75rem;
+		letter-spacing: var(--letter-spacing-lg);
+		color: var(--color-muted);
+		margin: 0 0 var(--spacing-md);
 	}
 	.mobile {
 		display: none;
 	}
 	.error {
-		color: var(--ui-warn-text);
+		color: var(--color-warning);
 	}
 	.hint,
 	.muted {
-		color: var(--ui-muted);
+		color: var(--color-muted);
 	}
 	.full {
-		margin: 1rem 0 0;
+		margin: var(--spacing-base) 0 0;
 	}
 	@media (max-width: 768px) {
 		.preview {

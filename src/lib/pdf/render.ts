@@ -57,10 +57,7 @@ function getCompiler(assets: PdfAssets): Promise<TypstCompiler> {
 		await c.init({
 			getModule: () => assets.wasm() as never,
 			// never fetch Typst's default fonts from a CDN
-			beforeBuild: [
-				disableDefaultFontAssets(),
-				loadFonts([fonts.regular, fonts.italic, fonts.bold, fonts.boldItalic], { assets: false })
-			]
+			beforeBuild: [disableDefaultFontAssets(), loadFonts(Object.values(fonts), { assets: false })]
 		});
 		return c;
 	})().catch((e) => {

@@ -40,7 +40,7 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.file {
 		position: relative;
@@ -53,10 +53,10 @@
 		cursor: pointer;
 	}
 	.file:focus-within {
-		outline: 3px solid var(--ui-focus);
-		outline-offset: 2px;
+		outline: var(--control-focus-width) solid var(--color-focus);
+		outline-offset: var(--control-focus-offset);
 	}
 	h2 {
-		font-size: 1.15rem;
+		font-size: var(--font-size-lg);
 	}
 </style>

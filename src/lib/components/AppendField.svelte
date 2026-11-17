@@ -25,17 +25,17 @@
 
 <style>
 	.append {
-		margin-top: 0.5rem;
+		margin-top: var(--spacing-sm);
 	}
 	summary {
 		cursor: pointer;
-		color: var(--ui-link);
+		color: var(--color-link);
 		width: fit-content;
 	}
 	label {
 		display: block;
-		margin: 0.4em 0 0.2em;
-		font-size: 0.95em;
+		margin: var(--spacing-sm) 0 var(--spacing-xs);
+		font-size: var(--font-size-sm);
 	}
 	textarea {
 		width: 100%;

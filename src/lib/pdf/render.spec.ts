@@ -83,7 +83,7 @@ describe('buildPdfData', () => {
 		);
 		expect(data.theme.colors.primary).toBe('#123456');
 		expect(data.theme.h1.color).toBe('#123456');
-		expect(data.theme.h3.color).toBe('#1d1d1b');
+		expect(data.theme.h3.color).toBe('#1f2937');
 		expect(data.theme.page.left).toBeCloseTo(62.36, 1);
 		expect(data.header.left).toEqual([{ t: 'text', v: 'Beispiel e.V.' }]);
 		expect(data.footer.right).toEqual([

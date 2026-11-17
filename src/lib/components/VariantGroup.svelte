@@ -117,7 +117,7 @@
 	}
 	legend {
 		padding: 0;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--spacing-sm);
 		display: flex;
 		flex-direction: column;
 	}
@@ -125,36 +125,36 @@
 		font-weight: 600;
 	}
 	.sub {
-		font-size: 0.9em;
-		color: var(--ui-muted);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
 	}
 	.hint {
-		margin: 0 0 0.5rem;
-		font-size: 0.9em;
-		color: var(--ui-muted);
+		margin: 0 0 var(--spacing-sm);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
 	}
 	.hint.warn {
-		color: var(--ui-warn-text);
+		color: var(--color-warning);
 		font-weight: 600;
 	}
 	.option {
-		border: 1px solid var(--ui-border);
-		border-radius: 6px;
-		padding: 0.6rem 0.75rem;
-		margin-bottom: 0.5rem;
-		background: var(--ui-surface);
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-md);
+		padding: var(--spacing-sm) var(--spacing-md);
+		margin-bottom: var(--spacing-sm);
+		background: var(--color-surface);
 	}
 	.option.on {
-		border-color: var(--color-primary, #3e7a99);
-		box-shadow: inset 3px 0 0 var(--color-primary, #3e7a99);
+		border-color: var(--color-primary);
+		box-shadow: inset var(--border-accent-width-md) 0 0 var(--color-primary);
 	}
 	.row {
 		display: flex;
-		gap: 0.6rem;
+		gap: var(--spacing-sm);
 		align-items: flex-start;
 	}
 	.row > input {
-		margin-top: 0.3em;
+		margin-top: var(--spacing-xs);
 		flex: none;
 	}
 	.body {
@@ -168,9 +168,9 @@
 	label.title {
 		display: block;
 		cursor: pointer;
-		margin-bottom: 0.2em;
+		margin-bottom: var(--spacing-xs);
 	}
 	.children {
-		margin: 0.5rem 0 0 1.75rem;
+		margin: var(--spacing-sm) 0 0 var(--spacing-lg);
 	}
 </style>

@@ -67,21 +67,21 @@
 <style>
 	.fields {
 		display: grid;
-		gap: 1.25rem;
-		margin-top: 1.5rem;
+		gap: var(--spacing-base);
+		margin-top: var(--spacing-lg);
 	}
 	.field {
-		background: var(--ui-surface);
-		border: 1px solid var(--ui-border);
-		border-radius: 8px;
-		padding: 0.85rem 1rem;
-		scroll-margin-top: 1rem;
+		background: var(--color-surface);
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-lg);
+		padding: var(--spacing-md) var(--spacing-base);
+		scroll-margin-top: var(--spacing-base);
 	}
 	label,
 	legend {
 		display: block;
 		font-weight: 600;
-		margin-bottom: 0.35rem;
+		margin-bottom: var(--spacing-xs);
 	}
 	fieldset {
 		border: 0;
@@ -90,28 +90,28 @@
 	}
 	.option {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		align-items: center;
 		font-weight: normal;
-		margin: 0.25rem 0;
+		margin: var(--spacing-xs) 0;
 		cursor: pointer;
 	}
 	input[type='text'],
 	input[type='date'] {
 		width: 100%;
-		max-width: 30rem;
+		max-width: var(--layout-field-max);
 	}
 	input.empty {
-		background: var(--color-gap, #fff3b0);
+		background: var(--color-gap);
 	}
 	.req {
 		font-weight: normal;
-		color: var(--ui-muted);
-		font-size: 0.9em;
+		color: var(--color-muted);
+		font-size: var(--font-size-sm);
 	}
 	.hint {
-		margin: 0.35rem 0 0;
-		color: var(--ui-muted);
-		font-size: 0.9em;
+		margin: var(--spacing-xs) 0 0;
+		color: var(--color-muted);
+		font-size: var(--font-size-sm);
 	}
 </style>
