@@ -1,7 +1,8 @@
 /** Owner: Stream F. End-to-end tests against the production build (`pnpm build && pnpm preview`). */
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+// E2E_PORT lets parallel checkouts (e.g. agent worktrees) run e2e without reusing each other's server.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 const BASE_PATH = process.env.BASE_PATH ?? '';
 const CI = !!process.env.CI;
 
