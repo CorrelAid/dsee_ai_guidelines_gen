@@ -1,16 +1,21 @@
 /**
  * Owner: Stream A.
  * Provides virtual modules:
- *   virtual:content/de → CompiledContent (validated + pre-tokenized)
+ *   virtual:content/de → CompiledContent from content/de/ (validated + pre-tokenized)
  *   virtual:theme      → Theme
  * Any schema / validation / tokenize error fails the build (and shows the Vite overlay in dev).
  * The loaders are plain functions so scripts/check-content.ts and tests can use them without Vite.
  */
-import { readFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { parse } from 'yaml';
 import type { Plugin } from 'vite';
-import { ContentConfigSchema, type ContentConfig } from '../src/lib/schema/content.ts';
+import {
+	ContentConfigSchema,
+	MetaFileSchema,
+	SectionSchema,
+	type ContentConfig
+} from '../src/lib/schema/content.ts';
 import { ThemeSchema } from '../src/lib/schema/theme.ts';
 import { compileContent } from '../src/lib/engine/compile.ts';
 import { TokenizeError } from '../src/lib/engine/tokenize.ts';
@@ -52,22 +57,44 @@ function issuePath(raw: unknown, path: PropertyKey[]): string {
 	return out || '(root)';
 }
 
-/** Parse + schema + cross-ref validation + tokenize. Throws ContentLoadError listing every problem. */
-export function loadContentFile(file: string) {
-	const label = relative(ROOT, file) || file;
-	const raw = parseYaml(file, label);
-	const parsed = ContentConfigSchema.safeParse(raw);
-	if (!parsed.success)
-		throw new ContentLoadError(
-			label,
-			parsed.error.issues.map((i) => `${issuePath(raw, i.path)}: ${i.message}`)
-		);
-	const config = parsed.data as ContentConfig;
+type Issue = z.core.$ZodIssue;
+
+/**
+ * Blocks are a union (choice block if it has `choose`, else text block). Zod reports a failed union
+ * as one "invalid input" issue holding both branches' issues; show the issues of the branch the
+ * author meant instead.
+ */
+function flattenIssues(raw: unknown, issues: readonly Issue[], base: PropertyKey[] = []): Issue[] {
+	return issues.flatMap((i): Issue[] => {
+		const path = [...base, ...i.path];
+		if (i.code !== 'invalid_union' || !i.errors.length) return [{ ...i, path }];
+		let node: unknown = raw;
+		for (const k of path) node = (node as Record<PropertyKey, unknown> | undefined)?.[k];
+		const isChoice = typeof node === 'object' && node !== null && 'choose' in node;
+		const branch = i.errors.length === 2 ? i.errors[isChoice ? 0 : 1] : i.errors[0];
+		return flattenIssues(raw, branch, path);
+	});
+}
+
+function schemaProblems(raw: unknown, error: z.ZodError, prefix = ''): string[] {
+	return flattenIssues(raw, error.issues).map(
+		(i) => `${prefix}${issuePath(raw, i.path)}: ${i.message}`
+	);
+}
+
+/** Schema + cross-ref validation + tokenize of an assembled config. */
+function finish(
+	label: string,
+	file: string,
+	config: ContentConfig,
+	/** file name prefix for an error path (directory mode) */
+	where: (path: string) => string = () => ''
+) {
 	const errors = validateContent(config);
 	if (errors.length)
 		throw new ContentLoadError(
 			label,
-			errors.map((e) => `${e.path}: ${e.message}`)
+			errors.map((e) => `${where(e.path)}${e.path}: ${e.message}`)
 		);
 	try {
 		return { file, compiled: compileContent(config) };
@@ -77,8 +104,56 @@ export function loadContentFile(file: string) {
 	}
 }
 
+/** One file with the whole config (used by test fixtures). Throws ContentLoadError listing every problem. */
+export function loadContentFile(file: string) {
+	const label = relative(ROOT, file) || file;
+	const raw = parseYaml(file, label);
+	const parsed = ContentConfigSchema.safeParse(raw);
+	if (!parsed.success) throw new ContentLoadError(label, schemaProblems(raw, parsed.error));
+	return finish(label, file, parsed.data as ContentConfig);
+}
+
+/** Section files of a locale directory, in file name order (01-…, 02-…). */
+export function sectionFiles(dir: string): string[] {
+	return readdirSync(dir)
+		.filter((f) => f.endsWith('.yaml') && !f.startsWith('_'))
+		.sort()
+		.map((f) => join(dir, f));
+}
+
+/**
+ * content/<locale>/: `_meta.yaml` (meta, variables, links, ui) + one file per section.
+ * Problems are reported per file; the build lists all of them.
+ */
+export function loadContentDir(dir: string) {
+	const label = relative(ROOT, dir) || dir;
+	const problems: string[] = [];
+	const metaFile = join(dir, '_meta.yaml');
+	const metaRaw = parseYaml(metaFile, relative(ROOT, metaFile));
+	const meta = MetaFileSchema.safeParse(metaRaw);
+	if (!meta.success) problems.push(...schemaProblems(metaRaw, meta.error, '_meta.yaml: '));
+	const sections = [];
+	const fileOf = new Map<string, string>();
+	for (const file of sectionFiles(dir)) {
+		const name = relative(dir, file);
+		const raw = parseYaml(file, relative(ROOT, file));
+		const parsed = SectionSchema.safeParse(raw);
+		if (parsed.success) {
+			sections.push(parsed.data);
+			fileOf.set(parsed.data.id, name);
+		} else problems.push(...schemaProblems(raw, parsed.error, `${name}: `));
+	}
+	if (!sections.length && !problems.length) problems.push('no section files (01-….yaml) found');
+	if (problems.length || !meta.success) throw new ContentLoadError(label, problems);
+	const config = { ...meta.data, sections } as ContentConfig;
+	return finish(label, dir, config, (path) => {
+		const section = fileOf.get(path.split(/[./[]/)[0]);
+		return `${section ?? '_meta.yaml'}: `;
+	});
+}
+
 export function loadContent(locale: string) {
-	return loadContentFile(resolve(ROOT, `content/${locale}.yaml`));
+	return loadContentDir(resolve(ROOT, 'content', locale));
 }
 
 export function loadTheme() {
@@ -103,10 +178,10 @@ export function contentPlugin(): Plugin {
 				this.addWatchFile(file);
 				return `export default ${JSON.stringify(theme)};`;
 			}
-			const file = resolve(ROOT, `content/${name.slice('content/'.length)}.yaml`);
+			const dir = resolve(ROOT, 'content', name.slice('content/'.length));
 			// watch before loading so a broken file still triggers a rebuild once fixed
-			this.addWatchFile(file);
-			const { compiled } = loadContentFile(file);
+			for (const f of readdirSync(dir)) if (f.endsWith('.yaml')) this.addWatchFile(join(dir, f));
+			const { compiled } = loadContentDir(dir);
 			return `export default ${JSON.stringify(compiled)};`;
 		}
 	};

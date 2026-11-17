@@ -1,13 +1,13 @@
 /**
- * pnpm check:content — validates every content/<locale>.yaml and theme/theme.yaml without Vite.
+ * pnpm check:content — validates every content/<locale>/ directory and theme/theme.yaml without Vite.
  * Same checks as the build (schema, cross-references, gender lint, tokenizer). Exit code 1 on error.
  */
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ROOT, loadContentFile, loadTheme } from '../vite-plugins/content.ts';
+import { ROOT, loadContentDir, loadTheme } from '../vite-plugins/content.ts';
 
-/** Locale files only (de.yaml, en-GB.yaml); skips changelog.yaml etc. */
-const LOCALE_FILE = /^[a-z]{2}(-[A-Z]{2})?\.yaml$/;
+/** Locale directories only (de, en-GB). */
+const LOCALE_DIR = /^[a-z]{2}(-[A-Z]{2})?$/;
 
 let failed = false;
 const run = (label: string, fn: () => void) => {
@@ -20,18 +20,20 @@ const run = (label: string, fn: () => void) => {
 	}
 };
 
-const files = readdirSync(resolve(ROOT, 'content')).filter((f) => LOCALE_FILE.test(f));
-if (!files.length) {
-	console.error('no content/<locale>.yaml found');
+const contentDir = resolve(ROOT, 'content');
+const locales = readdirSync(contentDir).filter(
+	(f) => LOCALE_DIR.test(f) && statSync(resolve(contentDir, f)).isDirectory()
+);
+if (!locales.length) {
+	console.error('no content/<locale>/ directory found');
 	process.exit(1);
 }
-for (const f of files)
-	run(`content/${f}`, () => {
-		const { compiled } = loadContentFile(resolve(ROOT, 'content', f));
-		const locale = f.replace(/\.yaml$/, '');
+for (const locale of locales)
+	run(`content/${locale}/`, () => {
+		const { compiled } = loadContentDir(resolve(contentDir, locale));
 		if (compiled.config.meta.locale !== locale)
 			throw new Error(
-				`content/${f}: meta.locale is "${compiled.config.meta.locale}", file name says "${locale}"`
+				`content/${locale}/_meta.yaml: meta.locale is "${compiled.config.meta.locale}", directory name says "${locale}"`
 			);
 	});
 run('theme/theme.yaml', () => loadTheme());

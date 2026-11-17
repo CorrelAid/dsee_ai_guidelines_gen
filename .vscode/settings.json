@@ -1,6 +1,8 @@
 {
 	"yaml.schemas": {
-		"./content.schema.json": ["content/de.yaml", "tests/fixtures/content/*.yaml"],
+		"./content-meta.schema.json": ["content/*/_meta.yaml"],
+		"./content-section.schema.json": ["content/*/[0-9]*.yaml"],
+		"./content.schema.json": ["tests/fixtures/content/*.yaml"],
 		"./theme.schema.json": ["theme/theme.yaml"]
 	}
 }
