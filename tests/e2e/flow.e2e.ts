@@ -5,7 +5,8 @@
  * content/de/ (praeambel, grundregeln, datenschutz, …).
  */
 import { readFileSync } from 'node:fs';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { AppStateSchema } from '#lib/schema/state.ts';
 import {
 	content,

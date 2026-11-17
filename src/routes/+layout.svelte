@@ -62,6 +62,8 @@
 
 	onMount(() => {
 		app.load();
+		// hydrated + saved state restored: inputs are live from here on (e2e tests wait for this)
+		document.documentElement.dataset.ready = 'true';
 		registerServiceWorker();
 	});
 

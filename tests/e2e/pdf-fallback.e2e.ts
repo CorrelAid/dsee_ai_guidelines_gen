@@ -2,7 +2,7 @@
  * If the Typst wasm can't load (slow/blocked network, out of memory), the download page
  * must offer Word instead of leaving the user at a dead end.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { docxText, downloadBytes, fillSetup, ORG_NAME, routes, ui } from './helpers.ts';
 
 test('PDF failure offers the Word download instead', async ({ page }) => {

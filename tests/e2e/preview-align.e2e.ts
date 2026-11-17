@@ -1,5 +1,5 @@
 /** Desktop: the preview card's top edge lines up with the first card of the form. */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { routes } from './helpers.ts';
 
 test.use({ viewport: { width: 1366, height: 900 } });

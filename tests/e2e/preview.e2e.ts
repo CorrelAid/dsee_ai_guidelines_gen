@@ -1,5 +1,5 @@
 /** The preview shows the current section with the selected block highlighted, or the frame (setup). */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { ui } from './helpers.ts';
 
 const NUR_LISTE = /Nur diese Tools erlaubt/;

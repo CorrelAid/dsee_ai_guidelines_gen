@@ -76,9 +76,12 @@ export function isOwnOrigin(url: string, origin: string): boolean {
 	return new URL(url).origin === origin;
 }
 
-/** Wait until SvelteKit has hydrated (interactive controls work). */
+/**
+ * Wait until the app has hydrated and restored its saved state (the root layout sets
+ * <html data-ready>). Typing into the prerendered HTML before that is lost on hydration.
+ */
 export async function waitForHydration(page: Page): Promise<void> {
-	await page.waitForLoadState('networkidle');
+	await page.locator('html[data-ready="true"]').waitFor({ state: 'attached' });
 }
 
 // ---------- planned UI (stream D) ----------
@@ -99,6 +102,7 @@ export const STORAGE_KEY = 'ki-leitlinien:v1';
 /** Fill the setup step with org name and responsible role, using the labels from the content. */
 export async function fillSetup(page: Page, org = ORG_NAME, role = ROLE): Promise<void> {
 	await page.goto(routes.setup);
+	await waitForHydration(page);
 	await page.getByLabel(variableLabel('orgName')).fill(org);
 	await page.getByLabel(variableLabel('responsibleRole')).fill(role);
 }
