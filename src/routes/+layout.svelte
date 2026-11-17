@@ -29,12 +29,43 @@
 	const withPreview = $derived(routeId === '/setup' || routeId === '/abschnitt/[section]');
 	let confirmRestart = $state(false);
 
+	/**
+	 * Align the top of the preview card with the first card of the form (not with the page
+	 * heading): measure the first block card / fieldset in <main> and expose the distance as
+	 * --preview-offset. Re-measured when <main> resizes (navigation, wrapping headings).
+	 * The page heading may then use the full layout width (--layout-width): the preview starts below it.
+	 */
+	let remeasure: (() => void) | null = null;
+	function alignPreview(node: HTMLElement) {
+		const measure = () => {
+			const anchor = node.querySelector<HTMLElement>('main [id^="b-"], main fieldset');
+			const offset = anchor
+				? Math.max(
+						0,
+						Math.round(anchor.getBoundingClientRect().top - node.getBoundingClientRect().top)
+					)
+				: 0;
+			node.style.setProperty('--layout-width', `${node.clientWidth}px`);
+			node.style.setProperty('--preview-offset', `${offset}px`);
+		};
+		const ro = new ResizeObserver(measure);
+		const main = node.querySelector('main');
+		if (main) ro.observe(main);
+		remeasure = measure;
+		measure();
+		return () => {
+			ro.disconnect();
+			remeasure = null;
+		};
+	}
+
 	onMount(() => {
 		app.load();
 		registerServiceWorker();
 	});
 
 	// Mark form steps as visited. Gap links point at a field: focus it (the browser only scrolls).
+	afterNavigate(() => requestAnimationFrame(() => remeasure?.()));
 	afterNavigate(({ to }) => {
 		const step =
 			to?.route.id === '/setup'
@@ -84,7 +115,7 @@
 		<Notices />
 	</div>
 
-	<div class="wrap layout" class:with-preview={withPreview && app.ready}>
+	<div class="wrap layout" class:with-preview={withPreview && app.ready} {@attach alignPreview}>
 		<main id="main" tabindex="-1">
 			{#if app.ready || staticPage}
 				{@render children()}
@@ -172,6 +203,14 @@
 	.layout.with-preview {
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
 	}
+	.layout.with-preview > :global(.preview) {
+		margin-top: var(--preview-offset, 0);
+	}
+	/* page title spans into the empty space above the preview instead of wrapping */
+	.layout.with-preview main :global(h1) {
+		width: max-content;
+		max-width: var(--layout-width, 100%);
+	}
 	main {
 		min-width: 0;
 		max-width: 48rem;
@@ -206,6 +245,12 @@
 	@media (max-width: 768px) {
 		.layout.with-preview {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.layout.with-preview > :global(.preview) {
+			margin-top: 0;
+		}
+		.layout.with-preview main :global(h1) {
+			width: auto;
 		}
 	}
 </style>
