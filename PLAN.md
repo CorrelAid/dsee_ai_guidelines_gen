@@ -202,8 +202,19 @@ typst.ts packages.
 
 ## 5. Wave 2 (after integration)
 
+### Test layers (all streams)
+
+| Layer           | Tool                                                        | Files                     | Runs in                                            |
+| --------------- | ----------------------------------------------------------- | ------------------------- | -------------------------------------------------- |
+| Unit / snapshot | Vitest, `server` project                                    | `src/**/*.spec.ts`        | Node                                               |
+| Component       | Vitest browser mode, `client` project (Playwright provider) | `src/**/*.svelte.spec.ts` | headless Chromium                                  |
+| End-to-end      | `@playwright/test` against `pnpm build && pnpm preview`     | `tests/e2e/**/*.e2e.ts`   | Chromium + WebKit locally and in CI, Firefox in CI |
+
+`pnpm test` runs unit + component. `pnpm test:e2e` (stream F adds it) runs Playwright. CI runs both.
+
 ### Stream F — QA, accessibility, offline
 
+- [ ] `playwright.config.ts` (webServer: build + preview, projects chromium/webkit/firefox), `pnpm test:e2e`, CI job with `playwright install --with-deps`.
 - [ ] Playwright e2e: full flow with defaults; reload restores state; export → Neu beginnen → import restores; download PDF and DOCX and check text; conditional block hides when „nur-liste“ is chosen.
 - [ ] axe on every route; keyboard-only flow; no requests to foreign origins (Playwright `page.on('request')`).
 - [ ] Bundle budget: initial JS + CSS < 200 KB gz (excluding fonts and lazy renderers), checked in CI.
