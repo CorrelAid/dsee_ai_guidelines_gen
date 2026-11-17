@@ -19,7 +19,7 @@ test.describe('privacy: no foreign requests, no cookies', () => {
 			await page.waitForLoadState('networkidle');
 			// Trigger hover preloading of internal links and anything loaded on scroll.
 			for (const link of await page.getByRole('link').all()) {
-				if (await link.isVisible()) await link.hover();
+				if (await link.isVisible()) await link.hover({ timeout: 1_000 }).catch(() => {});
 			}
 			await page.mouse.wheel(0, 10_000);
 			await page.waitForLoadState('networkidle');

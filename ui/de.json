@@ -5,7 +5,6 @@
 	"app.privacy": "Alles bleibt in eurem Browser. Es werden keine Daten an einen Server geschickt.",
 	"app.loadError": "Die Anwendung konnte nicht geladen werden.",
 	"app.previewError": "Die Vorschau konnte nicht erstellt werden.",
-	"app.devFallback": "Entwicklungsmodus: Beispiel-Vorschau, weil die Engine noch fehlt.",
 	"footer.version": "Inhaltsversion {version}",
 	"footer.by": "Ein Angebot von CorrelAid",
 	"nav.label": "Schritte",

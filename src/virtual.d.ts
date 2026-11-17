@@ -8,15 +8,3 @@ declare module 'virtual:theme' {
 	const theme: Theme;
 	export default theme;
 }
-declare module 'virtual:pwa-register' {
-	/** Subset of RegisterSWOptions from @vite-pwa (types live in a transitive dependency). */
-	export interface RegisterSWOptions {
-		immediate?: boolean;
-		onRegisteredSW?: (
-			swScriptUrl: string,
-			registration: ServiceWorkerRegistration | undefined
-		) => void;
-		onRegisterError?: (error: unknown) => void;
-	}
-	export function registerSW(options?: RegisterSWOptions): (reloadPage?: boolean) => Promise<void>;
-}

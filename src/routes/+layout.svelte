@@ -12,6 +12,7 @@
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { content, theme } from '#lib/content.ts';
 	import { app } from '#lib/state/app.svelte.ts';
+	import { registerServiceWorker } from '#lib/pwa.ts';
 	import { themeToCss } from '#lib/theme/css.ts';
 	import { t } from '#lib/ui.ts';
 	import type { LayoutProps } from './$types';
@@ -29,7 +30,10 @@
 	const withPreview = $derived(routeId === '/setup' || routeId === '/abschnitt/[section]');
 	let confirmRestart = $state(false);
 
-	onMount(() => app.load());
+	onMount(() => {
+		app.load();
+		registerServiceWorker();
+	});
 
 	// Mark form steps as visited. Gap links point at a field: focus it (the browser only scrolls).
 	afterNavigate(({ to }) => {

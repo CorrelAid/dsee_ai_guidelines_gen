@@ -17,6 +17,9 @@
 	let warnGaps = $state(false);
 	let logoError = $state<string | null>(null);
 	const issueCount = $derived(app.issues.length);
+	const gapLabels = $derived([
+		...new Set(app.issues.flatMap((i) => (i.kind === 'gap' ? [i.label] : [])))
+	]);
 	const color = $derived(app.state.branding.primary ?? theme.colors.primary);
 
 	function start() {
@@ -162,12 +165,25 @@
 	onconfirm={() => void download()}
 >
 	<p>{tn('download.gapsText', issueCount)}</p>
+	{#if gapLabels.length}
+		<ul class="gap-list">
+			{#each gapLabels as label (label)}<li><mark>[{label}]</mark></li>{/each}
+		</ul>
+	{/if}
 	{#snippet extra()}
 		<a href={resolve('pruefen/')} class="review-link">{t('download.gapsReview')}</a>
 	{/snippet}
 </ConfirmDialog>
 
 <style>
+	.gap-list {
+		margin: 0 0 1rem;
+		padding-left: 1.25rem;
+	}
+	.gap-list mark {
+		background: var(--color-gap, #fff3b0);
+		color: inherit;
+	}
 	.panel {
 		background: var(--ui-surface);
 		border: 1px solid var(--ui-border);

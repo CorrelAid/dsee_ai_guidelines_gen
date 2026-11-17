@@ -7,22 +7,17 @@ import { prerenderedRoutes } from './helpers.ts';
 
 /**
  * Wait for an active service worker that controls the page.
- *
- * TODO(integration): until the root layout calls registerServiceWorker() from src/lib/pwa.ts
- * (stream D owns src/routes/**), the app doesn't register the worker itself. With
- * `allowFallback` we then register the generated sw.js the way the plugin's registerSW does.
- * After integration: drop the fallback and un-fixme "the app registers the service worker".
+ 
  */
-async function ensureServiceWorker(page: Page, allowFallback: boolean): Promise<void> {
-	await page.evaluate(async (allowFallback) => {
+async function ensureServiceWorker(page: Page): Promise<void> {
+	await page.evaluate(async () => {
 		const sw = navigator.serviceWorker;
 		const deadline = Date.now() + 3_000;
 		while (!(await sw.getRegistration()) && Date.now() < deadline) {
 			await new Promise((r) => setTimeout(r, 100));
 		}
 		if (!(await sw.getRegistration())) {
-			if (!allowFallback) throw new Error('app did not register a service worker');
-			await sw.register('sw.js', { scope: './' });
+			throw new Error('app did not register a service worker');
 		}
 		await sw.ready;
 		if (!sw.controller) {
@@ -30,13 +25,13 @@ async function ensureServiceWorker(page: Page, allowFallback: boolean): Promise<
 				sw.addEventListener('controllerchange', () => resolve(), { once: true })
 			);
 		}
-	}, allowFallback);
+	});
 }
 
 test.describe('offline', () => {
 	test('pages render offline after the first visit', async ({ page, context }) => {
 		await page.goto('');
-		await ensureServiceWorker(page, true);
+		await ensureServiceWorker(page);
 
 		await context.setOffline(true);
 		try {
@@ -54,11 +49,19 @@ test.describe('offline', () => {
 });
 
 test.describe('offline: app wiring', () => {
-	test.fixme(true, 'needs stream D: root layout must call registerServiceWorker()');
-
 	test('the app registers the service worker itself', async ({ page }) => {
 		await page.goto('');
-		await ensureServiceWorker(page, false);
+		await ensureServiceWorker(page);
 		expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+	});
+
+	test('registration also works when the first visit is a subpage', async ({ page }) => {
+		// regression: a relative "sw.js" resolved to /download/sw.js (404)
+		await page.goto('download/');
+		await ensureServiceWorker(page);
+		const scope = await page.evaluate(
+			async () => (await navigator.serviceWorker.getRegistration())?.scope
+		);
+		expect(new URL(scope!).pathname).not.toContain('download');
 	});
 });

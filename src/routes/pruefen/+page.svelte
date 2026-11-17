@@ -26,7 +26,6 @@
 </section>
 
 <section class="document" aria-label={t('review.document')}>
-	{#if app.result.fallback}<p class="dev-note">{t('app.devFallback')}</p>{/if}
 	{#if app.result.doc}
 		<DocView doc={app.result.doc} numbering={theme.headings.numbering} titleLevel={2} />
 	{:else}
@@ -49,11 +48,6 @@
 		border: 1px solid var(--ui-border);
 		border-radius: 8px;
 		padding: 1.5rem;
-	}
-	.dev-note {
-		font-size: 0.85rem;
-		background: var(--ui-info-bg);
-		padding: 0.3rem 0.5rem;
 	}
 	@media (max-width: 768px) {
 		.document {

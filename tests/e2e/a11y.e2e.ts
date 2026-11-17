@@ -11,15 +11,6 @@ test.describe('a11y: axe WCAG 2.1 AA', () => {
 			await page.goto(route);
 			await page.waitForLoadState('networkidle');
 			const axe = new AxeBuilder({ page }).withTags(WCAG_21_AA);
-			// TODO(integration): remove once stream D replaces the SvelteKit scaffold page, which has
-			// no <title> (real violation, owned by stream D: every route needs a <title>).
-			if (await page.getByRole('heading', { name: 'Welcome to SvelteKit' }).isVisible()) {
-				test.info().annotations.push({
-					type: 'scaffold',
-					description: 'document-title disabled on the SvelteKit scaffold page'
-				});
-				axe.disableRules(['document-title']);
-			}
 			const results = await axe.analyze();
 			const summary = results.violations.map(
 				(v) =>

@@ -17,9 +17,6 @@
 </script>
 
 {#snippet body()}
-	{#if app.result.fallback}
-		<p class="dev-note">{t('app.devFallback')}</p>
-	{/if}
 	{#if app.result.doc}
 		<div class="paper" style:--color-primary={primary}>
 			<DocView doc={app.result.doc} numbering={theme.headings.numbering} titleLevel={2} />
@@ -72,12 +69,6 @@
 	}
 	.mobile {
 		display: none;
-	}
-	.dev-note {
-		font-size: 0.8rem;
-		background: var(--ui-info-bg);
-		padding: 0.3rem 0.5rem;
-		border-radius: 4px;
 	}
 	.error {
 		color: var(--ui-warn-text);

@@ -1,6 +1,5 @@
 /**
- * User flows against the planned UI of stream D (PLAN.md §4). Marked fixme until stream D is
- * merged; the supervisor removes the `test.fixme(...)` line after integration.
+ * User flows against the UI (PLAN.md §4).
  *
  * Locators use roles and accessible names: UI strings from ui/de.json, content strings from
  * content/de.yaml (starter content: praeambel, grundregeln, datenschutz).
@@ -25,11 +24,10 @@ import {
 	variableLabel
 } from './helpers.ts';
 
-test.fixme(true, 'needs stream D');
-
 /** Text of a block that is selected by default (praeambel.zweck, toggle default true). */
 const SELECTED_BLOCK = 'Zweck der Nutzung';
-const NUR_LISTE = /Erlaubt ist nur die Nutzung dieser Tools/;
+// accessible name = variant label (its text contains an inline <select>, so it isn't part of the label)
+const NUR_LISTE = /Nur diese Tools erlaubt/;
 const WEITERE_TOOLS_IMPRESSUM = /Impressum und eine eigene Datenschutzerklärung/;
 
 const squash = (s: string) => s.replace(/[\s­-]+/g, '');
@@ -107,6 +105,7 @@ test.describe('flows (stream D UI)', () => {
 		page,
 		context
 	}) => {
+		test.slow(); // two Typst compiles plus the first wasm download
 		await fillSetup(page);
 		await page.goto(routes.download);
 		// Wait for the service worker before the first export so it sees the wasm request.
@@ -169,20 +168,23 @@ test.describe('flows (stream D UI)', () => {
 
 		await page.goto(routes.download);
 		await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(file);
+		// the file is read asynchronously; wait for the success notice before reloading the page
+		await expect(page.getByText(ui['settings.imported'])).toBeVisible();
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
 		await page.goto(routes.section('grundregeln'));
 		await expect(page.getByRole('checkbox', { name: NUR_LISTE })).toBeChecked();
 	});
 
-	test('choosing „nur-liste“ hides the weitere-tools block', async ({ page }) => {
+	test('choosing „nur-liste“ disables the weitere-tools block', async ({ page }) => {
 		await page.goto(routes.section('grundregeln'));
 		const impressum = page.getByRole('radio', { name: WEITERE_TOOLS_IMPRESSUM });
 		await expect(impressum).toBeVisible();
 		await expect(impressum).toBeChecked(); // default variant
 
 		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
-		await expect(impressum).toBeHidden(); // whenFalse defaults to "hide"
+		await expect(impressum).toBeDisabled(); // content: whenFalse: disable, with a visible reason
+		await expect(page.getByText(/Nicht relevant, wenn nur die Nutzung/)).toBeVisible();
 
 		await page.goto(routes.review);
 		const main = page.getByRole('main');
@@ -193,7 +195,7 @@ test.describe('flows (stream D UI)', () => {
 
 		await page.goto(routes.section('grundregeln'));
 		await page.getByRole('checkbox', { name: NUR_LISTE }).uncheck();
-		await expect(impressum).toBeVisible();
+		await expect(impressum).toBeEnabled();
 	});
 
 	test('setup can be completed with the keyboard only', async ({ page }) => {

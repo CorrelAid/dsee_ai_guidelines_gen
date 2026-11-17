@@ -24,8 +24,6 @@ import type { AppState } from '#lib/schema/state.ts';
 import { t } from '#lib/ui.ts';
 import { indexBlocks, todayIso, type IndexedBlock } from './keys.ts';
 import { computeActivity, type Activity } from './selection.ts';
-// TODO(integration): remove together with every `devFallback(...)` call below.
-import * as dev from './dev-fallback.ts';
 
 export const STORAGE_KEY = 'ki-leitlinien:v1';
 
@@ -38,24 +36,9 @@ export interface Notice {
 export interface DocResult {
 	doc: DocModel | null;
 	error: string | null;
-	/** TODO(integration): true while the dev-only sample DocModel stands in for `resolve`. */
-	fallback: boolean;
 }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-/**
- * TODO(integration): delete. In dev only, falls back when an engine function is still a stub
- * ("not implemented"). Any other error, and every error in production, is rethrown.
- */
-function devFallback<T>(real: () => T, fallback: () => T): T {
-	try {
-		return real();
-	} catch (e) {
-		if (import.meta.env.DEV && message(e).includes('not implemented')) return fallback();
-		throw e;
-	}
-}
 
 let noticeId = 0;
 
@@ -107,13 +90,11 @@ export class AppStore {
 
 	readonly result: DocResult = $derived.by(() => {
 		const s = this.#state;
-		if (!s) return { doc: null, error: this.loadError, fallback: false };
+		if (!s) return { doc: null, error: this.loadError };
 		try {
-			return { doc: resolve(this.content, s), error: null, fallback: false };
+			return { doc: resolve(this.content, s), error: null };
 		} catch (e) {
-			if (import.meta.env.DEV && message(e).includes('not implemented'))
-				return { doc: dev.devSampleDoc(), error: null, fallback: true };
-			return { doc: null, error: message(e), fallback: false };
+			return { doc: null, error: message(e) };
 		}
 	});
 
@@ -138,35 +119,23 @@ export class AppStore {
 
 	gender(star: string, binary: string): string {
 		const style = this.#state?.variables.genderStyle ?? 'star';
-		return devFallback(
-			() => genderForm(star, binary, style),
-			() => dev.devGenderForm(star, binary, style)
-		);
+		return genderForm(star, binary, style);
 	}
 
 	#evaluate(cond: Condition, ctx: ConditionContext): boolean {
-		return devFallback(
-			() => evaluate(cond, ctx),
-			() => dev.devEvaluate(cond, ctx)
-		);
+		return evaluate(cond, ctx);
 	}
 
 	#fresh(): AppState {
 		const config = this.content.config;
 		const today = todayIso();
-		return devFallback(
-			() => defaultState(config, today),
-			() => dev.devDefaultState(config, today)
-		);
+		return defaultState(config, today);
 	}
 
 	#migrate(raw: unknown): MigrationResult {
 		const config = this.content.config;
 		const today = todayIso();
-		return devFallback(
-			() => migrateState(raw, config, today),
-			() => dev.devMigrateState(raw, config, today)
-		);
+		return migrateState(raw, config, today);
 	}
 
 	notify(text: string, kind: Notice['kind'] = 'info') {
@@ -240,10 +209,7 @@ export class AppStore {
 		const config = this.content.config;
 		const title = config.sections.find((x) => x.id === sectionId)?.title ?? sectionId;
 		try {
-			this.#state = devFallback(
-				() => resetSection($state.snapshot(s), config, sectionId),
-				() => dev.devResetSection($state.snapshot(s), config, sectionId)
-			);
+			this.#state = resetSection($state.snapshot(s), config, sectionId);
 			this.notify(t('reset.done', { title }));
 		} catch (e) {
 			this.notify(message(e), 'error');
