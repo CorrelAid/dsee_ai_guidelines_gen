@@ -23,7 +23,7 @@ paragraph: { spaceAfter: 6pt }
 list: { bullet: '•', indent: 5mm, itemSpacing: 3pt }
 cover:
   enabled: true
-  logo: assets/logo.svg # replaced by the org's logo if uploaded
+  logo: null # path relative to theme/ (e.g. assets/logo.svg); the org logo from the UI (branding) overrides it
   showOrgName: true
   showDate: true
   showResponsible: true
