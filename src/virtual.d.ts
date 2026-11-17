@@ -8,3 +8,4 @@ declare module 'virtual:theme' {
 	const theme: Theme;
 	export default theme;
 }
+declare module 'virtual:tokens.css';

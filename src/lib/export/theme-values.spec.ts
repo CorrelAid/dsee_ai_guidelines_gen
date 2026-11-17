@@ -52,7 +52,7 @@ describe('theme values', () => {
 		expect(toPt('8px')).toBe(6);
 		expect(toPt(0)).toBe(0);
 		const colors = loadThemeFile().colors;
-		expect(resolveColor('primary', colors)).toBe('#3e7a99');
+		expect(resolveColor('primary', colors)).toBe('#00468a');
 		expect(resolveColor('#abcdef', colors)).toBe('#abcdef');
 		expect(() => resolveColor('blue', colors)).toThrow();
 	});

@@ -108,46 +108,46 @@
 
 <style>
 	.card-text :global(p) {
-		margin: 0 0 0.5em;
+		margin: 0 0 var(--spacing-sm);
 	}
 	.card-text :global(p:last-child) {
 		margin-bottom: 0;
 	}
 	.card-text :global(ul) {
-		margin: 0.25em 0 0.5em;
-		padding-left: 1.25em;
+		margin: var(--spacing-xs) 0 var(--spacing-sm);
+		padding-left: var(--spacing-base);
 	}
 	.card-text {
 		display: block;
 	}
 	.p {
 		display: block;
-		margin: 0 0 0.5em;
+		margin: 0 0 var(--spacing-sm);
 	}
 	.p:last-child {
 		margin-bottom: 0;
 	}
 	.li {
 		display: list-item;
-		margin-left: 1.25em;
+		margin-left: var(--spacing-base);
 	}
 	.chip {
 		display: inline-block;
-		padding: 0 0.4em;
-		border-radius: 999px;
-		background: var(--ui-chip);
+		padding: 0 var(--spacing-sm);
+		border-radius: var(--radius-full);
+		background: var(--color-surface-muted);
 		color: inherit;
 		text-decoration: none;
-		border: 1px solid var(--ui-border);
-		line-height: 1.4;
+		border: var(--control-border-width) solid var(--color-border);
+		line-height: var(--line-height-normal);
 	}
 	.chip:hover {
 		text-decoration: underline;
 	}
 	.chip.empty {
-		background: var(--color-gap, #fff3b0);
+		background: var(--color-gap);
 	}
 	.append {
-		background: var(--ui-chip);
+		background: var(--color-surface-muted);
 	}
 </style>

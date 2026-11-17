@@ -13,16 +13,16 @@
 
 <style>
 	.help {
-		margin-top: 0.5rem;
-		font-size: 0.95em;
+		margin-top: var(--spacing-sm);
+		font-size: var(--font-size-sm);
 	}
 	summary {
 		cursor: pointer;
-		color: var(--ui-link);
+		color: var(--color-link);
 		width: fit-content;
 	}
 	p {
-		margin: 0.4em 0 0;
-		color: var(--ui-muted);
+		margin: var(--spacing-sm) 0 0;
+		color: var(--color-muted);
 	}
 </style>

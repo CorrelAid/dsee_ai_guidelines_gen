@@ -1,0 +1,206 @@
+{
+	"$description": "App layer: semantic tokens for the KI-Leitlinien-Generator UI. Alias brand tokens from correlaid.json wherever possible; literals only where the brand palette has no accessible equivalent (state colours).",
+	"color": {
+		"bg": {
+			"$type": "color",
+			"$value": "{color.gray.bg}",
+			"$description": "Page background"
+		},
+		"surface": {
+			"$type": "color",
+			"$value": "{color.white}",
+			"$description": "Cards, header, inputs"
+		},
+		"surface-muted": {
+			"$type": "color",
+			"$value": "{color.bg-blue}",
+			"$description": "Chips, info background, secondary surfaces"
+		},
+		"on-primary": {
+			"$type": "color",
+			"$value": "{color.white}",
+			"$description": "Text on primary"
+		},
+		"muted": {
+			"$type": "color",
+			"$value": "{color.gray.muted}",
+			"$description": "Secondary text (AA on white and on surface-muted)"
+		},
+		"border": {
+			"$type": "color",
+			"$value": "{color.gray.border}",
+			"$description": "Decorative borders"
+		},
+		"border-strong": {
+			"$type": "color",
+			"$value": "{color.gray.disabled}",
+			"$description": "Control borders (3:1 non-text contrast)"
+		},
+		"link": {
+			"$type": "color",
+			"$value": "{color.primary}",
+			"$description": "Links"
+		},
+		"focus": {
+			"$type": "color",
+			"$value": "{color.primary}",
+			"$description": "Focus ring"
+		},
+		"gap": {
+			"$type": "color",
+			"$value": "{color.tertiary}",
+			"$description": "Highlight for unfilled placeholders (gaps); dark text stays AA"
+		},
+		"danger": {
+			"$type": "color",
+			"$value": "#b42318",
+			"$description": "Error / legal text. Brand red fails AA as text, so this is app-specific."
+		},
+		"danger-bg": {
+			"$type": "color",
+			"$value": "#fdecea"
+		},
+		"warning": {
+			"$type": "color",
+			"$value": "#8a4b00",
+			"$description": "Warning text"
+		},
+		"warning-bg": {
+			"$type": "color",
+			"$value": "#fff4d6"
+		},
+		"success": {
+			"$type": "color",
+			"$value": "#1d5c30",
+			"$description": "Success text"
+		},
+		"success-bg": {
+			"$type": "color",
+			"$value": "{color.bg-green}"
+		},
+		"tooltip-bg": {
+			"$type": "color",
+			"$value": "{color.black}"
+		},
+		"overlay": {
+			"$type": "color",
+			"$value": "#00000073",
+			"$description": "Dialog backdrop"
+		}
+	},
+	"card": {
+		"border": {
+			"$type": "color",
+			"$value": "{color.border}"
+		},
+		"radius": {
+			"$type": "dimension",
+			"$value": "{radius.lg}"
+		},
+		"padding": {
+			"$type": "dimension",
+			"$value": "{spacing.base}"
+		},
+		"shadow": {
+			"$type": "shadow",
+			"$value": "{shadow.sm}"
+		}
+	},
+	"control": {
+		"min-height": {
+			"$type": "dimension",
+			"$value": "2.75rem",
+			"$description": "Touch target (44px)"
+		},
+		"radius": {
+			"$type": "dimension",
+			"$value": "{radius.md}"
+		},
+		"padding-x": {
+			"$type": "dimension",
+			"$value": "{spacing.base}"
+		},
+		"padding-y": {
+			"$type": "dimension",
+			"$value": "{spacing.sm}"
+		},
+		"check-size": {
+			"$type": "dimension",
+			"$value": "1.25rem"
+		},
+		"focus-width": {
+			"$type": "dimension",
+			"$value": "3px"
+		},
+		"focus-offset": {
+			"$type": "dimension",
+			"$value": "2px"
+		},
+		"border-width": {
+			"$type": "dimension",
+			"$value": "1px"
+		}
+	},
+	"layout": {
+		"wrap-max": {
+			"$type": "dimension",
+			"$value": "76rem"
+		},
+		"main-max": {
+			"$type": "dimension",
+			"$value": "48rem"
+		},
+		"preview-breakpoint": {
+			"$type": "dimension",
+			"$value": "768px",
+			"$description": "Documentation only: custom properties cannot be used in media queries"
+		},
+		"dialog-max": {
+			"$type": "dimension",
+			"$value": "32rem"
+		},
+		"field-max": {
+			"$type": "dimension",
+			"$value": "30rem"
+		},
+		"field-basis": {
+			"$type": "dimension",
+			"$value": "12rem"
+		},
+		"logo-max": {
+			"$type": "dimension",
+			"$value": "10rem"
+		},
+		"inline-input": {
+			"$type": "dimension",
+			"$value": "6rem",
+			"$description": "Width of short inline inputs"
+		}
+	},
+	"fontSize": {
+		"xs": {
+			"$type": "dimension",
+			"$value": "0.8125rem"
+		},
+		"sm": {
+			"$type": "dimension",
+			"$value": "0.9375rem"
+		},
+		"base": {
+			"$type": "dimension",
+			"$value": "1rem"
+		},
+		"lg": {
+			"$type": "dimension",
+			"$value": "1.125rem"
+		},
+		"xl": {
+			"$type": "dimension",
+			"$value": "1.375rem"
+		},
+		"2xl": {
+			"$type": "dimension",
+			"$value": "1.75rem"
+		}
+	}
+}

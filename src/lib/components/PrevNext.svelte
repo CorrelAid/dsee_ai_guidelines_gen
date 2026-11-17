@@ -30,7 +30,7 @@
 		display: flex;
 		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 2rem;
+		gap: var(--spacing-md);
+		margin-top: var(--spacing-xl);
 	}
 </style>

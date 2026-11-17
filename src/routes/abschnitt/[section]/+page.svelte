@@ -65,19 +65,19 @@
 
 <style>
 	.intro {
-		margin: 0.75rem 0 1rem;
-		padding: 0.75rem 1rem;
-		border-left: 3px solid var(--ui-border-strong);
-		background: var(--ui-surface);
+		margin: var(--spacing-md) 0 var(--spacing-base);
+		padding: var(--spacing-md) var(--spacing-base);
+		border-left: var(--control-focus-width) solid var(--color-border-strong);
+		background: var(--color-surface);
 	}
 	.sub {
-		margin-top: 2rem;
+		margin-top: var(--spacing-xl);
 	}
 	.sub h2 {
-		font-size: 1.25rem;
-		margin-bottom: 0.5rem;
+		font-size: var(--font-size-xl);
+		margin-bottom: var(--spacing-sm);
 	}
 	.reset {
-		margin-top: 1.5rem;
+		margin-top: var(--spacing-lg);
 	}
 </style>

@@ -38,7 +38,10 @@ describe('renderDocx', () => {
 
 		const styles = await read('word/styles.xml');
 		expect(styles).toContain('w:val="de-DE"');
-		expect(styles).toContain('Arial');
+		expect(styles).toContain('w:ascii="Roboto"');
+		expect(styles).toContain('w:ascii="Inter"');
+		// bullets use the system fallback font so the glyph exists everywhere
+		expect(await read('word/numbering.xml')).toContain('Arial');
 
 		const footers = await Promise.all([1, 2, 3].map((i) => read(`word/footer${i}.xml`)));
 		const footer = footers.join('');

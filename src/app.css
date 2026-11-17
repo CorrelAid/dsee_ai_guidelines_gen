@@ -1,28 +1,10 @@
 /*
- * Global UI styles. Theme tokens (--color-*, --font-*, sizes) come from themeToCss (injected in
- * +layout.svelte); every use has a fallback. --ui-* tokens are UI-only.
+ * Global UI styles. Everything comes from the design tokens (tokens/*.json, generated into
+ * virtual:tokens.css, imported in +layout.svelte): no literal colours or sizes here.
+ * The document preview text uses the --doc-* variables from themeToCss (theme/theme.yaml) instead,
+ * so it matches the PDF.
  */
-:root {
-	--ui-text: var(--color-text, #1d1d1b);
-	--ui-muted: #555;
-	--ui-bg: #f4f6f7;
-	--ui-surface: #fff;
-	--ui-surface-muted: #eef1f3;
-	--ui-paper: #fff;
-	--ui-border: #d5dadd;
-	--ui-border-strong: #8a949a;
-	--ui-chip: #e6eff4;
-	--ui-link: #2a6382;
-	--ui-focus: #1f5f99;
-	--ui-info-bg: #e6eff4;
-	--ui-ok-bg: #d8efdf;
-	--ui-ok-text: #1d5c30;
-	--ui-warn-bg: #fff4d6;
-	--ui-warn-text: #8a4b00;
-	--ui-error-bg: #fbe3e1;
-	--ui-error-text: #a1261b;
-	--ui-radius: 6px;
-}
+@import './fonts.css';
 
 *,
 *::before,
@@ -36,23 +18,24 @@ html {
 
 body {
 	margin: 0;
-	font-family: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
-	font-size: 1rem;
-	line-height: 1.5;
-	color: var(--ui-text);
-	background: var(--ui-bg);
+	font-family: var(--font-family-main);
+	font-size: var(--font-size-base);
+	line-height: var(--line-height-normal);
+	color: var(--color-text);
+	background: var(--color-bg);
 }
 
 h1,
 h2,
 h3,
 h4 {
-	font-family: var(--font-heading, inherit);
-	line-height: 1.25;
+	font-family: var(--font-family-accent);
+	font-weight: var(--font-weight-bold);
+	line-height: var(--line-height-tight);
 }
 
 a {
-	color: var(--ui-link);
+	color: var(--color-link);
 }
 
 img {
@@ -60,8 +43,8 @@ img {
 }
 
 :focus-visible {
-	outline: 3px solid var(--ui-focus);
-	outline-offset: 2px;
+	outline: var(--control-focus-width) solid var(--color-focus);
+	outline-offset: var(--control-focus-offset);
 }
 
 input,
@@ -78,17 +61,18 @@ input[type='date'],
 input[type='number'],
 select,
 textarea {
-	border: 1px solid var(--ui-border-strong);
-	border-radius: 4px;
-	padding: 0.35rem 0.5rem;
-	background: var(--ui-surface);
+	border: var(--control-border-width) solid var(--color-border-strong);
+	border-radius: var(--radius-base);
+	min-height: var(--control-min-height);
+	padding: var(--spacing-xs) var(--spacing-sm);
+	background: var(--color-surface);
 }
 
 input[type='checkbox'],
 input[type='radio'] {
-	width: 1.1rem;
-	height: 1.1rem;
-	accent-color: var(--color-primary, #3e7a99);
+	width: var(--control-check-size);
+	height: var(--control-check-size);
+	accent-color: var(--color-primary);
 }
 
 /* Buttons: <button class="primary|secondary|link">, links styled as buttons with .button */
@@ -96,41 +80,43 @@ button,
 .button {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
-	padding: 0.5rem 1rem;
-	border-radius: var(--ui-radius);
-	border: 1px solid transparent;
+	gap: var(--spacing-sm);
+	min-height: var(--control-min-height);
+	padding: var(--control-padding-y) var(--control-padding-x);
+	border-radius: var(--control-radius);
+	border: var(--control-border-width) solid transparent;
 	cursor: pointer;
 	text-decoration: none;
-	line-height: 1.3;
-	background: var(--ui-surface-muted);
+	line-height: var(--line-height-tight);
+	background: var(--color-surface-muted);
 }
 
 .primary {
-	background: var(--color-primary, #3e7a99);
-	border-color: var(--color-primary, #3e7a99);
-	color: #fff;
+	background: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-on-primary);
 }
 
 .primary:hover {
-	filter: brightness(0.92);
+	background: var(--color-correlaidx-blue-dark);
+	border-color: var(--color-correlaidx-blue-dark);
 }
 
 .secondary {
-	background: var(--ui-surface);
-	border-color: var(--ui-border-strong);
-	color: var(--ui-text);
+	background: var(--color-surface);
+	border-color: var(--color-border-strong);
+	color: var(--color-text);
 }
 
 .secondary:hover {
-	border-color: var(--color-primary, #3e7a99);
+	border-color: var(--color-primary);
 }
 
 button.link {
 	background: none;
 	border: 0;
-	padding: 0.1rem 0.25rem;
-	color: var(--ui-link);
+	padding: var(--spacing-xs);
+	color: var(--color-link);
 	text-decoration: underline;
 }
 
@@ -154,31 +140,31 @@ button:disabled {
 /* Badges + tooltip (Bits UI parts are rendered outside component scope) */
 .badge {
 	display: inline-block;
-	padding: 0.1rem 0.55rem;
-	border-radius: 999px;
-	font-size: 0.8rem;
+	padding: var(--spacing-xs) var(--spacing-sm);
+	border-radius: var(--radius-full);
+	font-size: var(--font-size-xs);
 	font-weight: 700;
-	border: 1px solid transparent;
+	border: var(--control-border-width) solid transparent;
 	cursor: help;
 }
 
 .badge-legal {
-	background: var(--ui-error-bg);
-	color: var(--ui-error-text);
+	background: var(--color-danger-bg);
+	color: var(--color-danger);
 }
 
 .badge-recommended {
-	background: var(--ui-info-bg);
-	color: var(--ui-link);
+	background: var(--color-surface-muted);
+	color: var(--color-link);
 }
 
 .tooltip {
-	max-width: 18rem;
-	padding: 0.4rem 0.6rem;
-	border-radius: 4px;
-	background: #1d1d1b;
-	color: #fff;
-	font-size: 0.85rem;
+	max-width: var(--layout-field-max);
+	padding: var(--spacing-sm) var(--spacing-md);
+	border-radius: var(--radius-base);
+	background: var(--color-tooltip-bg);
+	color: var(--color-white);
+	font-size: var(--font-size-sm);
 	z-index: 50;
 }
 
@@ -186,41 +172,41 @@ button:disabled {
 .dialog-overlay {
 	position: fixed;
 	inset: 0;
-	background: rgb(0 0 0 / 0.45);
+	background: var(--color-overlay);
 	z-index: 40;
 }
 
 .dialog-content {
 	position: fixed;
-	inset: 0.5rem;
+	inset: var(--spacing-sm);
 	z-index: 41;
 	overflow: auto;
-	background: var(--ui-paper);
-	border-radius: 10px;
-	padding: 1rem;
+	background: var(--color-surface);
+	border-radius: var(--radius-xl);
+	padding: var(--spacing-base);
 }
 
 .dialog-head {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	gap: 0.5rem;
-	margin-bottom: 0.75rem;
+	gap: var(--spacing-sm);
+	margin-bottom: var(--spacing-md);
 }
 
 .dialog-title {
 	margin: 0;
-	font-size: 1.1rem;
+	font-size: var(--font-size-lg);
 }
 
 .preview-toggle {
 	position: fixed;
-	right: 1rem;
-	bottom: 1rem;
+	right: var(--spacing-base);
+	bottom: var(--spacing-base);
 	z-index: 30;
-	background: var(--color-primary, #3e7a99);
-	color: #fff;
-	box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
-	border-radius: 999px;
-	padding: 0.65rem 1.2rem;
+	background: var(--color-primary);
+	color: var(--color-on-primary);
+	box-shadow: var(--shadow-lg);
+	border-radius: var(--radius-full);
+	padding: var(--spacing-md) var(--spacing-lg);
 }
