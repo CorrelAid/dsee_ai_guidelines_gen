@@ -18,7 +18,7 @@
 
 {#snippet body()}
 	{#if app.result.doc}
-		<div class="paper" style:--color-primary={primary}>
+		<div class="paper" style:--doc-color-primary={primary}>
 			<DocView doc={app.result.doc} numbering={theme.headings.numbering} titleLevel={2} />
 		</div>
 	{:else}
