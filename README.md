@@ -16,4 +16,65 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 - **Subpath hosting** (e.g. GitHub Pages project site `https://<org>.github.io/<repo>/`):
   `BASE_PATH=/<repo> pnpm build`
 - **Local check of the build:** `pnpm preview`
-- Content (`content/de.yaml`) and theme (`theme/theme.yaml`) are validated at build time; the build fails on invalid content.
+- Content (`content/de/`) and theme (`theme/theme.yaml`) are validated at build time; the build fails on invalid content.
+
+## Editing the content
+
+All guideline text and selection logic is YAML in `content/de/`: `_meta.yaml` (version, title,
+setup questions, links, start page) plus one file per section, `01-praeambel.yaml` …
+`07-ethik.yaml` (order = file name). The detailed German guide for content maintainers is
+[docs/content-editing.md](docs/content-editing.md).
+
+| Key                            | Meaning                                                      | Example                                          |
+| ------------------------------ | ------------------------------------------------------------ | ------------------------------------------------ |
+| `meta.version`                 | content version, shown in the footer note and settings files | `0.10.0`                                         |
+| `variables`                    | setup questions; `placeholder` makes them usable in texts    | `placeholder: Rolle/Stelle`                      |
+| section `id`, `title`          | one step of the form, one heading in the document            | `id: grundregeln`                                |
+| `subsections`                  | sub-headings with their own `blocks`                         | `- id: tools`                                    |
+| `id`                           | stable block / option id (kebab-case)                        | `id: kein-zwang`                                 |
+| `label`                        | short title on the form card                                 | `label: Kein Zwang zur Nutzung`                  |
+| `text`                         | text in the document (Markdown subset, placeholders)         | `text: '**Kein Zwang zur Nutzung:** …'`          |
+| `required`                     | always included, can't be switched off                       | `required: legal` / `recommended`                |
+| `default`                      | text block: `false` = starts off; choice: option id(s)       | `default: [empfohlen]`                           |
+| `choose`, `options`            | choice block: pick `one` or `many` options                   | `choose: one`                                    |
+| `allowCustom`                  | users may add own entries (label of the field)               | `allowCustom: Weiteres Beispiel, …`              |
+| `fields`                       | input type for a `[Label]` placeholder                       | `Geltungsbereich: [Option A, Option B]`          |
+| `children`                     | blocks that apply only while the parent block/option is on   | `children: [ … ]`                                |
+| `onlyIf` / `hiddenIf` / `when` | conditions (see below)                                       | `hiddenIf: grundregeln.liste-optionen.nur-liste` |
+| `conflictsWith`                | warn when both are selected                                  | `conflictsWith: [datenschutz.avv]`               |
+| `help`                         | form-only explanation                                        | `help: …`                                        |
+
+**Two block shapes.** A _text block_ has `text` and is an optional toggle (on by default) unless it
+has `required`. A _choice block_ has `choose: one | many` and `options` (`id`, `label`, `text`,
+optional `children`); with a lead `text` the selected options become nested bullets under it.
+
+**Placeholders.** `[Name der Organisation]`, `[Rolle/Stelle]`, `[Datum]` are filled from the setup
+questions, `[Version]` is built in. Any other `[Label]` in a block text is an input field labelled
+“Label” (and the gap label in the draft), e.g. `… für alle Mitarbeitenden [Häufigkeit] verpflichtend.`
+`[+Weitere vertrauliche Daten (z. B. Spendenlisten)]` marks an optional addition, appended with
+“, ”. `[text](url)` stays a link, `\[` is a literal bracket. Gender:
+`{Partner*innen|Partnerinnen und Partnern}` (star form | binary form; the colon form is derived).
+
+**Conditions.** Refs are `section.block` or `section.block.option` (true when selected and active;
+anything inside an inactive block counts as not selected). `onlyIf: [a, b]` = all selected,
+`hiddenIf: [a, b]` = none selected. Anything else is a [JSON Logic](https://jsonlogic.com) `when`:
+
+```yaml
+when: { and: [{ var: transparenz.kennzeichnung.immer }, { '==': [{ var: genderStyle }, binary] }] }
+```
+
+A block whose condition is false is shown disabled with an automatic reason and left out of the
+document. Unknown refs and cycles fail the build.
+
+**Ids must stay stable**: saved settings files and conditions refer to them.
+
+**Making a change**
+
+1. Edit the file in the GitHub web editor (pencil icon) or locally (VS Code gets autocompletion from
+   the JSON Schemas mapped in `.vscode/settings.json`).
+2. Locally: `pnpm check:content` (and `pnpm dev` to look at it). Errors name file and path, e.g.
+   `03-grundregeln.yaml: grundregeln.weitere-tools.hiddenIf: unknown ref "…"`.
+3. Open a pull request. CI runs lint, type check, `check:content`, `check:version`, tests and build.
+4. Bump `meta.version` for every content change and add an entry to `content/changelog.yaml`. If an
+   id was removed or renamed, `check:version` requires a version bump; for a rename also add
+   `meta.migrations.renamed: { old.ref: new.ref }` so saved settings keep working.
