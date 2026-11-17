@@ -94,7 +94,7 @@
 			{/if}
 		</main>
 		{#if withPreview && app.ready}
-			<Preview />
+			<Preview step={routeId === '/setup' ? 'setup' : (page.params.section ?? '')} />
 		{/if}
 	</div>
 

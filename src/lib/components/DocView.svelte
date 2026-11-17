@@ -16,9 +16,20 @@
 		titleLevel?: 1 | 2;
 		/** link gaps to their step */
 		linkGaps?: boolean;
+		/** render title, date line and footer (default); false shows only the body */
+		frame?: boolean;
+		/** show "nothing selected" when the body is empty (default) */
+		showEmpty?: boolean;
 	}
 
-	let { doc, numbering = '1.1', titleLevel = 1, linkGaps = true }: Props = $props();
+	let {
+		doc,
+		numbering = '1.1',
+		titleLevel = 1,
+		linkGaps = true,
+		frame = true,
+		showEmpty = true
+	}: Props = $props();
 
 	/** heading number per body index */
 	const numbers = $derived.by(() => {
@@ -78,28 +89,32 @@
 {/snippet}
 
 <article class="doc" lang={doc.frame.language}>
-	<header>
-		<svelte:element this={`h${titleLevel}`} class="title"
-			>{@render inlines(doc.frame.title)}</svelte:element
-		>
-		<p class="meta">
-			{t('doc.stand')}: {doc.frame.dateDisplay}
-			{#if doc.frame.responsibleRole}
-				· {t('doc.responsible')}: {doc.frame.responsibleRole}
-			{/if}
-		</p>
-	</header>
+	{#if frame}
+		<header>
+			<svelte:element this={`h${titleLevel}`} class="title"
+				>{@render inlines(doc.frame.title)}</svelte:element
+			>
+			<p class="meta">
+				{t('doc.stand')}: {doc.frame.dateDisplay}
+				{#if doc.frame.responsibleRole}
+					· {t('doc.responsible')}: {doc.frame.responsibleRole}
+				{/if}
+			</p>
+		</header>
+	{/if}
 	{#if doc.body.length}
 		{@render blocks(doc.body, true)}
-	{:else}
+	{:else if showEmpty}
 		<p class="empty">{t('doc.empty')}</p>
 	{/if}
-	<footer>
-		<p class="disclaimer">{@render inlines(doc.frame.disclaimer)}</p>
-		{#if doc.frame.footerNote}
-			<p class="note">{@render inlines(doc.frame.footerNote)}</p>
-		{/if}
-	</footer>
+	{#if frame}
+		<footer>
+			<p class="disclaimer">{@render inlines(doc.frame.disclaimer)}</p>
+			{#if doc.frame.footerNote}
+				<p class="note">{@render inlines(doc.frame.footerNote)}</p>
+			{/if}
+		</footer>
+	{/if}
 </article>
 
 <style>
