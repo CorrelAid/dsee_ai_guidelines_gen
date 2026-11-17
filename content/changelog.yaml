@@ -1,0 +1,6 @@
+# Änderungen an den Leitlinien-Inhalten (content/de.yaml), neueste zuerst.
+# Wird beim Import älterer Einstellungsdateien angezeigt.
+- version: 0.9.0
+  date: 2026-11-17
+  changes:
+    - Erstfassung
