@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { contentPlugin } from './vite-plugins/content';
+import { contentPlugin } from './vite-plugins/content.ts';
 
 export default defineConfig({
 	plugins: [

@@ -15,7 +15,7 @@
  */
 import type { ContentConfig, Block, Section } from '#lib/schema/content.ts';
 import type { RichText } from '#lib/model.ts';
-import { tokenize } from './tokenize';
+import { tokenize } from './tokenize.ts';
 
 export interface CompiledContent {
 	config: ContentConfig;
