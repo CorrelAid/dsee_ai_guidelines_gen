@@ -212,7 +212,16 @@ typst.ts packages.
 
 `pnpm test` runs unit + component. `pnpm test:e2e` (stream F adds it) runs Playwright. CI runs both.
 
-### Stream F — QA, accessibility, offline
+### Stream F — QA, accessibility, offline (started early, parallel to wave 1)
+
+**Owns:** `playwright.config.ts`, `tests/e2e/**`, `scripts/check-bundle.ts`, `src/lib/pwa.ts`,
+`vite.config.ts` (PWA plugin entry only), `package.json` scripts `test:e2e` and `check:bundle`.
+**Doesn't touch:** `.github/**` (stream A) or `src/routes/**` (stream D). Put the CI job YAML and the
+layout snippet that registers the service worker in the final report; the supervisor wires them in.
+
+Tests that need stream D's UI are written now against the planned routes (`/setup/`,
+`/abschnitt/<id>/`, `/pruefen/`, `/download/`) and accessible names (labels from `ui/de.json` and
+the content config), and marked `test.fixme('needs stream D')`. The supervisor un-fixmes them after integration.
 
 - [ ] `playwright.config.ts` (webServer: build + preview, projects chromium/webkit/firefox), `pnpm test:e2e`, CI job with `playwright install --with-deps`.
 - [ ] Playwright e2e: full flow with defaults; reload restores state; export → Neu beginnen → import restores; download PDF and DOCX and check text; conditional block hides when „nur-liste“ is chosen.
