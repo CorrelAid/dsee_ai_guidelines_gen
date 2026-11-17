@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # check:version compares content ids with origin/main; a shallow checkout lacks that ref.
+      - name: Fetch origin/main for the version guard
+        run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main || true
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium for browser component tests
+        run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm lint
+      - run: pnpm check
+      - run: pnpm check:content
+      - run: pnpm check:version
+
+      - name: JSON Schemas are up to date
+        run: |
+          pnpm schemas
+          git diff --exit-code content.schema.json theme.schema.json || {
+            echo "::error::JSON Schemas are stale. Run 'pnpm schemas' and commit the result."
+            exit 1
+          }
+
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    # Placeholder: stream F adds Playwright e2e + axe tests in wave 2.
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "e2e tests not set up yet (stream F)"
