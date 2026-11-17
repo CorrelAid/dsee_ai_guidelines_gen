@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../content-section.schema.json
+# ---------------------------------------------------------------- Grundregeln
+id: grundregeln
+title: Grundregeln
+subsections:
+  - id: tools
+    title: Auswahl von KI-Tools
+    blocks:
+      - id: liste
+        required: recommended
+        label: Geprüfte Tool-Liste
+        text: Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
+      # TODO default
+      - id: liste-optionen
+        choose: many
+        label: Umgang mit der Tool-Liste
+        default: [empfohlen]
+        options:
+          - id: empfohlen
+            label: Tools empfehlen
+            text: Die Nutzung dieser Tools empfehlen wir.
+          - id: nur-liste
+            label: Nur diese Tools erlaubt
+            text: Erlaubt ist nur die Nutzung dieser Tools [Geltungsbereich].
+            fields:
+              Geltungsbereich:
+                - für den dienstlichen Gebrauch
+                - für die Nutzung im Ehrenamt
+                - für den dienstlichen Gebrauch und für die Nutzung im Ehrenamt
+          - id: link
+            label: Link zur Liste
+            text: Die Liste ist einsehbar unter [Link zur Tool-Liste].
+            fields:
+              Link zur Tool-Liste: { type: url, example: https://… }
+      # TODO default
+      - id: weitere-tools
+        choose: one
+        label: Weitere KI-Tools
+        hiddenIf: grundregeln.liste-optionen.nur-liste
+        default: impressum
+        options:
+          - id: impressum
+            label: Erlaubt bei Impressum und Transparenz
+            text: >-
+              Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann genutzt
+              werden, wenn sie ein Impressum und eine eigene Datenschutzerklärung haben und
+              transparent informieren, mit welchen Sprachmodellen sie arbeiten und wozu Daten
+              genutzt werden.
+          - id: erlaubnis
+            label: Erlaubt nach Freigabe
+            text: >-
+              Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann genutzt
+              werden, wenn eine Erlaubnis von [Rolle/Stelle] eingeholt wurde. Diese
+              Ausnahmen werden dokumentiert.
+          - id: frei
+            label: Frei erlaubt
+            text: >-
+              Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen genutzt werden.
+              Es ist keine Absprache oder Dokumentation erforderlich.
+
+  - id: grundeinstellungen
+    title: Grundeinstellungen bei KI-Tools
+    blocks:
+      - id: kein-mithoeren
+        label: Kein dauerhaftes Mithören
+        text: >-
+          Wenn KI-Tools auf einem dienstlichen Smartphone installiert werden oder auf einem
+          privaten Smartphone für Zwecke der Organisation genutzt werden, erlauben wir diesen
+          NICHT, dauerhaft im Hintergrund mitzuhören.
+      - id: kein-training
+        label: Training abschalten
+        text: >-
+          Soweit möglich, schalten wir in den Einstellungen von KI-Tools die Nutzung zu
+          Trainingszwecken ab.
+      - id: speicherdauer
+        label: Kurze Speicherdauer
+        text: >-
+          Soweit KI-Tools dies erlauben, stellen wir die Speicherdauer für Chatverläufe und
+          hochgeladene Inhalte so kurz wie möglich ein.
+      - id: minimale-rechte
+        label: Minimale Zugriffsrechte
+        text: >-
+          KI-Tools erhalten nur so viel Zugriff, wie für die jeweilige Aufgabe nötig ist. Wo
+          möglich, beschränken wir den Zugriff auf einzelne Ordner statt ganzer Laufwerke und
+          auf reines Lesen statt Bearbeiten.
+      - id: verbindungen
+        label: Neue Verbindungen nur nach Freigabe
+        text: >-
+          Neue Verbindungen zu Festplatten, Cloud-Speichern, E-Mail, Kalendern, Datenbanken
+          oder anderer Software (z. B. MCP-Connectoren, Plugins, Browser-Erweiterungen) richten
+          wir nur nach Freigabe durch [Rolle/Stelle] ein. Die freigegebenen Verbindungen
+          führen wir in einer Liste.
+      - id: connectoren
+        label: Vertrauenswürdige Connectoren
+        text: >-
+          Wir nutzen nur Connectoren aus vertrauenswürdigen Quellen, also von den Anbietern der
+          jeweiligen Software oder des KI-Tools selbst.
+      - id: sensible-bereiche
+        label: Keine Verbindung zu sensiblen Bereichen
+        text: >-
+          Bereiche mit besonders schützenswerten Daten (z. B. Personaldaten, Gesundheitsdaten,
+          Daten von {Partner*innen|Partnerinnen und Partnern},
+          {Spender*innen|Spenderinnen und Spendern} oder Mitgliedern) verbinden wir
+          grundsätzlich nicht mit KI-Tools.

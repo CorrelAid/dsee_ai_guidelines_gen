@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../../content-section.schema.json
+# ------------------------------------------- Urheberrecht, Datenschutz, Vertraulichkeit
+id: datenschutz
+title: Urheberrecht, Datenschutz und Vertraulichkeit
+navTitle: Datenschutz & Co.
+subsections:
+  - id: datenschutz
+    title: Datenschutz
+    blocks:
+      # default false: widerspricht sonst der Standardauswahl „avv“ (conflictsWith)
+      - id: allgemein
+        label: Allgemeine Leitlinie
+        default: false
+        conflictsWith: [datenschutz.avv]
+        # war bis 0.9 die Widerspruchsmeldung (conflictMessage); jetzt Hilfetext im Formular
+        help: >-
+          Die allgemeine Leitlinie schließt personenbezogene Daten in allen KI-Tools aus, die
+          AVV-Regel erlaubt sie in Tools mit Auftragsverarbeitungsvertrag. Wählt am besten nur
+          eine der beiden Regeln.
+        text: >-
+          Als allgemeine Leitlinie gilt: Alles, was wir nicht öffentlich ins Netz stellen dürfen,
+          sollte auch nicht in KI-Tools eingegeben werden.
+      - id: avv
+        label: Personenbezogene Daten nur mit AVV
+        text: >-
+          In KI-Tools, mit denen wir keinen Auftragsverarbeitungsvertrag (AVV) abgeschlossen
+          haben, teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
+        children:
+          - id: beispiele
+            choose: many
+            label: Beispiele für personenbezogene Daten
+            allowCustom: Weiteres Beispiel, das zu eurer Organisation passt
+            default: [namen, email, telefon, bank, fotos, aufnahmen, indirekt]
+            options:
+              - { id: namen, text: Namen und Adressen }
+              - { id: email, text: E-Mail-Adressen }
+              - { id: telefon, text: Telefonnummern }
+              - { id: bank, text: Bankverbindungen }
+              - { id: fotos, text: 'Fotos, auf denen Personen zu sehen sind' }
+              - id: aufnahmen
+                text: Audio- oder Videoaufzeichnungen, auf denen Personen zu hören/sehen sind
+              - id: indirekt
+                text: >-
+                  Kombinationen aus indirekten Identifikatoren, die eine Person eindeutig
+                  identifizieren (z. B. Wohnort, Alter und Gender)
+      # fix: Klammer geöffnet, „wie z.B.“ → „(z. B. …)“
+      - id: sensible-daten
+        label: Besonders sensible Daten
+        text: >-
+          Das gilt insbesondere für besonders sensible Kategorien personenbezogener Daten (z. B.
+          Gesundheitsdaten, biometrische Daten, Daten zur religiösen Überzeugung, sexuellen
+          Orientierung oder ethnischen Herkunft einer Person, Gewerkschaftszugehörigkeit). Diese
+          dürfen unter keinen Umständen in KI-Tools eingegeben oder hochgeladen werden.
+      - id: minderjaehrige
+        label: Daten von Minderjährigen
+        text: >-
+          Gleiches gilt für Daten und Fotos von Minderjährigen. Diese dürfen unter keinen
+          Umständen in KI-Tools eingegeben oder hochgeladen werden.
+      - id: anonymisieren
+        label: Löschen oder anonymisieren
+        text: >-
+          Zu diesem Zweck löschen oder anonymisieren wir solche Daten in Tabellen, Texten,
+          Bildern und sonstigen Daten, bevor wir sie in ein KI-Tool eingeben oder hochladen.
+          Wenn es sich um sehr viele personenbezogene Daten handelt und die Anonymisierung nicht
+          einfach erfolgen kann, ist von der Nutzung dieser Daten innerhalb von KI-Tools
+          abzusehen.
+      # fix: „20-30“ → „20–30“ (Halbgeviertstrich)
+      - id: generalisieren
+        label: Kategorien bilden
+        text: >-
+          Informationen, die für statistische Auswertungen wertvoll sein können (z. B. Alter),
+          können durch Bildung von Kategorien generalisiert eingegeben werden (z. B. 20–30 Jahre
+          statt 26 Jahre).
+      - id: personenbezug
+        label: Personenbezug aus dem Kontext
+        text: >-
+          Das Entfernen von Namen und Anschriften reicht nicht aus, wenn ein Personenbezug aus
+          dem Kontext ableitbar ist. Konkrete Schritte zur Vermeidung personenbezogener Daten
+          sind: Ersetzen oder Entfernen von Daten mit unmittelbarem Bezug (Namen,
+          E-Mail-Adressen, Anschriften) und mittelbarem Bezug (Personalnummern, IP-Adressen,
+          Gerätekennungen).
+      - id: datensparsamkeit
+        label: Datensparsamkeit
+        text: >-
+          Es gilt das Prinzip der Datensparsamkeit: Wir erheben, verarbeiten und speichern
+          Daten, wo es notwendig und im Sinne der DSGVO begründbar ist, aber nur so wenig wie
+          nötig. Das gilt auch für den Umgang mit KI-Tools.
+      # fix: Löschfristen auf eigenes Fine-Tuning / hochgeladene Wissensdatenbanken präzisiert
+      - id: loeschfristen
+        label: Löschfristen
+        text: >-
+          Wenn wir KI-Tools mit eigenen Daten trainieren (z. B. durch Fine-Tuning) oder eigene
+          Wissensdatenbanken in KI-Tools hochladen, legen wir für diese Daten vorab Löschfristen
+          fest.
+
+  - id: vertraulichkeit
+    title: Vertraulichkeit
+    blocks:
+      - id: vertrauliche-daten
+        required: recommended
+        label: Keine vertraulichen Daten
+        text: >-
+          In KI-Tools teilen wir keine vertraulichen oder sicherheitskritischen Daten. Das
+          betrifft z. B. Geschäftsgeheimnisse, interne Strategie-Papiere, sensible
+          Konversationen[+Weitere vertrauliche Daten (z. B. Spendenlisten)].
+
+  - id: urheberrecht
+    title: Urheberrecht
+    blocks:
+      - id: fremde-rechte
+        required: legal
+        label: Keine fremden Materialien hochladen
+        text: >-
+          Wir laden keine Materialien in KI-Tools, an denen andere die Rechte haben. Das gilt
+          insbesondere für urheberrechtlich geschütztes Material, das nicht frei verfügbar im
+          Internet steht, wie z. B. Ausschnitte aus Büchern. Das gleiche gilt für Fotos, zu
+          denen nicht von allen Beteiligten zur Nutzung eine Einwilligung vorliegt.
+      # fix: doppeltes „z.B.“ entfernt
+      - id: nachbilden
+        required: legal
+        label: Kein Nachbilden geschützter Werke
+        text: >-
+          Wir nutzen KI-Tools nicht, um bewusst urheberrechtlich geschütztes Material, z. B.
+          berühmte Fotos, Marken oder Texte, nachzubilden, denn dies kann gegen das
+          Urheberrecht, aber auch gegen das Marken- oder Persönlichkeitsrecht verstoßen.
+      # fix: „Weiterarbeiten“ → „Weiterverarbeiten“, Beispiel in Klammern,
+      #      „teilen diese Betroffenen“ → „teilen dies den Betroffenen“
+      - id: aufzeichnungen
+        label: Foto-Protokolle und Aufzeichnungen
+        text: >-
+          Wir sind umsichtig beim Hochladen und Weiterverarbeiten von **Foto-Protokollen und
+          Aufzeichnungen** (z. B. Team- oder Workshop-Mitschnitten). Wir teilen dies den
+          Betroffenen vorab mit bzw. holen aktiv ihre Zustimmung ein, bevor wir Aufzeichnungen
+          von ihnen mit KI-Tools teilen.
+      # TODO default
+      - id: ki-ergebnisse
+        choose: one
+        label: Schutz von KI-generierten Inhalten
+        default: bearbeitung
+        options:
+          # fix: „in der Regel nicht geschützt“
+          # legal-review: Schutzfähigkeit KI-generierter Inhalte
+          - id: bearbeitung
+            label: Nur nach redaktioneller Bearbeitung verwenden
+            text: >-
+              Bilder, Texte oder Videos, die mit KI-Tools generiert werden, sind
+              urheberrechtlich in der Regel nicht geschützt. Daher verwenden wir sie nur nach
+              eigener redaktioneller Bearbeitung.
+          # fix: „in der Regel nicht geschützt“
+          # legal-review: Schutzfähigkeit KI-generierter Inhalte
+          - id: hinweis
+            label: Nur Hinweis
+            text: >-
+              Bilder, Texte oder Videos, die mit KI-Tools generiert werden, sind
+              urheberrechtlich in der Regel nicht geschützt.

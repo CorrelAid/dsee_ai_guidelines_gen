@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../content-section.schema.json
+# ---------------------------------------------------------------- Transparenz
+id: transparenz
+title: Transparenz und Kennzeichnung
+navTitle: Transparenz
+blocks:
+  # TODO default
+  - id: kennzeichnung
+    choose: one
+    label: Umfang der Kennzeichnung
+    default: immer
+    options:
+      - id: immer
+        label: Intern und bei Veröffentlichungen
+        text: >-
+          Wir kennzeichnen jede Form von mit KI-Tools generierten Informationen oder
+          Ergebnissen, sowohl für die interne Nutzung als auch bei Veröffentlichungen.
+        children:
+          # default false: in der Quelle als „optional“ markiert
+          # fix: „Ko-Kreatives“ → „ko-kreatives“
+          - id: art-der-nutzung
+            label: Art der KI-Nutzung angeben
+            default: false
+            text: >-
+              Wir geben über die rechtliche Verpflichtung hinaus an geeigneten Stellen
+              (Datenschutzinfos, Impressum, jeweilige Artikel) die generelle Art der KI-Nutzung
+              an (z. B. Erstellung, Redaktion, ko-kreatives Arbeiten, Illustration).
+      - id: veroeffentlichung
+        label: Nur bei Veröffentlichungen
+        text: >-
+          Wir kennzeichnen jede Form von mit KI-Tools generierten Informationen oder
+          Ergebnissen, wenn sie veröffentlicht werden.
+  # TODO default
+  - id: kennzeichnung-form
+    choose: one
+    label: Form der Kennzeichnung
+    default: eu-icons
+    options:
+      - id: eu-icons
+        label: EU-Icons
+        text: >-
+          Zur Kennzeichnung von KI-generierten Inhalten nutzen wir die von der EU zur Verfügung
+          gestellten
+          [Icons](https://digital-strategy.ec.europa.eu/de/policies/eu-icons-labelling-ai-generated-content).
+      - id: eigene
+        label: Eigene Regelung
+        text: '[Eigene Regelung zur Kennzeichnung]'
+        fields:
+          Eigene Regelung zur Kennzeichnung: long
+  # TODO default
+  # legal-review: Pflichten nach Art. 50 Abs. 4 EU AI Act
+  - id: deepfakes
+    choose: one
+    label: DeepFakes
+    default: kennzeichnen
+    options:
+      # fix: „entsprechend des EU AI Acts“ → „entsprechend dem EU AI Act“
+      - id: kennzeichnen
+        label: DeepFakes kennzeichnen
+        text: >-
+          Wir kennzeichnen entsprechend dem EU AI Act (Artikel 50, Absatz 4) DeepFakes
+          (fotorealistische Bilder, Videos, Audios).
+      # fix: „Wir erstellen keine DeepFakes …“ ohne „gemäß des EU AI Acts“
+      - id: verzicht
+        label: Keine DeepFakes erstellen
+        text: Wir erstellen keine DeepFakes (fotorealistische Bilder, Videos, Audios).
+  # fix: Art. 50 Abs. 1 statt Abs. 4, abgebrochener Satz repariert, „zur Verfügung“
+  # legal-review: Transparenzpflicht bei Chatbots nach Art. 50 Abs. 1 EU AI Act
+  - id: chatbots
+    label: KI-Einsatz bei Chatbots offenlegen
+    text: >-
+      Wenn wir selbst KI-Tools anderen zur Verfügung stellen: In der direkten automatisierten
+      Interaktion mit {Nutzer*innen|Nutzerinnen und Nutzern}, z. B. durch Chatbots, zeigen
+      wir proaktiv und transparent auf, dass es sich um den Einsatz von KI-Tools handelt, und
+      simulieren nicht, dass eine Kommunikation mit einem Menschen stattfindet. Den Einsatz von
+      KI kommunizieren wir entsprechend den rechtlichen Vorgaben (Artikel 50, Absatz 1 EU AI
+      Act).
+  - id: nutzungsbedingungen
+    label: Nutzungsbedingungen beachten
+    text: >-
+      Wir achten auf die Nutzungsbedingungen und die Community-Guidelines von KI-Tools. Diese
+      halten fest, zu welchen Zwecken Inhalte genutzt werden dürfen (z. B. kommerziell vs.
+      nicht-kommerziell) und ob/wie sie ggf. gekennzeichnet sein müssen.

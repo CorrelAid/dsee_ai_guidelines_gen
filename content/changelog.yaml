@@ -1,5 +1,21 @@
-# Änderungen an den Leitlinien-Inhalten (content/de.yaml), neueste zuerst.
+# Änderungen an den Leitlinien-Inhalten (content/de/), neueste zuerst.
 # Wird beim Import älterer Einstellungsdateien angezeigt.
+- version: 0.10.0
+  date: 2026-11-17
+  changes:
+    - >-
+      Neues, einfacheres Inhaltsformat: eine Datei pro Abschnitt, zwei Bausteinarten (Text und
+      Auswahl), Platzhalter in eckigen Klammern, Bedingungen als JSON Logic. Der Wortlaut der
+      Leitlinie ist unverändert.
+    - >-
+      Einstellungsdateien aus Version 0.9.0 werden nicht mehr vollständig übernommen
+      (Eingabefelder heißen jetzt anders); bitte die Auswahl einmal prüfen.
+    - >-
+      „Umgang mit der Tool-Liste“: mehrere gewählte Optionen erscheinen jetzt als eigene
+      Aufzählungspunkte statt in einem Satz.
+    - >-
+      Die Erklärung zum Widerspruch „Allgemeine Leitlinie“ / „AVV“ steht jetzt als Hilfetext am
+      Baustein; die Warnung selbst wird automatisch aus den Bezeichnungen erzeugt.
 - version: 0.9.0
   date: 2026-11-17
   changes:

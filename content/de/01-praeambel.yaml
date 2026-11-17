@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../../content-section.schema.json
+# ---------------------------------------------------------------- Präambel
+id: praeambel
+title: Präambel
+# fix: „im folgenden“ → „im Folgenden“
+intro: >-
+  Diese Leitlinie regelt die Nutzung von Werkzeugen basierend auf generativer Künstlicher
+  Intelligenz (im Folgenden „KI-Tools“ genannt) in der Organisation [Name der Organisation]. Die Leitlinie
+  soll einen verantwortungsvollen, sicheren und ethischen Umgang mit KI-Tools in unserer
+  Organisation gewährleisten, die Rechte betroffener Personen schützen und unsere
+  Geschäftsgeheimnisse wahren. Unser Ziel ist es, gesetzliche Vorgaben einzuhalten, Risiken zu
+  minimieren und KI-Tools transparent sowie verantwortungsvoll einzusetzen.
+blocks:
+  - id: zweck
+    label: Zweck der Nutzung
+    text: >-
+      **Zweck der Nutzung:** Wenn wir in unserer Organisation KI-Tools nutzen, dann setzen wir
+      sie dafür ein, die Mission unserer Organisation voranzubringen.
+  - id: kein-zwang
+    label: Kein Zwang zur Nutzung
+    text: '**Kein Zwang zur Nutzung:** Wir zwingen niemanden zum Einsatz von KI-Tools.'
+  # fix: „einschränkt“ → „eingeschränkt wird“
+  - id: umsicht
+    label: Umsicht
+    text: >-
+      **Umsicht:** Wir achten darauf, dass durch die Nutzung von KI-Tools niemals die Autonomie
+      oder Würde von Teilnehmenden, {Klient*innen|Klientinnen und Klienten}, Mitarbeitenden
+      oder anderen Personen eingeschränkt wird.
+  # fix: „sowohl intern als auch öffentlich …“, doppeltes „transparent“ entfernt
+  - id: transparenz
+    label: Transparenz und Wahrhaftigkeit
+    text: >-
+      **Transparenz und Wahrhaftigkeit:** Wir gehen sowohl intern als auch öffentlich und
+      gegenüber {Partner*innen|Partnerinnen und Partnern} transparent mit unserer Nutzung von
+      KI-Tools um.
+  - id: menschliche-kontrolle
+    label: Menschliche Kontrolle
+    text: >-
+      **Menschliche Kontrolle:** Wichtige Entscheidungen und Prozesse werden nie vollständig
+      automatisiert; eine verantwortliche Person prüft und entscheidet final
+      („Human-in-the-Loop“).
+  - id: fehler-bias
+    label: Fehleranfälligkeit und Bias
+    text: >-
+      **Fehleranfälligkeit und Bias:** KI-Tools können fiktive oder falsche Informationen
+      ausgeben. Alle Informationen, die wir nutzen oder veröffentlichen, werden von uns
+      inhaltlich kritisch überprüft und korrigiert. Wir achten aktiv darauf, Bias und Stereotype
+      (Gender, Race, Ableismus, Alter, Schönheit) nicht mit KI zu verstärken.
+  # fix: fett/unterstrichenes Komma entfernt (G11); Kompositum binär umformuliert (G12)
+  - id: grenzen
+    label: Grenzen
+    text: >-
+      **Grenzen:** Wir nutzen generative KI nicht zu Leistungsbewertung,
+      {Bewerber*innen-Auswahl|Auswahl von Bewerberinnen und Bewerbern}, Social Scoring,
+      Emotionsanalyse, Profiling und ähnlichen Zwecken.

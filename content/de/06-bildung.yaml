@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../content-section.schema.json
+# ---------------------------------------------------------------- Bildung
+id: bildung
+title: Bildung und Sensibilisierung
+navTitle: Bildung
+blocks:
+  - id: fortbildung
+    label: Fortbildung fördern
+    text: Wir fördern die kontinuierliche Fortbildung unserer Mitarbeitenden im Umgang mit KI-Tools.
+  - id: pflichtfortbildung
+    label: Verpflichtende Fortbildung
+    text: Eine Fortbildung zu KI-Tools ist für alle Mitarbeitenden [Häufigkeit] verpflichtend.
+    fields:
+      Häufigkeit: { default: einmal pro Jahr, example: einmal pro Jahr }
+  - id: sensibilisierung
+    label: Sensibilisierung für Auswirkungen
+    text: >-
+      Wir sensibilisieren unsere Mitarbeitenden für die ethischen und sozialen Auswirkungen der
+      Arbeit mit KI-Tools, z. B. Risiken für die Qualität der Arbeit, mentale Gesundheit und
+      Fähigkeiten der Nutzenden, Gesellschaft und Umwelt.
+  # fix: überzähliges „durch“ entfernt
+  - id: austausch
+    label: Räume für Austausch
+    text: >-
+      Wir schaffen Räume für Austausch, Wissenstransfer und gemeinsames Lernen zum Thema
+      KI-Tools, z. B. durch regelmäßige Treffen, einen Austausch-Kanal oder eine
+      Wissensdatenbank.

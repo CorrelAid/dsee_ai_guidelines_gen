@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../content-section.schema.json
+# ---------------------------------------------------------------- Ethik
+id: ethik
+title: Ethik / Ressourcenschonung / Umweltschutz
+navTitle: Ethik & Umwelt
+blocks:
+  - id: ressourcen
+    label: Ressourcenverbrauch abwägen
+    text: >-
+      Wir sind uns bewusst, dass die Nutzung von KI-Tools ressourcenintensiv ist und wägen den
+      Einsatz ab.
+  - id: zusammenarbeit
+    label: Zusammenarbeit im Team
+    text: >-
+      Wir beobachten und reflektieren aktiv, ob und wie der Einsatz von KI-Tools unsere
+      Zusammenarbeit im Team verändert. Soziale Beziehungen bleiben wichtiger als Effizienz.
+  - id: effizienz
+    label: Effizienzsteigerung gemeinsam abwägen
+    text: >-
+      Versprochene Effizienzsteigerung durch den Einsatz von KI-Tools wird in Zusammenarbeit
+      mit Mitarbeitenden besprochen und abgewogen, da sie Mitarbeitende entlasten und nicht
+      ersetzen und zu einem angenehmen Arbeitsumfeld führen soll.
