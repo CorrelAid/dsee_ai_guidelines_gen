@@ -225,8 +225,11 @@ test.describe('flows (stream D UI)', () => {
 		});
 		expect(outline).not.toMatch(/^none 0px none$/);
 
-		// Move on to the first section with the keyboard.
-		const next = page.getByRole('link', { name: sectionNavName(content.sections[0].id) }).first();
+		// Move on to the first section with the keyboard: the „Weiter“ link after the form.
+		// (Tab only moves forward; Firefox doesn't wrap around to the stepper at the top.)
+		const next = page
+			.getByRole('navigation', { name: ui['nav.prevnext'] })
+			.getByRole('link', { name: new RegExp(sectionNavName(content.sections[0].id)) });
 		await tabTo(page, next);
 		await page.keyboard.press('Enter');
 		await expect(page).toHaveURL(new RegExp(`/abschnitt/${content.sections[0].id}/$`));
