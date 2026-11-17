@@ -1,43 +1,91 @@
 /**
- * Owner: Stream A. Minimal working version by supervisor so other streams can import content.
+ * Owner: Stream A.
  * Provides virtual modules:
  *   virtual:content/de → CompiledContent (validated + pre-tokenized)
  *   virtual:theme      → Theme
  * Any schema / validation / tokenize error fails the build (and shows the Vite overlay in dev).
+ * The loaders are plain functions so scripts/check-content.ts and tests can use them without Vite.
  */
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { parse } from 'yaml';
 import type { Plugin } from 'vite';
-import { ContentConfigSchema, type ContentConfig } from '../src/lib/schema/content';
-import { ThemeSchema } from '../src/lib/schema/theme';
-import { compileContent } from '../src/lib/engine/compile';
-import { validateContent } from '../src/lib/engine/validate';
+import { ContentConfigSchema, type ContentConfig } from '../src/lib/schema/content.ts';
+import { ThemeSchema } from '../src/lib/schema/theme.ts';
+import { compileContent } from '../src/lib/engine/compile.ts';
+import { TokenizeError } from '../src/lib/engine/tokenize.ts';
+import { validateContent } from '../src/lib/engine/validate.ts';
 import { z } from 'zod';
 
-const ROOT = resolve(import.meta.dirname, '..');
+export const ROOT = resolve(import.meta.dirname, '..');
 const PREFIX = '\0virtual:';
 
-export function loadContent(locale: string) {
-	const file = resolve(ROOT, `content/${locale}.yaml`);
-	const raw = parse(readFileSync(file, 'utf8'));
+export class ContentLoadError extends Error {
+	constructor(
+		public file: string,
+		public problems: string[]
+	) {
+		super(`${file} is invalid:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+		this.name = 'ContentLoadError';
+	}
+}
+
+function parseYaml(file: string, label: string): unknown {
+	try {
+		return parse(readFileSync(file, 'utf8'));
+	} catch (e) {
+		throw new ContentLoadError(label, [`YAML: ${(e as Error).message}`]);
+	}
+}
+
+/** zod issue path → readable path, using ids instead of array indices where possible. */
+function issuePath(raw: unknown, path: PropertyKey[]): string {
+	let node: unknown = raw;
+	let out = '';
+	for (const key of path) {
+		const next = (node as Record<PropertyKey, unknown> | undefined)?.[key];
+		const id = (next as { id?: unknown } | undefined)?.id;
+		if (typeof key === 'number') out += typeof id === 'string' ? `[${id}]` : `[${key}]`;
+		else out += (out ? '.' : '') + String(key);
+		node = next;
+	}
+	return out || '(root)';
+}
+
+/** Parse + schema + cross-ref validation + tokenize. Throws ContentLoadError listing every problem. */
+export function loadContentFile(file: string) {
+	const label = relative(ROOT, file) || file;
+	const raw = parseYaml(file, label);
 	const parsed = ContentConfigSchema.safeParse(raw);
 	if (!parsed.success)
-		throw new Error(`content/${locale}.yaml invalid:\n${z.prettifyError(parsed.error)}`);
+		throw new ContentLoadError(
+			label,
+			parsed.error.issues.map((i) => `${issuePath(raw, i.path)}: ${i.message}`)
+		);
 	const config = parsed.data as ContentConfig;
 	const errors = validateContent(config);
 	if (errors.length)
-		throw new Error(
-			`content/${locale}.yaml:\n${errors.map((e) => `  ${e.path}: ${e.message}`).join('\n')}`
+		throw new ContentLoadError(
+			label,
+			errors.map((e) => `${e.path}: ${e.message}`)
 		);
-	return { file, compiled: compileContent(config) };
+	try {
+		return { file, compiled: compileContent(config) };
+	} catch (e) {
+		if (e instanceof TokenizeError) throw new ContentLoadError(label, [e.message]);
+		throw e;
+	}
+}
+
+export function loadContent(locale: string) {
+	return loadContentFile(resolve(ROOT, `content/${locale}.yaml`));
 }
 
 export function loadTheme() {
 	const file = resolve(ROOT, 'theme/theme.yaml');
-	const parsed = ThemeSchema.safeParse(parse(readFileSync(file, 'utf8')));
-	if (!parsed.success)
-		throw new Error(`theme/theme.yaml invalid:\n${z.prettifyError(parsed.error)}`);
+	const label = relative(ROOT, file);
+	const parsed = ThemeSchema.safeParse(parseYaml(file, label));
+	if (!parsed.success) throw new ContentLoadError(label, [z.prettifyError(parsed.error)]);
 	return { file, theme: parsed.data };
 }
 
@@ -55,8 +103,10 @@ export function contentPlugin(): Plugin {
 				this.addWatchFile(file);
 				return `export default ${JSON.stringify(theme)};`;
 			}
-			const { file, compiled } = loadContent(name.slice('content/'.length));
+			const file = resolve(ROOT, `content/${name.slice('content/'.length)}.yaml`);
+			// watch before loading so a broken file still triggers a rebuild once fixed
 			this.addWatchFile(file);
+			const { compiled } = loadContentFile(file);
 			return `export default ${JSON.stringify(compiled)};`;
 		}
 	};
