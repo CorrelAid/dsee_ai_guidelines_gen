@@ -56,7 +56,8 @@
 	 * Highlight the selected block in the rendered section and scroll it into view inside the
 	 * preview panel (not the page). Re-runs when the selection or the document changes.
 	 */
-	function highlight(refs: string[], _doc: unknown) {
+	function highlight(refs: string[], doc: unknown) {
+		void doc; // only passed so the attachment re-runs when the rendered document changes
 		return (node: HTMLElement) => {
 			const frame = requestAnimationFrame(() => {
 				let first: HTMLElement | null = null;
