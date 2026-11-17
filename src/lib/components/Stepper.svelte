@@ -35,6 +35,8 @@
 
 <style>
 	.stepper {
+		/* positioned, so .sr-only children don't widen the page */
+		position: relative;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
 	}
