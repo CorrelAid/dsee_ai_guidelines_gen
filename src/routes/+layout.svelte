@@ -3,9 +3,8 @@
 	import { Tooltip } from 'bits-ui';
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import favicon from '#lib/assets/favicon.svg';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
 	import Preview from '#lib/components/Preview.svelte';
@@ -57,7 +56,9 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="apple-touch-icon" sizes="180x180" href={asset('apple-touch-icon.png')} />
+	<link rel="icon" type="image/png" sizes="32x32" href={asset('favicon-32x32.png')} />
+	<link rel="icon" type="image/png" sizes="16x16" href={asset('favicon-16x16.png')} />
 	<title>{t('app.title')}</title>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- build-time theme CSS, no user input -->
 	{@html themeCss}

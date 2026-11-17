@@ -8,12 +8,17 @@
 	import { saveBlob } from '#lib/state/app.svelte.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { t, tn } from '#lib/ui.ts';
+	import type { PdfProgress } from '#lib/pdf/progress.ts';
+
+	const mb = (bytes: number) => (bytes / 1_048_576).toFixed(1).replace('.', ',');
 
 	const MAX_LOGO = 500 * 1024;
 	const app = useApp();
 
 	let format = $state<'pdf' | 'docx'>('pdf');
 	let busy = $state(false);
+	let progress = $state<PdfProgress | null>(null);
+	let pdfError = $state<string | null>(null);
 	let warnGaps = $state(false);
 	let logoError = $state<string | null>(null);
 	const issueCount = $derived(app.issues.length);
@@ -31,12 +36,23 @@
 		const doc = app.doc;
 		if (!doc) return;
 		busy = true;
+		pdfError = null;
 		try {
 			const branding = $state.snapshot(app.state.branding);
-			const blob =
-				format === 'pdf'
-					? await (await import('#lib/pdf/render.ts')).renderPdf(doc, theme, branding)
-					: await (await import('#lib/docx/render.ts')).renderDocx(doc, theme, branding);
+			let blob: Blob;
+			if (format === 'pdf') {
+				progress = { phase: 'download', loaded: 0, total: null };
+				try {
+					const { renderPdf } = await import('#lib/pdf/render.ts');
+					blob = await renderPdf(doc, theme, branding, (p) => (progress = p));
+				} catch (e) {
+					// wasm failed to load or ran out of memory: point to Word instead of a dead end
+					pdfError = e instanceof Error ? e.message : String(e);
+					return;
+				}
+			} else {
+				blob = await (await import('#lib/docx/render.ts')).renderDocx(doc, theme, branding);
+			}
 			const name = exportFileName(app.state.variables.orgName, app.state.variables.date, format);
 			saveBlob(blob, name);
 			app.notify(t('download.done', { name }));
@@ -47,6 +63,7 @@
 			);
 		} finally {
 			busy = false;
+			progress = null;
 		}
 	}
 
@@ -142,6 +159,40 @@
 			{busy ? t('download.working') : t('download.button')}
 		</button>
 	</p>
+	<div aria-live="polite">
+		{#if progress}
+			<p class="status">
+				{#if progress.phase === 'compile'}
+					{t('download.pdfCompiling')}
+				{:else if progress.loaded === 0}
+					{t('download.pdfPreparing')}
+				{:else if progress.total}
+					{t('download.pdfDownloading', { loaded: mb(progress.loaded), total: mb(progress.total) })}
+				{:else}
+					{t('download.pdfDownloadingUnknown', { loaded: mb(progress.loaded) })}
+				{/if}
+			</p>
+			{#if progress.phase === 'download' && progress.total}
+				<progress max={progress.total} value={progress.loaded}></progress>
+			{:else}
+				<progress></progress>
+			{/if}
+		{/if}
+	</div>
+	{#if pdfError}
+		<div class="pdf-error" role="alert">
+			<p>{t('download.pdfFailed', { error: pdfError })}</p>
+			<button
+				type="button"
+				onclick={() => {
+					format = 'docx';
+					void download();
+				}}
+			>
+				{t('download.pdfFallback')}
+			</button>
+		</div>
+	{/if}
 	{#if issueCount > 0}
 		<p class="gaps">
 			{tn('download.gapsText', issueCount)}
