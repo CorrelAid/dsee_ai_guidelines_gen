@@ -44,59 +44,59 @@
 		list-style: none;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: var(--spacing-xs);
 		margin: 0;
-		padding: 0.25rem 0;
+		padding: var(--spacing-xs) 0;
 	}
 	a {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		padding: 0.35rem 0.65rem 0.35rem 0.4rem;
-		border-radius: 999px;
-		border: 1px solid var(--ui-border);
-		background: var(--ui-surface);
-		color: var(--ui-text);
+		gap: var(--spacing-sm);
+		padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) var(--spacing-sm);
+		border-radius: var(--radius-full);
+		border: var(--control-border-width) solid var(--color-border);
+		background: var(--color-surface);
+		color: var(--color-text);
 		text-decoration: none;
-		font-size: 0.9rem;
+		font-size: var(--font-size-sm);
 		white-space: nowrap;
 	}
 	a:hover {
-		border-color: var(--color-primary, #3e7a99);
+		border-color: var(--color-primary);
 	}
 	.num {
 		display: inline-grid;
 		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
+		width: var(--spacing-lg);
+		height: var(--spacing-lg);
 		border-radius: 50%;
-		background: var(--ui-surface-muted);
-		font-size: 0.8rem;
+		background: var(--color-surface-muted);
+		font-size: var(--font-size-xs);
 		font-weight: 600;
 	}
 	.done .num {
-		background: var(--ui-ok-bg);
-		color: var(--ui-ok-text);
+		background: var(--color-success-bg);
+		color: var(--color-success);
 	}
 	.current a {
-		background: var(--color-primary, #3e7a99);
-		border-color: var(--color-primary, #3e7a99);
+		background: var(--color-primary);
+		border-color: var(--color-primary);
 		color: #fff;
 	}
 	.current .num {
 		background: #fff;
-		color: var(--color-primary, #3e7a99);
+		color: var(--color-primary);
 	}
 	.count {
 		display: inline-grid;
 		place-items: center;
-		min-width: 1.3rem;
-		height: 1.3rem;
-		padding: 0 0.3rem;
-		border-radius: 999px;
-		background: var(--color-gap, #fff3b0);
-		color: var(--ui-text);
-		font-size: 0.75rem;
+		min-width: var(--control-check-size);
+		height: var(--control-check-size);
+		padding: 0 var(--spacing-xs);
+		border-radius: var(--radius-full);
+		background: var(--color-gap);
+		color: var(--color-text);
+		font-size: var(--font-size-xs);
 		font-weight: 700;
 	}
 	@media (max-width: 768px) {

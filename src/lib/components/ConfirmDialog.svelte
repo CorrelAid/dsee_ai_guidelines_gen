@@ -54,27 +54,27 @@
 
 <style>
 	dialog {
-		max-width: min(32rem, calc(100vw - 2rem));
+		max-width: min(var(--layout-dialog-max), calc(100vw - 2 * var(--spacing-base)));
 		border: 0;
-		border-radius: 10px;
-		padding: 1.25rem 1.5rem;
-		background: var(--ui-surface);
-		color: var(--ui-text);
-		box-shadow: 0 10px 40px rgb(0 0 0 / 0.25);
+		border-radius: var(--radius-lg);
+		padding: var(--spacing-base) var(--spacing-lg);
+		background: var(--color-surface);
+		color: var(--color-text);
+		box-shadow: var(--shadow-xl);
 	}
 	dialog::backdrop {
-		background: rgb(0 0 0 / 0.45);
+		background: var(--color-overlay);
 	}
 	h2 {
-		margin: 0 0 0.5rem;
-		font-size: 1.2rem;
+		margin: 0 0 var(--spacing-sm);
+		font-size: var(--font-size-xl);
 	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		justify-content: flex-end;
 		align-items: center;
-		margin-top: 1rem;
+		margin-top: var(--spacing-base);
 	}
 </style>

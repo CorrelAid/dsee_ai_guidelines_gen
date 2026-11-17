@@ -6,6 +6,8 @@
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import { useApp } from '#lib/state/context.ts';
 	import { richKey } from '#lib/engine/compile.ts';
+	import { trackSelection } from '#lib/state/focus.svelte.ts';
+	import { indexBlocks } from '#lib/state/keys.ts';
 	import { t } from '#lib/ui.ts';
 	import type { PageProps } from './$types';
 
@@ -13,46 +15,55 @@
 	const app = useApp();
 	const section = $derived(app.content.config.sections.find((s) => s.id === data.sectionId)!);
 	let confirmReset = $state(false);
+	const known = $derived(indexBlocks(app.content.config));
 </script>
 
 <svelte:head>
 	<title>{section.title} – {t('app.title')}</title>
 </svelte:head>
 
-<h1>{section.title}</h1>
-{#if section.help}<HelpDetails text={section.help} />{/if}
-{#if app.content.rich[richKey.sectionIntro(section.id)]}
-	<div class="intro">
-		<CardText rich={app.content.rich[richKey.sectionIntro(section.id)]} />
-	</div>
-{/if}
+<div
+	class="form"
+	{@attach trackSelection(
+		() => section.id,
+		(ref) => known.has(ref)
+	)}
+>
+	<h1>{section.title}</h1>
+	{#if section.help}<HelpDetails text={section.help} />{/if}
+	{#if app.content.rich[richKey.sectionIntro(section.id)]}
+		<div class="intro">
+			<CardText rich={app.content.rich[richKey.sectionIntro(section.id)]} />
+		</div>
+	{/if}
 
-{#each section.blocks ?? [] as block (block.id)}
-	<BlockCard section={section.id} {block} />
-{/each}
+	{#each section.blocks ?? [] as block (block.id)}
+		<BlockCard section={section.id} {block} />
+	{/each}
 
-{#each section.subsections ?? [] as sub (sub.id)}
-	<section class="sub" aria-labelledby="sub-{sub.id}">
-		<h2 id="sub-{sub.id}">{sub.title}</h2>
-		{#if sub.help}<HelpDetails text={sub.help} />{/if}
-		{#if app.content.rich[richKey.subsectionIntro(section.id, sub.id)]}
-			<div class="intro">
-				<CardText rich={app.content.rich[richKey.subsectionIntro(section.id, sub.id)]} />
-			</div>
-		{/if}
-		{#each sub.blocks as block (block.id)}
-			<BlockCard section={section.id} {block} />
-		{/each}
-	</section>
-{/each}
+	{#each section.subsections ?? [] as sub (sub.id)}
+		<section class="sub" aria-labelledby="sub-{sub.id}">
+			<h2 id="sub-{sub.id}">{sub.title}</h2>
+			{#if sub.help}<HelpDetails text={sub.help} />{/if}
+			{#if app.content.rich[richKey.subsectionIntro(section.id, sub.id)]}
+				<div class="intro">
+					<CardText rich={app.content.rich[richKey.subsectionIntro(section.id, sub.id)]} />
+				</div>
+			{/if}
+			{#each sub.blocks as block (block.id)}
+				<BlockCard section={section.id} {block} />
+			{/each}
+		</section>
+	{/each}
 
-<p class="reset">
-	<button type="button" class="link" onclick={() => (confirmReset = true)}>
-		{t('action.resetSection')}
-	</button>
-</p>
+	<p class="reset">
+		<button type="button" class="link" onclick={() => (confirmReset = true)}>
+			{t('action.resetSection')}
+		</button>
+	</p>
 
-<PrevNext current={section.id} />
+	<PrevNext current={section.id} />
+</div>
 
 <ConfirmDialog
 	bind:open={confirmReset}
@@ -65,19 +76,19 @@
 
 <style>
 	.intro {
-		margin: 0.75rem 0 1rem;
-		padding: 0.75rem 1rem;
-		border-left: 3px solid var(--ui-border-strong);
-		background: var(--ui-surface);
+		margin: var(--spacing-md) 0 var(--spacing-base);
+		padding: var(--spacing-md) var(--spacing-base);
+		border-left: var(--control-focus-width) solid var(--color-border-strong);
+		background: var(--color-surface);
 	}
 	.sub {
-		margin-top: 2rem;
+		margin-top: var(--spacing-xl);
 	}
 	.sub h2 {
-		font-size: 1.25rem;
-		margin-bottom: 0.5rem;
+		font-size: var(--font-size-xl);
+		margin-bottom: var(--spacing-sm);
 	}
 	.reset {
-		margin-top: 1.5rem;
+		margin-top: var(--spacing-lg);
 	}
 </style>

@@ -18,6 +18,12 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 - **Local check of the build:** `pnpm preview`
 - Content (`content/de/`) and theme (`theme/theme.yaml`) are validated at build time; the build fails on invalid content.
 
+## Design showcase
+
+[`/design/`](http://localhost:5173/design/): tokens (colours with contrast, type scale, spacing, radius, shadow) and every UI component in its states, rendered with the real components. Not linked in the app and `noindex`. Open it at `http://localhost:5173/design/` during `pnpm dev`, or at `<your-host>/design/` once deployed.
+
+Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + app layer, compiled with Terrazzo).
+
 ## Editing the content
 
 All guideline text and selection logic is YAML in `content/de/`: `_meta.yaml` (version, title,

@@ -3,10 +3,12 @@ import { playwright } from '@vitest/browser-playwright';
 import adapter from '@sveltejs/adapter-static';
 import { withPwa } from '@vite-pwa/sveltekit';
 import { contentPlugin } from './vite-plugins/content.ts';
+import { tokensPlugin } from './vite-plugins/tokens.ts';
 
 export default defineConfig({
 	plugins: [
 		contentPlugin(),
+		tokensPlugin(),
 		// @vite-pwa/sveltekit v2 (SvelteKit 3): `withPwa` wraps and calls `sveltekit()` itself.
 		// First argument = SvelteKit options (as previously passed to `sveltekit()`), second = PWA options.
 		withPwa(

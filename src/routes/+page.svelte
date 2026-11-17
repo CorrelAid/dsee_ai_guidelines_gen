@@ -38,23 +38,23 @@
 
 <style>
 	.tagline {
-		font-size: 1.15rem;
-		color: var(--ui-muted);
-		margin-top: -0.5rem;
+		font-size: var(--font-size-lg);
+		color: var(--color-muted);
+		margin-top: calc(-1 * var(--spacing-sm));
 	}
 	.intro {
-		font-size: 1.05rem;
-		margin: 1.5rem 0;
+		font-size: var(--font-size-base);
+		margin: var(--spacing-lg) 0;
 	}
 	.privacy {
-		color: var(--ui-muted);
+		color: var(--color-muted);
 	}
 	.import {
-		margin-top: 2.5rem;
-		border-top: 1px solid var(--ui-border);
-		padding-top: 1rem;
+		margin-top: var(--spacing-xl);
+		border-top: var(--control-border-width) solid var(--color-border);
+		padding-top: var(--spacing-base);
 	}
 	.import h2 {
-		font-size: 1.05rem;
+		font-size: var(--font-size-base);
 	}
 </style>

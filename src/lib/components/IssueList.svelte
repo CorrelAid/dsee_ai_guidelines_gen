@@ -49,21 +49,21 @@
 		list-style: none;
 		margin: 0;
 		display: grid;
-		gap: 0.4rem;
+		gap: var(--spacing-sm);
 	}
 	li {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
+		gap: var(--spacing-xs) var(--spacing-md);
 		justify-content: space-between;
-		padding: 0.5rem 0.75rem;
-		border-radius: 6px;
-		background: var(--ui-surface);
-		border: 1px solid var(--ui-border);
-		border-left: 4px solid var(--color-gap, #fff3b0);
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		border: var(--control-border-width) solid var(--color-border);
+		border-left: var(--border-accent-width-md) solid var(--color-gap);
 	}
 	li.conflict,
 	li.minmax {
-		border-left-color: var(--ui-warn-text);
+		border-left-color: var(--color-warning);
 	}
 </style>

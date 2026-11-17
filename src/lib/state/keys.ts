@@ -2,6 +2,8 @@
  * Key helpers and a lookup index over the content config (UI side).
  * Key formats follow src/lib/schema/state.ts.
  */
+import { walkBlocks } from '#lib/engine/compile.ts';
+import type { Block, ContentConfig } from '#lib/schema/content.ts';
 import type { RichText, RtInline } from '#lib/model.ts';
 
 export const blockKey = (section: string, block: string) => `${section}.${block}`;
@@ -16,6 +18,34 @@ export const anchor = {
 	field: (owner: string, input: string) => `f-${owner}.${input}`,
 	variable: (id: string) => `var-${id}`
 };
+
+export interface IndexedBlock {
+	section: string;
+	subsection: string | null;
+	block: Block;
+	/** parent block key, or null for top-level blocks */
+	parent: string | null;
+	/** option id when the block is a child of an option */
+	parentOption: string | null;
+}
+
+/** "section.block" → block info, for every block incl. nested children (preview, focus tracking). */
+export function indexBlocks(config: ContentConfig): Map<string, IndexedBlock> {
+	const map = new Map<string, IndexedBlock>();
+	for (const s of config.sections) {
+		for (const { block, parent, subsection } of walkBlocks(s)) {
+			const [b, o] = parent ? parent.split('.') : [null, null];
+			map.set(blockKey(s.id, block.id), {
+				section: s.id,
+				subsection,
+				block,
+				parent: b ? blockKey(s.id, b) : null,
+				parentOption: o ?? null
+			});
+		}
+	}
+	return map;
+}
 
 function hasToken(nodes: RtInline[], t: RtInline['t']): boolean {
 	return nodes.some(

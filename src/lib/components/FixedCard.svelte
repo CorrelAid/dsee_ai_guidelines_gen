@@ -43,16 +43,16 @@
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		flex-wrap: wrap;
-		margin-bottom: 0.25rem;
+		margin-bottom: var(--spacing-xs);
 	}
 	.title {
 		font-weight: 600;
 	}
 	.why {
-		margin: 0 0 0.5rem;
-		font-size: 0.9em;
-		color: var(--ui-muted);
+		margin: 0 0 var(--spacing-sm);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
 	}
 </style>

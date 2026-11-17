@@ -1,11 +1,11 @@
 <script lang="ts">
+	import 'virtual:tokens.css';
 	import '../app.css';
 	import { Tooltip } from 'bits-ui';
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import favicon from '#lib/assets/favicon.svg';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
 	import Preview from '#lib/components/Preview.svelte';
@@ -30,12 +30,43 @@
 	const withPreview = $derived(routeId === '/setup' || routeId === '/abschnitt/[section]');
 	let confirmRestart = $state(false);
 
+	/**
+	 * Align the top of the preview card with the first card of the form (not with the page
+	 * heading): measure the first block card / fieldset in <main> and expose the distance as
+	 * --preview-offset. Re-measured when <main> resizes (navigation, wrapping headings).
+	 * The page heading may then use the full layout width (--layout-width): the preview starts below it.
+	 */
+	let remeasure: (() => void) | null = null;
+	function alignPreview(node: HTMLElement) {
+		const measure = () => {
+			const anchor = node.querySelector<HTMLElement>('main [id^="b-"], main fieldset');
+			const offset = anchor
+				? Math.max(
+						0,
+						Math.round(anchor.getBoundingClientRect().top - node.getBoundingClientRect().top)
+					)
+				: 0;
+			node.style.setProperty('--layout-width', `${node.clientWidth}px`);
+			node.style.setProperty('--preview-offset', `${offset}px`);
+		};
+		const ro = new ResizeObserver(measure);
+		const main = node.querySelector('main');
+		if (main) ro.observe(main);
+		remeasure = measure;
+		measure();
+		return () => {
+			ro.disconnect();
+			remeasure = null;
+		};
+	}
+
 	onMount(() => {
 		app.load();
 		registerServiceWorker();
 	});
 
 	// Mark form steps as visited. Gap links point at a field: focus it (the browser only scrolls).
+	afterNavigate(() => requestAnimationFrame(() => remeasure?.()));
 	afterNavigate(({ to }) => {
 		const step =
 			to?.route.id === '/setup'
@@ -57,7 +88,9 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="apple-touch-icon" sizes="180x180" href={asset('apple-touch-icon.png')} />
+	<link rel="icon" type="image/png" sizes="32x32" href={asset('favicon-32x32.png')} />
+	<link rel="icon" type="image/png" sizes="16x16" href={asset('favicon-16x16.png')} />
 	<title>{t('app.title')}</title>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- build-time theme CSS, no user input -->
 	{@html themeCss}
@@ -83,7 +116,7 @@
 		<Notices />
 	</div>
 
-	<div class="wrap layout" class:with-preview={withPreview && app.ready}>
+	<div class="wrap layout" class:with-preview={withPreview && app.ready} {@attach alignPreview}>
 		<main id="main" tabindex="-1">
 			{#if app.ready || staticPage}
 				{@render children()}
@@ -93,7 +126,7 @@
 			{/if}
 		</main>
 		{#if withPreview && app.ready}
-			<Preview />
+			<Preview step={routeId === '/setup' ? 'setup' : (page.params.section ?? '')} />
 		{/if}
 	</div>
 
@@ -124,87 +157,101 @@
 
 <style>
 	.wrap {
-		max-width: 76rem;
+		max-width: var(--layout-wrap-max);
 		margin: 0 auto;
-		padding: 0 1rem;
+		padding: 0 var(--spacing-base);
 	}
 	.skip {
 		position: absolute;
-		left: 0.5rem;
-		top: -3rem;
-		background: var(--ui-surface);
-		padding: 0.5rem 0.75rem;
+		left: var(--spacing-sm);
+		top: calc(-1 * var(--spacing-2xl));
+		background: var(--color-surface);
+		padding: var(--spacing-sm) var(--spacing-md);
 		z-index: 100;
 	}
 	.skip:focus {
-		top: 0.5rem;
+		top: var(--spacing-sm);
 	}
 	.site-header {
-		background: var(--ui-surface);
-		border-bottom: 1px solid var(--ui-border);
-		padding: 0.75rem 0;
-		margin-bottom: 1.25rem;
+		background: var(--color-surface);
+		border-bottom: var(--control-border-width) solid var(--color-border);
+		padding: var(--spacing-md) 0;
+		margin-bottom: var(--spacing-base);
 	}
 	.header-row {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 1rem;
-		margin-bottom: 0.5rem;
+		gap: var(--spacing-base);
+		margin-bottom: var(--spacing-sm);
 	}
 	.brand {
 		font-weight: 700;
-		font-size: 1.15rem;
-		color: var(--ui-text);
+		font-size: var(--font-size-lg);
+		color: var(--color-text);
 		text-decoration: none;
 	}
 	.small {
-		padding: 0.3rem 0.7rem;
-		font-size: 0.9rem;
+		padding: var(--spacing-xs) var(--spacing-md);
+		font-size: var(--font-size-sm);
 	}
 	.layout {
 		display: grid;
-		gap: 2rem;
+		gap: var(--spacing-xl);
 		align-items: start;
-		padding-bottom: 3rem;
+		padding-bottom: var(--spacing-2xl);
 	}
 	.layout.with-preview {
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
 	}
+	.layout.with-preview > :global(.preview) {
+		margin-top: var(--preview-offset, 0);
+	}
+	/* page title spans into the empty space above the preview instead of wrapping */
+	.layout.with-preview main :global(h1) {
+		width: max-content;
+		max-width: var(--layout-width, 100%);
+	}
 	main {
 		min-width: 0;
-		max-width: 48rem;
+		max-width: var(--layout-main-max);
 	}
 	main:focus {
 		outline: none;
 	}
 	.error {
-		color: var(--ui-error-text);
+		color: var(--color-danger);
 	}
 	.site-footer {
-		border-top: 1px solid var(--ui-border);
-		background: var(--ui-surface);
-		padding: 1rem 0 4.5rem;
-		font-size: 0.9rem;
-		color: var(--ui-muted);
+		border-top: var(--control-border-width) solid var(--color-border);
+		background: var(--color-surface);
+		padding: var(--spacing-base) 0 var(--spacing-3xl);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
 	}
 	.footer-row {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
+		gap: var(--spacing-sm) var(--spacing-base);
 	}
 	.footer-row nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: var(--spacing-base);
 	}
 	.privacy {
-		margin-top: 0.5rem;
+		margin-top: var(--spacing-sm);
 	}
 	@media (max-width: 768px) {
 		.layout.with-preview {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.layout.with-preview > :global(.preview) {
+			margin-top: 0;
+		}
+		.layout.with-preview main :global(h1) {
+			width: auto;
 		}
 	}
 </style>

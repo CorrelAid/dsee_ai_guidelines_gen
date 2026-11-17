@@ -216,10 +216,11 @@ export async function renderDocxWith(
 	const colors = palette(theme, branding);
 	const vars = templateVars(doc.frame);
 	const f = doc.frame;
-	// Word files get edited on machines without Source Sans 3 and OOXML has no font fallback list,
-	// so DOCX uses the theme's `docx.fallbackFont` (a system font) instead of embedding 1.5 MB of TTF.
-	const font = theme.docx.fallbackFont;
-	const headingFont = font;
+	// Fonts are referenced by name, not embedded (Roboto/Inter are ~2.9 MB of TTF). OOXML has no font
+	// fallback list: where they are not installed Word substitutes its own default. Symbols that must
+	// render everywhere (list bullets) use the theme's `docx.fallbackFont` (a system font).
+	const font = theme.fonts.body.family;
+	const headingFont = theme.fonts.heading.family;
 	const lineHeight = Math.round(theme.fonts.lineHeight * 240);
 	const m = theme.page.margins;
 	const margin = {
@@ -378,7 +379,7 @@ export async function renderDocxWith(
 						alignment: AlignmentType.LEFT,
 						style: {
 							paragraph: { indent: { left: indent * (level + 1), hanging: indent } },
-							run: { font }
+							run: { font: theme.docx.fallbackFont }
 						}
 					}))
 				}

@@ -27,6 +27,12 @@ import {
 } from '@myriaddreamin/typst.ts/dist/esm/options.init.mjs';
 import wasmUrl from '@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm?url';
 import template from './template.typ?raw';
+import { fetchWithProgress, type PdfProgress } from './progress.ts';
+
+export type { PdfProgress };
+
+/** Set while a renderPdf call with onProgress runs; the default wasm loader reports to it. */
+let progressListener: ((p: PdfProgress) => void) | null = null;
 
 /** Injectable resources; defaults fetch from our origin. Tests pass bytes read from disk. */
 export interface PdfAssets {
@@ -38,7 +44,7 @@ export interface PdfAssets {
 
 const defaultAssets: PdfAssets = {
 	fonts: () => loadFontFiles(),
-	wasm: () => fetch(wasmUrl),
+	wasm: () => fetchWithProgress(wasmUrl, (p) => progressListener?.(p)),
 	fetchBytes: (url) => fetchBytes(url)
 };
 
@@ -51,10 +57,7 @@ function getCompiler(assets: PdfAssets): Promise<TypstCompiler> {
 		await c.init({
 			getModule: () => assets.wasm() as never,
 			// never fetch Typst's default fonts from a CDN
-			beforeBuild: [
-				disableDefaultFontAssets(),
-				loadFonts([fonts.regular, fonts.italic, fonts.bold, fonts.boldItalic], { assets: false })
-			]
+			beforeBuild: [disableDefaultFontAssets(), loadFonts(Object.values(fonts), { assets: false })]
 		});
 		return c;
 	})().catch((e) => {
@@ -155,6 +158,7 @@ export async function renderPdfWith(
 ): Promise<Blob> {
 	const a = { ...defaultAssets, ...assets };
 	const c = await getCompiler(a);
+	progressListener?.({ phase: 'compile' });
 	const logo = theme.cover.enabled ? await loadLogo(theme, branding, a.fetchBytes) : null;
 	const logoPath = logo ? `/logo.${logo.type}` : null;
 	const data = buildPdfData(doc, theme, branding, logoPath);
@@ -171,6 +175,16 @@ export async function renderPdfWith(
 	return new Blob([res.result as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
 }
 
-export async function renderPdf(doc: DocModel, theme: Theme, branding: Branding): Promise<Blob> {
-	return renderPdfWith(doc, theme, branding);
+export async function renderPdf(
+	doc: DocModel,
+	theme: Theme,
+	branding: Branding,
+	onProgress?: (p: PdfProgress) => void
+): Promise<Blob> {
+	progressListener = onProgress ?? null;
+	try {
+		return await renderPdfWith(doc, theme, branding);
+	} finally {
+		progressListener = null;
+	}
 }

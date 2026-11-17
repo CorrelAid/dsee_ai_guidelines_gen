@@ -118,21 +118,21 @@
 	legend {
 		font-weight: 600;
 		padding: 0;
-		margin-bottom: 0.35rem;
+		margin-bottom: var(--spacing-xs);
 	}
 	ul {
 		list-style: none;
 		padding: 0;
-		margin: 0.5rem 0 0;
+		margin: var(--spacing-sm) 0 0;
 	}
 	li {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		align-items: flex-start;
-		margin-bottom: 0.35rem;
+		margin-bottom: var(--spacing-xs);
 	}
 	li > input[type='checkbox'] {
-		margin-top: 0.3em;
+		margin-top: var(--spacing-xs);
 	}
 	li label {
 		cursor: pointer;
@@ -143,20 +143,20 @@
 		font: inherit;
 	}
 	.add {
-		margin-top: 0.5rem;
+		margin-top: var(--spacing-sm);
 	}
 	.add label {
 		display: block;
-		font-size: 0.95em;
-		margin-bottom: 0.2em;
+		font-size: var(--font-size-sm);
+		margin-bottom: var(--spacing-xs);
 	}
 	.add-row {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		flex-wrap: wrap;
 	}
 	.add-row input {
-		flex: 1 1 12rem;
+		flex: 1 1 var(--layout-field-basis);
 		min-width: 0;
 		font: inherit;
 	}

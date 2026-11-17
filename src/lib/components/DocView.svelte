@@ -16,9 +16,20 @@
 		titleLevel?: 1 | 2;
 		/** link gaps to their step */
 		linkGaps?: boolean;
+		/** render title, date line and footer (default); false shows only the body */
+		frame?: boolean;
+		/** show "nothing selected" when the body is empty (default) */
+		showEmpty?: boolean;
 	}
 
-	let { doc, numbering = '1.1', titleLevel = 1, linkGaps = true }: Props = $props();
+	let {
+		doc,
+		numbering = '1.1',
+		titleLevel = 1,
+		linkGaps = true,
+		frame = true,
+		showEmpty = true
+	}: Props = $props();
 
 	/** heading number per body index */
 	const numbers = $derived.by(() => {
@@ -78,94 +89,98 @@
 {/snippet}
 
 <article class="doc" lang={doc.frame.language}>
-	<header>
-		<svelte:element this={`h${titleLevel}`} class="title"
-			>{@render inlines(doc.frame.title)}</svelte:element
-		>
-		<p class="meta">
-			{t('doc.stand')}: {doc.frame.dateDisplay}
-			{#if doc.frame.responsibleRole}
-				· {t('doc.responsible')}: {doc.frame.responsibleRole}
-			{/if}
-		</p>
-	</header>
+	{#if frame}
+		<header>
+			<svelte:element this={`h${titleLevel}`} class="title"
+				>{@render inlines(doc.frame.title)}</svelte:element
+			>
+			<p class="meta">
+				{t('doc.stand')}: {doc.frame.dateDisplay}
+				{#if doc.frame.responsibleRole}
+					· {t('doc.responsible')}: {doc.frame.responsibleRole}
+				{/if}
+			</p>
+		</header>
+	{/if}
 	{#if doc.body.length}
 		{@render blocks(doc.body, true)}
-	{:else}
+	{:else if showEmpty}
 		<p class="empty">{t('doc.empty')}</p>
 	{/if}
-	<footer>
-		<p class="disclaimer">{@render inlines(doc.frame.disclaimer)}</p>
-		{#if doc.frame.footerNote}
-			<p class="note">{@render inlines(doc.frame.footerNote)}</p>
-		{/if}
-	</footer>
+	{#if frame}
+		<footer>
+			<p class="disclaimer">{@render inlines(doc.frame.disclaimer)}</p>
+			{#if doc.frame.footerNote}
+				<p class="note">{@render inlines(doc.frame.footerNote)}</p>
+			{/if}
+		</footer>
+	{/if}
 </article>
 
 <style>
 	.doc {
-		font-family: var(--font-body, inherit);
-		font-size: var(--font-size-base, 1rem);
-		line-height: var(--line-height, 1.5);
-		color: var(--color-text, #1d1d1b);
+		font-family: var(--doc-font-body);
+		font-size: var(--doc-font-size-base);
+		line-height: var(--doc-line-height);
+		color: var(--doc-color-text);
 		overflow-wrap: break-word;
 	}
 	.title {
-		font-family: var(--font-heading, inherit);
-		font-size: var(--h1-size, 1.6em);
-		color: var(--color-primary, #3e7a99);
-		margin: 0 0 0.25em;
-		line-height: 1.2;
+		font-family: var(--doc-font-heading);
+		font-size: var(--doc-h1-size);
+		color: var(--doc-color-primary);
+		margin: 0 0 var(--spacing-xs);
+		line-height: var(--line-height-tight);
 	}
 	.h2 {
-		font-family: var(--font-heading, inherit);
-		font-size: var(--h2-size, 1.25em);
-		color: var(--color-primary, #3e7a99);
-		margin: 1.2em 0 0.4em;
+		font-family: var(--doc-font-heading);
+		font-size: var(--doc-h2-size);
+		color: var(--doc-color-primary);
+		margin: var(--spacing-base) 0 var(--spacing-sm);
 	}
 	.h3 {
-		font-family: var(--font-heading, inherit);
-		font-size: var(--h3-size, 1.05em);
-		color: var(--color-text, #1d1d1b);
-		margin: 1em 0 0.3em;
+		font-family: var(--doc-font-heading);
+		font-size: var(--doc-h3-size);
+		color: var(--doc-color-text);
+		margin: var(--spacing-base) 0 var(--spacing-xs);
 	}
 	.num {
-		margin-right: 0.4em;
+		margin-right: var(--spacing-sm);
 	}
 	.meta,
 	footer {
-		color: var(--color-muted, #6b6b6b);
-		font-size: 0.9em;
+		color: var(--doc-color-muted);
+		font-size: var(--font-size-sm);
 	}
 	p {
-		margin: 0 0 var(--paragraph-space-after, 0.5em);
+		margin: 0 0 var(--doc-paragraph-space-after);
 	}
 	ul {
-		margin: 0 0 var(--paragraph-space-after, 0.5em);
-		padding-left: var(--list-indent, 1.25em);
+		margin: 0 0 var(--doc-paragraph-space-after);
+		padding-left: var(--doc-list-indent);
 	}
 	li {
-		margin-bottom: var(--list-item-spacing, 0.25em);
+		margin-bottom: var(--doc-list-item-spacing);
 	}
 	li > :global(p:last-child),
 	li > :global(ul:last-child) {
 		margin-bottom: 0;
 	}
 	footer {
-		margin-top: 1.5em;
-		border-top: 1px solid var(--color-rule, #d9d9d9);
-		padding-top: 0.5em;
+		margin-top: var(--spacing-lg);
+		border-top: var(--control-border-width) solid var(--doc-color-rule);
+		padding-top: var(--spacing-sm);
 	}
 	.gap {
-		background: var(--color-gap, #fff3b0);
+		background: var(--doc-color-gap);
 		color: inherit;
-		padding: 0 0.15em;
-		border-radius: 2px;
+		padding: 0 var(--spacing-xs);
+		border-radius: var(--radius-sm);
 	}
 	.gap a {
 		color: inherit;
 	}
 	.empty {
-		color: var(--color-muted, #6b6b6b);
+		color: var(--doc-color-muted);
 	}
 </style>

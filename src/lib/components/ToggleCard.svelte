@@ -56,8 +56,8 @@
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 0.35rem;
+		gap: var(--spacing-sm);
+		margin-bottom: var(--spacing-xs);
 	}
 	.title {
 		font-weight: 600;
@@ -65,14 +65,14 @@
 	}
 	.text {
 		display: block;
-		padding-left: 1.75rem;
+		padding-left: var(--spacing-lg);
 	}
 	label.text {
 		cursor: pointer;
 	}
 	.off {
-		color: var(--ui-muted);
+		color: var(--color-muted);
 		text-decoration: line-through;
-		text-decoration-color: var(--ui-border-strong);
+		text-decoration-color: var(--color-border-strong);
 	}
 </style>

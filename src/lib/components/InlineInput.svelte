@@ -74,24 +74,21 @@
 	.inline-field {
 		font: inherit;
 		max-width: 100%;
-		padding: 0.1em 0.35em;
-		margin: 0.1em 0;
-		border: 1px solid var(--ui-border-strong);
-		border-radius: 4px;
-		background: var(--ui-surface);
+		padding: var(--spacing-xs) var(--spacing-xs);
+		margin: 0;
+		border: var(--control-border-width) solid var(--color-border-strong);
+		border-radius: var(--radius-base);
+		background: var(--color-surface);
 		color: inherit;
 		vertical-align: baseline;
 	}
 	.inline-field.empty {
-		background: var(--color-gap, #fff3b0);
+		background: var(--color-gap);
 	}
 	.inline-field.block {
 		display: block;
 		width: 100%;
-		margin: 0.4em 0;
-	}
-	input[type='number'] {
-		width: 6em;
+		margin: var(--spacing-sm) 0;
 	}
 	.inline-field:disabled {
 		opacity: 0.6;

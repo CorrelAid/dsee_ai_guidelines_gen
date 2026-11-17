@@ -90,21 +90,21 @@
 
 <style>
 	.card {
-		border: 1px solid var(--ui-border);
-		border-radius: 8px;
-		padding: 0.85rem 1rem;
-		margin-bottom: 0.85rem;
-		background: var(--ui-surface);
-		scroll-margin-top: 1rem;
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-lg);
+		padding: var(--spacing-md) var(--spacing-base);
+		margin-bottom: var(--spacing-md);
+		background: var(--color-surface);
+		scroll-margin-top: var(--spacing-base);
 	}
 	.card.disabled {
-		background: var(--ui-surface-muted);
+		background: var(--color-surface-muted);
 	}
 	.card.disabled > .plain {
 		opacity: 0.7;
 	}
 	.card :global(.card) {
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--spacing-sm);
 	}
 	.plain {
 		border: 0;
@@ -113,20 +113,20 @@
 		min-width: 0;
 	}
 	.when-reason {
-		margin: 0 0 0.5rem;
-		padding: 0.4rem 0.6rem;
-		border-radius: 4px;
-		background: var(--ui-info-bg);
-		font-size: 0.95em;
+		margin: 0 0 var(--spacing-sm);
+		padding: var(--spacing-sm) var(--spacing-sm);
+		border-radius: var(--radius-base);
+		background: var(--color-surface-muted);
+		font-size: var(--font-size-sm);
 	}
 	.children {
-		margin: 0.75rem 0 0 1.25rem;
-		padding-left: 0.75rem;
-		border-left: 3px solid var(--ui-border);
+		margin: var(--spacing-md) 0 0 var(--spacing-base);
+		padding-left: var(--spacing-md);
+		border-left: var(--control-focus-width) solid var(--color-border);
 	}
 	.children-note {
-		margin: 0 0 0.5rem;
-		font-size: 0.9em;
-		color: var(--ui-muted);
+		margin: 0 0 var(--spacing-sm);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
 	}
 </style>
