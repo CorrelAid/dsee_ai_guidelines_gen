@@ -1,0 +1,46 @@
+{
+	"configId": "engine-test",
+	"configVersion": "1.2.0",
+	"variables": {
+		"orgName": "Alles **an** e.V.",
+		"responsibleRole": "KI-Beauftragte",
+		"genderStyle": "binary",
+		"date": "2026-12-31",
+		"region": "Süd"
+	},
+	"selections": {
+		"praeambel.zweck": true,
+		"praeambel.umsicht": true,
+		"regeln.optionen": ["empfohlen", "nur-liste", "link"],
+		"regeln.weitere": "frei",
+		"regeln.pruefung": true,
+		"regeln.pruefung-detail": true,
+		"regeln.frei-doku": true,
+		"regeln.kanal": ["web", "social", "print"],
+		"regeln.optional": true,
+		"regeln.optional-zwei": true,
+		"datenschutz.avv": true,
+		"datenschutz.beispiele": ["namen", "email", "fotos"],
+		"datenschutz.kategorien": ["gesundheit", "minderjaehrige"],
+		"datenschutz.allgemein": true,
+		"bildung.format": "praesenz",
+		"bildung.themen": ["recht", "technik"],
+		"bildung.binaer-hinweis": true,
+		"bildung.monatlich": true,
+		"bildung.material": ["folien", "videos"]
+	},
+	"inputs": {
+		"regeln.optionen.nur-liste.zweck": "für den dienstlichen Gebrauch",
+		"regeln.optionen.link.url": "https://example.org/[a](b)",
+		"regeln.pruefung.rhythmus": "zweimal im Jahr",
+		"bildung.schulung.haeufigkeit": "monatlich"
+	},
+	"customItems": {
+		"datenschutz.beispiele": ["Mitgliedsnummern **nicht fett** {{orgName}} [a](b)", "   "]
+	},
+	"appends": {
+		"praeambel.pflicht": ", Kontodaten"
+	},
+	"options": { "footerNote": true },
+	"branding": { "primary": "#336699", "logo": null }
+}

@@ -1,0 +1,16 @@
+{
+	"configId": "engine-test",
+	"configVersion": "1.2.0",
+	"variables": {
+		"orgName": "Beispiel e.V.",
+		"responsibleRole": "",
+		"genderStyle": "star",
+		"date": "2026-11-17"
+	},
+	"selections": {},
+	"inputs": {},
+	"customItems": {},
+	"appends": {},
+	"options": { "footerNote": true },
+	"branding": { "primary": null, "logo": null }
+}

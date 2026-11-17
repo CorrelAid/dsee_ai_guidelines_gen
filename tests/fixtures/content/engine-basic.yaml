@@ -1,0 +1,258 @@
+# Engine fixture (Stream B). Covers every block type, variant children, join: inline,
+# paragraphs layout, appends, inputs, cascading `when`, equals, conflicts, min/max, renames.
+meta:
+  id: engine-test
+  version: 1.2.0
+  locale: de
+  documentTitle: 'Leitlinie – {{orgName}}'
+  disclaimer: 'Keine Rechtsberatung.'
+  footerNote: 'Erstellt mit dem Generator, Version {{version}}'
+  migrations:
+    renamed:
+      praeambel.vorsicht: praeambel.umsicht
+      regeln.optionen.nur-tools: regeln.optionen.nur-liste
+      regeln.alt-weitere: regeln.weitere
+
+variables:
+  - id: orgName
+    label: Name der Organisation
+    type: text
+    gapLabel: Name der Organisation
+  - id: responsibleRole
+    label: Zuständige Rolle
+    type: text
+    gapLabel: Rolle/Stelle
+  - id: genderStyle
+    label: Gendern
+    type: radio
+    default: star
+    options:
+      - { value: star, label: Sternchen }
+      - { value: colon, label: Doppelpunkt }
+      - { value: binary, label: Binär }
+  - id: date
+    label: Datum
+    type: date
+    default: today
+  - id: region
+    label: Region
+    type: text
+
+sections:
+  - id: praeambel
+    title: Präambel
+    intro: 'Diese Leitlinie gilt für {{orgName}} in {{region}}.'
+    blocks:
+      - id: zweck
+        type: toggle
+        default: true
+        text: '**Zweck:** Wir arbeiten mit {{g:Partner*innen|Partnerinnen und Partnern}} zusammen.'
+      - id: umsicht
+        type: toggle
+        default: false
+        text: '*Umsicht:* Stand {{date}}.'
+      - id: pflicht
+        type: fixed
+        reason: legal
+        appendLabel: Weitere Daten
+        text: 'Verantwortlich ist {{responsibleRole}}. Das betrifft z. B. Namen{{append}}.'
+
+  - id: regeln
+    title: Grundregeln
+    subsections:
+      - id: tools
+        title: Auswahl von KI-Tools
+        intro: 'Regeln zur [Tool-Liste](https://example.org).'
+        blocks:
+          - id: liste
+            type: fixed
+            reason: recommended
+            text: Wir stellen eine Liste bereit.
+          - id: optionen
+            type: anyOf
+            min: 1
+            max: 2
+            default: [empfohlen]
+            variants:
+              - id: empfohlen
+                text: Die Nutzung dieser Tools empfehlen wir.
+              - id: nur-liste
+                text: Erlaubt ist nur die Nutzung dieser Tools {{input:zweck}}.
+                inputs:
+                  zweck:
+                    type: select
+                    label: Zweck
+                    options: [für den dienstlichen Gebrauch, für das Ehrenamt]
+              - id: link
+                text: Die Liste ist einsehbar unter {{input:url}}.
+                inputs:
+                  url: { type: url, label: Link zur Tool-Liste }
+          - id: weitere
+            type: oneOf
+            when: { notSelected: regeln.optionen.nur-liste }
+            default: impressum
+            variants:
+              - id: impressum
+                text: Weitere Tools brauchen ein Impressum.
+              - id: erlaubnis
+                text: Weitere Tools brauchen eine Erlaubnis von {{responsibleRole}}.
+              - id: frei
+                text: Weitere Tools dürfen frei genutzt werden.
+                children:
+                  - id: frei-doku
+                    type: toggle
+                    default: true
+                    text: Wir dokumentieren die Nutzung trotzdem.
+          - id: pruefung
+            type: toggle
+            default: true
+            when: { selected: regeln.weitere }
+            text: Neue Tools prüfen wir {{input:rhythmus}}.
+            inputs:
+              rhythmus: { type: text, label: Prüfrhythmus, default: einmal pro Jahr }
+          - id: pruefung-detail
+            type: toggle
+            default: true
+            when:
+              { all: [{ selected: regeln.pruefung }, { not: { selected: regeln.weitere.frei } }] }
+            text: Die Prüfung wird dokumentiert.
+      - id: kanaele
+        title: Kanäle
+        blocks:
+          - id: kanal
+            type: anyOf
+            join: inline
+            default: [web, social]
+            variants:
+              - id: web
+                text: Wir nutzen KI auf der Website.
+              - id: social
+                text: Wir nutzen KI in **sozialen Medien**.
+              - id: print
+                text: Wir nutzen KI für Druckwerke.
+                children:
+                  - id: print-hinweis
+                    type: fixed
+                    reason: recommended
+                    text: Druckwerke werden gekennzeichnet.
+      - id: leer
+        title: Leerer Abschnitt
+        blocks:
+          - id: optional
+            type: toggle
+            default: false
+            text: Optionaler Punkt.
+      - id: immer
+        title: Immer sichtbar
+        keepHeadingWhenEmpty: true
+        intro: Dieser Abschnitt bleibt stehen.
+        blocks:
+          - id: optional-zwei
+            type: toggle
+            default: false
+            text: Noch ein optionaler Punkt.
+
+  - id: datenschutz
+    title: Datenschutz
+    navTitle: Datenschutz
+    subsections:
+      - id: daten
+        title: Personenbezogene Daten
+        blocks:
+          - id: avv
+            type: toggle
+            default: true
+            text: 'Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:'
+            children:
+              - id: beispiele
+                type: list
+                allowCustom: true
+                customLabel: Weiteres Beispiel
+                items:
+                  - { id: namen, text: Namen und Adressen }
+                  - { id: email, text: E-Mail-Adressen }
+                  - { id: fotos, text: Fotos, default: false }
+          - id: kategorien
+            type: list
+            text: 'Besonders schützen wir:'
+            items:
+              - { id: gesundheit, text: Gesundheitsdaten, default: false }
+              - {
+                  id: minderjaehrige,
+                  text: 'Daten von {{g:Schüler*innen|Schülerinnen und Schülern}}',
+                  default: false
+                }
+          - id: allgemein
+            type: toggle
+            default: false
+            conflictsWith: [datenschutz.avv]
+            conflictMessage: Widerspricht der AVV-Regel.
+            text: Wir teilen Daten nur nach Rücksprache.
+
+  - id: bildung
+    title: Bildung
+    layout: paragraphs
+    intro: |
+      Wir bilden uns weiter.
+
+      - erster Punkt
+      - zweiter Punkt
+    blocks:
+      - id: schulung
+        type: fixed
+        reason: recommended
+        text: Wir schulen alle {{input:haeufigkeit}}.
+        inputs:
+          haeufigkeit: { type: text, label: Häufigkeit }
+      - id: format
+        type: oneOf
+        default: praesenz
+        variants:
+          - id: praesenz
+            text: |
+              Schulungen finden in Präsenz statt.
+
+              Sie dauern einen Tag.
+          - id: online
+            text: Schulungen finden online statt.
+      - id: themen
+        type: anyOf
+        default: [recht]
+        variants:
+          - id: recht
+            text: Thema Recht.
+          - id: technik
+            text: Thema Technik.
+        children:
+          - id: themen-extra
+            type: fixed
+            reason: recommended
+            text: Weitere Themen sind möglich.
+      - id: binaer-hinweis
+        type: toggle
+        default: true
+        when: { equals: { ref: genderStyle, value: binary } }
+        text: Wir verwenden die binäre Form.
+      - id: monatlich
+        type: toggle
+        default: true
+        when:
+          {
+            any:
+              [
+                { equals: { ref: bildung.schulung.haeufigkeit, value: monatlich } },
+                { equals: { ref: region, value: Nord } }
+              ]
+          }
+        text: Monatliche Schulungen sind Pflicht.
+      - id: material
+        type: list
+        text: 'Material:'
+        items:
+          - { id: folien, text: Folien }
+          - { id: videos, text: Videos }
+
+links: []
+
+ui:
+  intro: Test
