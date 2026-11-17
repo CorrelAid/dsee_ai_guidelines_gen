@@ -144,6 +144,10 @@ describe('resolve', () => {
 		expect(json).toContain('https://example.org/[a](b)');
 		expect(doc.frame.title).toEqual([{ t: 'text', v: 'Leitlinie – Alles **an** e.V.' }]);
 		expect(text(doc.body)).toContain('Das betrifft z. B. Namen, Kontodaten.');
+		// separator is added automatically; a user-typed leading comma isn't doubled
+		const s = settings('everything-on');
+		s.appends['praeambel.pflicht'] = '  Kontodaten ';
+		expect(text(resolve(compiled, s).body)).toContain('Das betrifft z. B. Namen, Kontodaten.');
 		// whitespace-only custom entries are skipped
 		expect(json).not.toContain('"v":"   "');
 	});

@@ -405,7 +405,7 @@ sections:
             type: fixed
             reason: recommended
             label: Keine vertraulichen Daten
-            appendLabel: Weitere vertrauliche Daten (mit Komma anschließen, z. B. „, Spendenlisten“)
+            appendLabel: Weitere vertrauliche Daten (z. B. Spendenlisten)
             text: >-
               In KI-Tools teilen wir keine vertraulichen oder sicherheitskritischen Daten. Das
               betrifft z. B. Geschäftsgeheimnisse, interne Strategie-Papiere, sensible

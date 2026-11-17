@@ -101,6 +101,8 @@ export interface Block {
 	inputs?: Record<string, Input>;
 	/** label for the {{append}} field */
 	appendLabel?: string;
+	/** inserted before the user's addition; default ", " */
+	appendSeparator?: string;
 	children?: Block[];
 	when?: Condition;
 	/** form behaviour when `when` is false: hide (default) or show disabled with reason */
@@ -147,6 +149,7 @@ export const BlockSchema: z.ZodType<Block> = z.lazy(() =>
 			customLabel: z.string().optional(),
 			inputs: z.record(Id, InputSchema).optional(),
 			appendLabel: z.string().optional(),
+			appendSeparator: z.string().optional(),
 			children: z.array(BlockSchema).optional(),
 			when: ConditionSchema.optional(),
 			whenFalse: z.enum(['hide', 'disable']).optional(),

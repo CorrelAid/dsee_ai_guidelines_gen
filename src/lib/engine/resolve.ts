@@ -237,7 +237,11 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 					}
 					case 'append': {
 						const v = owner.blockRef ? nonEmpty(state.appends[owner.blockRef]) : undefined;
-						return v === undefined ? [] : [{ t: 'text', v: v.trimEnd() }];
+						if (v === undefined) return [];
+						const sep = blocks.get(owner.blockRef!)?.block.appendSeparator ?? ', ';
+						// users may still type their own leading separator; drop it so it isn't doubled
+						const value = v.trim().replace(/^[,;]\s*/, '');
+						return value ? [{ t: 'text', v: sep + value }] : [];
 					}
 				}
 			})

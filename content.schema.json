@@ -475,6 +475,9 @@
 				"appendLabel": {
 					"type": "string"
 				},
+				"appendSeparator": {
+					"type": "string"
+				},
 				"children": {
 					"type": "array",
 					"items": {
