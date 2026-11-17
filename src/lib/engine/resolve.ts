@@ -93,7 +93,12 @@ function mergeText(nodes: DocInline[]): DocInline[] {
 		if (n.t === 'text' && prev?.t === 'text') out[out.length - 1] = { t: 'text', v: prev.v + n.v };
 		else out.push(n);
 	}
-	return out.filter((n) => n.t !== 'text' || n.v !== '');
+	// "Beispiel e.V." + "." → one period (but keep "...")
+	return out
+		.map((n) =>
+			n.t === 'text' ? { t: 'text' as const, v: n.v.replace(/(?<!\.)\.\.(?!\.)/g, '.') } : n
+		)
+		.filter((n) => n.t !== 'text' || n.v !== '');
 }
 
 /** Where tokens of a text resolve: step for gaps, owner for {{input:…}}, block for {{append}}. */

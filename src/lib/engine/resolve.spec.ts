@@ -148,6 +148,16 @@ describe('resolve', () => {
 		expect(json).not.toContain('"v":"   "');
 	});
 
+	it('collapses a double period after an abbreviation, keeps ellipses', () => {
+		const s = settings('all-defaults');
+		// fixture intro: 'Diese Leitlinie gilt für {{orgName}} in {{region}}.'
+		s.variables.region = 'Hamburg u.a.';
+		expect(text(resolve(compiled, s).body)).toContain('in Hamburg u.a.');
+		expect(text(resolve(compiled, s).body)).not.toContain('u.a..');
+		s.variables.region = 'Hamburg...';
+		expect(text(resolve(compiled, s).body)).toContain('in Hamburg....');
+	});
+
 	it('applies gender styles', () => {
 		const t = (style: AppState['variables']['genderStyle']) => {
 			const s = defaultState(compiled.config, TODAY);
