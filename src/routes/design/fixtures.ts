@@ -19,7 +19,7 @@ const DONE_SECTION = second.id;
 /** Card showcase: title shown above the card on the page + the block as the card component expects it. */
 export const cards: { title: string; block: Block }[] = [
 	{
-		title: 'Required, legal (badge), global-variable chip',
+		title: 'Pflichttext, rechtlich (Badge), Variablen-Chip',
 		block: {
 			id: 'fixed-legal',
 			required: 'legal',
@@ -29,7 +29,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Required, recommended, inline inputs (select, text, url, long) and gap',
+		title: 'Pflichttext, empfohlen, Eingabefelder (Auswahl, Text, URL, Textfeld) und Lücke',
 		block: {
 			id: 'fixed-inputs',
 			required: 'recommended',
@@ -44,11 +44,11 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Optional text block, on',
+		title: 'Textbaustein an',
 		block: { id: 'toggle-on', label: 'Transparenz', text: 'Wir nutzen KI-Tools transparent.' }
 	},
 	{
-		title: 'Optional text block, off',
+		title: 'Textbaustein aus',
 		block: {
 			id: 'toggle-off',
 			label: 'Tool-Liste',
@@ -57,7 +57,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Text block with nested child (parent off: child disabled)',
+		title: 'Textbaustein mit Unterpunkt (Eltern aus: Unterpunkt deaktiviert)',
 		block: {
 			id: 'toggle-parent',
 			label: 'Schulungen',
@@ -67,7 +67,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Disabled by a condition (onlyIf), automatic reason',
+		title: 'Durch Bedingung deaktiviert (onlyIf), automatische Begründung',
 		block: {
 			id: 'toggle-condition',
 			label: 'Abhängiger Punkt',
@@ -76,7 +76,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Choose one (radio cards)',
+		title: 'Eine Option wählen (Radio-Karten)',
 		block: {
 			id: 'one-of',
 			label: 'Eine Variante wählen',
@@ -90,7 +90,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Choose many (checkbox cards)',
+		title: 'Mehrere Optionen wählen (Checkbox-Karten)',
 		block: {
 			id: 'any-of',
 			label: 'Mehrere Varianten wählen',
@@ -104,7 +104,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Checkbox list with lead text, own entries and an addition field',
+		title: 'Liste mit Einleitung, eigenen Einträgen und Ergänzungsfeld',
 		block: {
 			id: 'list',
 			label: 'Liste',

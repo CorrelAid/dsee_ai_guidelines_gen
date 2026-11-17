@@ -11,6 +11,7 @@
 	import { t } from '#lib/ui.ts';
 	import AppendField from './AppendField.svelte';
 	import BlockCard from './BlockCard.svelte';
+	import { cardKind } from './card-kind.ts';
 	import FixedCard from './FixedCard.svelte';
 	import HelpDetails from './HelpDetails.svelte';
 	import ListBlock from './ListBlock.svelte';
@@ -28,25 +29,8 @@
 	const disabled = $derived(parentDisabled || !activity.whenOk);
 	const childrenOff = $derived(!toggleOn(app.state, key, block));
 	/** card kind (CSS class): fixed / toggle / choice-one / choice-many / list */
-	const kind = $derived(
-		isChoice(block)
-			? compactList(block)
-				? 'list'
-				: `choice-${block.choose}`
-			: block.required
-				? 'fixed'
-				: 'toggle'
-	);
+	const kind = $derived(cardKind(block));
 	const appendLabel = $derived(app.appendLabel(key));
-
-	/** Checkbox list (no option labels, or own entries allowed) instead of option cards. */
-	function compactList(b: Block): boolean {
-		return (
-			isChoice(b) &&
-			b.choose === 'many' &&
-			(b.allowCustom !== undefined || b.options.every((o) => o.label === undefined))
-		);
-	}
 </script>
 
 <div

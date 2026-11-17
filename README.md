@@ -20,7 +20,7 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 
 ## Design showcase
 
-[`/design/`](http://localhost:5173/design/): tokens (colours with contrast, type scale, spacing, radius, shadow) and every UI component in its states, rendered with the real components. Not linked in the app and `noindex`. Open it at `http://localhost:5173/design/` during `pnpm dev`, or at `<your-host>/design/` once deployed.
+[`/design/`](http://localhost:5173/design/): the tokens and components the app actually uses, with where they are used (scanned from the sources at build time), rendered with the real components. Not linked in the app and `noindex`. Open it at `http://localhost:5173/design/` during `pnpm dev`, or at `<your-host>/design/` once deployed.
 
 Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + app layer, compiled with Terrazzo).
 
