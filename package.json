@@ -18,7 +18,9 @@
 		"format": "prettier --write .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
-		"schemas": "tsx scripts/emit-schemas.ts"
+		"schemas": "tsx scripts/emit-schemas.ts",
+		"check:content": "tsx scripts/check-content.ts",
+		"check:version": "tsx scripts/check-version.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.0",

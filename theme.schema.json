@@ -7,7 +7,10 @@
 			"properties": {
 				"size": {
 					"type": "string",
-					"enum": ["A4", "LETTER"]
+					"enum": [
+						"A4",
+						"LETTER"
+					]
 				},
 				"margins": {
 					"type": "object",
@@ -29,11 +32,19 @@
 							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
 						}
 					},
-					"required": ["top", "right", "bottom", "left"],
+					"required": [
+						"top",
+						"right",
+						"bottom",
+						"left"
+					],
 					"additionalProperties": false
 				}
 			},
-			"required": ["size", "margins"],
+			"required": [
+				"size",
+				"margins"
+			],
 			"additionalProperties": false
 		},
 		"fonts": {
@@ -49,7 +60,10 @@
 							"type": "string"
 						}
 					},
-					"required": ["family", "files"],
+					"required": [
+						"family",
+						"files"
+					],
 					"additionalProperties": false
 				},
 				"heading": {
@@ -62,7 +76,10 @@
 							"type": "number"
 						}
 					},
-					"required": ["family", "weight"],
+					"required": [
+						"family",
+						"weight"
+					],
 					"additionalProperties": false
 				},
 				"baseSize": {
@@ -76,7 +93,13 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["body", "heading", "baseSize", "lineHeight", "hyphenate"],
+			"required": [
+				"body",
+				"heading",
+				"baseSize",
+				"lineHeight",
+				"hyphenate"
+			],
 			"additionalProperties": false
 		},
 		"colors": {
@@ -103,7 +126,13 @@
 					"pattern": "^#[0-9a-fA-F]{6}$"
 				}
 			},
-			"required": ["text", "muted", "primary", "rule", "gap"],
+			"required": [
+				"text",
+				"muted",
+				"primary",
+				"rule",
+				"gap"
+			],
 			"additionalProperties": false
 		},
 		"headings": {
@@ -111,7 +140,11 @@
 			"properties": {
 				"numbering": {
 					"type": "string",
-					"enum": ["1.", "1.1", "none"]
+					"enum": [
+						"1.",
+						"1.1",
+						"none"
+					]
 				},
 				"h1": {
 					"type": "object",
@@ -140,7 +173,12 @@
 							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
 						}
 					},
-					"required": ["size", "color", "spaceBefore", "spaceAfter"],
+					"required": [
+						"size",
+						"color",
+						"spaceBefore",
+						"spaceAfter"
+					],
 					"additionalProperties": false
 				},
 				"h2": {
@@ -170,7 +208,12 @@
 							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
 						}
 					},
-					"required": ["size", "color", "spaceBefore", "spaceAfter"],
+					"required": [
+						"size",
+						"color",
+						"spaceBefore",
+						"spaceAfter"
+					],
 					"additionalProperties": false
 				},
 				"h3": {
@@ -200,11 +243,21 @@
 							"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
 						}
 					},
-					"required": ["size", "color", "spaceBefore", "spaceAfter"],
+					"required": [
+						"size",
+						"color",
+						"spaceBefore",
+						"spaceAfter"
+					],
 					"additionalProperties": false
 				}
 			},
-			"required": ["numbering", "h1", "h2", "h3"],
+			"required": [
+				"numbering",
+				"h1",
+				"h2",
+				"h3"
+			],
 			"additionalProperties": false
 		},
 		"paragraph": {
@@ -215,7 +268,9 @@
 					"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
 				}
 			},
-			"required": ["spaceAfter"],
+			"required": [
+				"spaceAfter"
+			],
 			"additionalProperties": false
 		},
 		"list": {
@@ -233,7 +288,11 @@
 					"pattern": "^\\d+(\\.\\d+)?(pt|mm|cm|px)$"
 				}
 			},
-			"required": ["bullet", "indent", "itemSpacing"],
+			"required": [
+				"bullet",
+				"indent",
+				"itemSpacing"
+			],
 			"additionalProperties": false
 		},
 		"cover": {
@@ -243,7 +302,10 @@
 					"type": "boolean"
 				},
 				"logo": {
-					"type": ["string", "null"]
+					"type": [
+						"string",
+						"null"
+					]
 				},
 				"showOrgName": {
 					"type": "boolean"
@@ -255,7 +317,13 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["enabled", "logo", "showOrgName", "showDate", "showResponsible"],
+			"required": [
+				"enabled",
+				"logo",
+				"showOrgName",
+				"showDate",
+				"showResponsible"
+			],
 			"additionalProperties": false
 		},
 		"header": {
@@ -268,7 +336,10 @@
 					"type": "string"
 				}
 			},
-			"required": ["left", "right"],
+			"required": [
+				"left",
+				"right"
+			],
 			"additionalProperties": false
 		},
 		"footer": {
@@ -281,7 +352,10 @@
 					"type": "string"
 				}
 			},
-			"required": ["left", "right"],
+			"required": [
+				"left",
+				"right"
+			],
 			"additionalProperties": false
 		},
 		"toc": {
@@ -291,7 +365,9 @@
 					"type": "boolean"
 				}
 			},
-			"required": ["enabled"],
+			"required": [
+				"enabled"
+			],
 			"additionalProperties": false
 		},
 		"metadata": {
@@ -307,7 +383,11 @@
 					"type": "string"
 				}
 			},
-			"required": ["title", "author", "language"],
+			"required": [
+				"title",
+				"author",
+				"language"
+			],
 			"additionalProperties": false
 		},
 		"docx": {
@@ -323,7 +403,11 @@
 					"type": "string"
 				}
 			},
-			"required": ["fallbackFont", "useBuiltInHeadingStyles", "highlightGaps"],
+			"required": [
+				"fallbackFont",
+				"useBuiltInHeadingStyles",
+				"highlightGaps"
+			],
 			"additionalProperties": false
 		}
 	},
