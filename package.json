@@ -20,7 +20,9 @@
 		"test": "npm run test:unit -- --run",
 		"schemas": "tsx scripts/emit-schemas.ts",
 		"check:content": "tsx scripts/check-content.ts",
-		"check:version": "tsx scripts/check-version.ts"
+		"check:version": "tsx scripts/check-version.ts",
+		"test:e2e": "playwright test",
+		"check:bundle": "tsx scripts/check-bundle.ts"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.0",
@@ -37,6 +39,7 @@
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.14.0",
 		"jszip": "^3.10.2",
+		"magicast": "^0.5.5",
 		"marked": "^18.2.1",
 		"pdfjs-dist": "^6.5.438",
 		"playwright": "^1.65.1",

@@ -24,3 +24,7 @@ vite.config.ts.timestamp-*
 
 # agent worktrees
 .claude/worktrees/
+
+# Playwright
+test-results/
+playwright-report/

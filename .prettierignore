@@ -10,3 +10,5 @@ bun.lockb
 docs/source/
 *.schema.json
 .claude/worktrees/
+test-results/
+playwright-report/
