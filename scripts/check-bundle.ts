@@ -1,6 +1,7 @@
 /**
  * Owner: Stream F. Bundle budget: gzipped JS + CSS that the start page loads initially
- * (build/index.html), excluding fonts and dynamically imported chunks (e.g. PDF/DOCX renderers).
+ * (build/index.html), excluding fonts, wasm (typst PDF compiler, fetched on first PDF export)
+ * and dynamically imported chunks (PDF/DOCX renderers). Only .js/.css files are counted.
  *
  * Usage: pnpm build && pnpm check:bundle   (exit code 1 when over budget)
  */

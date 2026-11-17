@@ -28,16 +28,34 @@ export default defineConfig({
 				// SvelteKit has no index.html for the plugin to inject a register script into.
 				injectRegister: false,
 				manifest: false,
-				// Lazy renderer chunks (pdfmake, docx, typst) can be several MB; precache them anyway.
-				maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
+				// Precache limit per file. Lazy JS renderer chunks and fonts stay well below it; the
+				// typst wasm (~28 MB) is excluded below and cached at runtime instead. If an asset ever
+				// exceeds the limit, the build fails (throw) instead of silently dropping it.
+				maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+				throwMaximumFileSizeToCacheInBytes: true,
 				kit: { trailingSlash: 'always' },
 				generateSW: {
-					// Paths are relative to .svelte-kit/output. Only own build output: no runtimeCaching,
-					// so nothing from other origins is ever cached or fetched by the worker.
+					// Paths are relative to .svelte-kit/output. Only own build output.
 					globPatterns: [
 						// 'webmanifest' must appear or the plugin appends a strict 'client/*.webmanifest' glob that fails.
-						'client/**/*.{js,css,ico,png,svg,webp,woff,woff2,ttf,otf,wasm,json,webmanifest}',
+						'client/**/*.{js,css,ico,png,svg,webp,woff,woff2,ttf,otf,json,webmanifest}',
 						'prerendered/**/*.{html,json}'
+					],
+					// Never precache wasm: the PDF compiler is only fetched on the first PDF export.
+					globIgnores: ['**/*.wasm', 'server/**'],
+					// Same-origin wasm: cached on first use (first PDF export), then served offline.
+					// Requests to other origins never match, so they are never cached.
+					runtimeCaching: [
+						{
+							urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith('.wasm'),
+							handler: 'CacheFirst',
+							options: {
+								cacheName: 'wasm',
+								// Hashed file names: keep the current and one previous build at most.
+								expiration: { maxEntries: 2 },
+								cacheableResponse: { statuses: [200] }
+							}
+						}
 					],
 					cleanupOutdatedCaches: true
 				}

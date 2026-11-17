@@ -103,6 +103,32 @@ test.describe('flows (stream D UI)', () => {
 		expect(foreign).toEqual([]);
 	});
 
+	test('PDF export works offline after the first export (wasm runtime cache)', async ({
+		page,
+		context
+	}) => {
+		await fillSetup(page);
+		await page.goto(routes.download);
+		// Wait for the service worker before the first export so it sees the wasm request.
+		await page.evaluate(async () => {
+			await navigator.serviceWorker.ready;
+		});
+		const first = await downloadAs(page, 'PDF'); // fetches + caches the typst wasm
+		expect(first.suggestedFilename()).toMatch(/\.pdf$/);
+		expect(
+			await page.evaluate(async () => (await (await caches.open('wasm')).keys()).length)
+		).toBeGreaterThan(0);
+
+		await context.setOffline(true);
+		try {
+			await page.reload();
+			const second = await downloadAs(page, 'PDF');
+			expect(squash(await pdfText(await downloadBytes(second)))).toContain(squash(ORG_NAME));
+		} finally {
+			await context.setOffline(false);
+		}
+	});
+
 	test('reload restores state (localStorage autosave)', async ({ page }) => {
 		await fillSetup(page);
 		await expect.poll(() => savedState(page)).toContain(ORG_NAME); // autosave is debounced
