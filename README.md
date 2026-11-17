@@ -4,7 +4,7 @@ Static SvelteKit app. No backend; the build output is plain files.
 
 ## Deploy
 
-Requires Node 22+ and pnpm.
+Requires Node ≥ 22.17 (pinned to 22.23.5 in `.node-version` / `railpack.json`) and pnpm (version from `packageManager` in `package.json`).
 
 ```sh
 pnpm install
@@ -16,6 +16,7 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 - **Subpath hosting** (e.g. GitHub Pages project site `https://<org>.github.io/<repo>/`):
   `BASE_PATH=/<repo> pnpm build`
 - **Local check of the build:** `pnpm preview`
+- **Coolify (Railpack):** build pack **Railpack**, base directory `/`, site type **Static**, publish directory `/build` (Coolify serves it with Nginx on port 80). Node and pnpm versions come from `railpack.json` and `package.json`; don't use Nixpacks (its base image ships Node 22.11, too old for SvelteKit 3). Alternative: site type SPA/Dynamic with build variable `RAILPACK_SPA_OUTPUT_DIR=build` (Railpack serves it with Caddy).
 - Content (`content/de/`) and theme (`theme/theme.yaml`) are validated at build time; the build fails on invalid content.
 
 ## Design showcase
