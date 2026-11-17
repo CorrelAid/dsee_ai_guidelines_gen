@@ -19,7 +19,7 @@ const DONE_SECTION = second.id;
 /** Card showcase: title shown above the card on the page + the block as the card component expects it. */
 export const cards: { title: string; block: Block }[] = [
 	{
-		title: 'Fixed, legal (badge), global-variable chip',
+		title: 'Fester Text, rechtlich (Badge), Variablen-Chip',
 		block: {
 			id: 'fixed-legal',
 			type: 'fixed',
@@ -30,7 +30,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Fixed, recommended, inline inputs (text, select, url, textarea) and gap',
+		title: 'Fester Text, empfohlen, Eingabefelder (Text, Auswahl, URL, Textfeld) und Lücke',
 		block: {
 			id: 'fixed-inputs',
 			type: 'fixed',
@@ -50,7 +50,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Toggle on',
+		title: 'Schalter an',
 		block: {
 			id: 'toggle-on',
 			type: 'toggle',
@@ -59,7 +59,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Toggle off',
+		title: 'Schalter aus',
 		block: {
 			id: 'toggle-off',
 			type: 'toggle',
@@ -68,7 +68,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Toggle with nested child (parent off: child disabled)',
+		title: 'Schalter mit Unterpunkt (Eltern aus: Unterpunkt deaktiviert)',
 		block: {
 			id: 'toggle-parent',
 			type: 'toggle',
@@ -85,7 +85,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'Disabled by a condition, with reason',
+		title: 'Durch Bedingung deaktiviert, mit Begründung',
 		block: {
 			id: 'toggle-condition',
 			type: 'toggle',
@@ -97,7 +97,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'One of (radio cards)',
+		title: 'Eine Variante (Radio-Karten)',
 		block: {
 			id: 'one-of',
 			type: 'oneOf',
@@ -108,20 +108,18 @@ export const cards: { title: string; block: Block }[] = [
 				{ id: 'b', text: 'Variante B: Nur nach Freigabe durch {{responsibleRole}}.' },
 				{
 					id: 'c',
-					text: 'Variante C: Eine Frist von {{input:days}} Tagen.',
-					inputs: { days: { type: 'number', label: 'Tage' } }
+					text: 'Variante C: Ansprechperson ist {{input:person}}.',
+					inputs: { person: { type: 'text', label: 'Name' } }
 				}
 			]
 		}
 	},
 	{
-		title: 'Any of (checkbox cards), min 2: out of range warning',
+		title: 'Mehrere Varianten (Checkbox-Karten)',
 		block: {
 			id: 'any-of',
 			type: 'anyOf',
 			label: 'Mehrere Varianten wählen',
-			min: 2,
-			max: 3,
 			default: ['a'],
 			variants: [
 				{ id: 'a', text: 'Erste Option.' },
@@ -131,7 +129,7 @@ export const cards: { title: string; block: Block }[] = [
 		}
 	},
 	{
-		title: 'List with a custom entry and an append field',
+		title: 'Liste mit eigenem Eintrag und Ergänzungsfeld',
 		block: {
 			id: 'list',
 			type: 'list',

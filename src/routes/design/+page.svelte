@@ -1,6 +1,7 @@
 <!--
-  Living style guide: real tokens (read from tokens/*.json) and real components in their states.
-  Not linked from anywhere, noindex. Fixtures: ./fixtures.ts, token data: ./tokens.ts.
+  Living style guide: only the tokens and components the app actually uses, each with where.
+  Usage is scanned at build time (+page.server.ts, usage.ts). Not linked from anywhere, noindex.
+  Fixtures: ./fixtures.ts.
 -->
 <script lang="ts">
 	import BlockCard from '#lib/components/BlockCard.svelte';
@@ -11,23 +12,68 @@
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { theme } from '#lib/content.ts';
 	import { provideApp } from '#lib/state/context.ts';
+	import type { PageProps } from './$types';
 	import { cards, createDemoStore, DEMO_SECTION } from './fixtures.ts';
-	import { contrastOnWhite, ofGroup, ofType, resolveValue } from './tokens.ts';
+
+	let { data }: PageProps = $props();
 
 	const store = createDemoStore();
 	provideApp(store);
 
-	const colors = ofType('color');
-	const fontSizes = ofGroup('fontSize').filter((t) => t.layer === 'app');
-	const fluidSizes = ofGroup('fontSize').filter((t) => t.layer === 'brand');
-	const spacing = ofGroup('spacing');
-	const radii = ofGroup('radius');
-	const shadows = ofType('shadow');
-	const families = ofType('fontFamily');
-	const ratio = (hex: string) => {
-		const r = contrastOnWhite(hex);
-		return r === null ? null : r.toFixed(2);
+	type Used = PageProps['data']['used'][number];
+	const categories: { title: string; test: (t: Used) => boolean }[] = [
+		{ title: 'Farben', test: (t) => t.type === 'color' },
+		{
+			title: 'Typografie',
+			test: (t) => /^(fontFamily|fontSize|fontWeight|lineHeight)/.test(t.path)
+		},
+		{ title: 'Abstände', test: (t) => t.path.startsWith('spacing.') },
+		{ title: 'Radien', test: (t) => t.path.startsWith('radius.') },
+		{ title: 'Schatten', test: (t) => t.type === 'shadow' },
+		{ title: 'Rahmen', test: (t) => /border/i.test(t.path) }
+	];
+	const groups = $derived.by(() => {
+		const taken: Used[] = [];
+		const out = categories.map((c) => {
+			const items = data.used.filter((t) => !taken.includes(t) && c.test(t));
+			taken.push(...items);
+			return { title: c.title, items };
+		});
+		out.push({ title: 'Sonstige', items: data.used.filter((t) => !taken.includes(t)) });
+		return out.filter((g) => g.items.length > 0);
+	});
+	const shown = $derived(data.used.length + data.docVars.length);
+
+	const aaLabel = (c: number) => (c >= 4.5 ? 'AA' : c >= 3 ? 'nur groß' : 'zu niedrig');
+	const chainText = (t: Used) => (t.chain.length ? ` → ${t.chain.join(' → ')}` : '');
+
+	const descriptions: Record<string, string> = {
+		BlockCard: 'Wählt je Block-Typ die passende Karte (rekursiv für Unterpunkte).',
+		FixedCard: 'Fester Textbaustein, rechtlich verpflichtend oder empfohlen, mit Badge.',
+		ToggleCard: 'Schalter für einen Textbaustein, optional mit Unterpunkten oder Bedingung.',
+		VariantGroup: 'Auswahl aus Varianten: eine (Radio) oder mehrere (Checkbox).',
+		ListBlock: 'Liste von Einträgen zum Ankreuzen, mit eigenen Einträgen.',
+		AppendField: 'Freitextfeld zum Ergänzen eines Textbausteins (siehe ListBlock).',
+		CardText: 'Kartentext mit Variablen-Chips und Eingabefeldern (siehe FixedCard).',
+		InlineInput: 'Eingabefeld im Fließtext: Text, Auswahl, URL oder Textfeld.',
+		HelpDetails: 'Aufklappbarer Hilfetext.',
+		Notices: 'Hinweise (Info, Warnung, Fehler) als Live-Region.',
+		Stepper: 'Navigation durch die Abschnitte mit Status (erledigt, offene Punkte, offen).',
+		ConfirmDialog: 'Bestätigungsdialog für destruktive Aktionen.',
+		DocView: 'Dokumentvorschau mit Theme-Variablen wie im PDF.',
+		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
+		PrevNext: 'Zurück- und Weiter-Schaltflächen am Seitenende.',
+		IssueList: 'Liste offener Punkte (Lücken) auf der Prüfen-Seite.',
+		SettingsTransfer: 'Einstellungen exportieren und importieren.'
 	};
+
+	const cardsFor: Record<string, (type: string) => boolean> = {
+		FixedCard: (t) => t === 'fixed',
+		ToggleCard: (t) => t === 'toggle',
+		VariantGroup: (t) => t === 'oneOf' || t === 'anyOf',
+		ListBlock: (t) => t === 'list'
+	};
+	const demoCards = (name: string) => cards.filter((c) => cardsFor[name]?.(c.block.type) ?? false);
 
 	const helpText = 'Eine Hilfe zum Aufklappen.\n\nMit zwei Absätzen.';
 	let confirmOpen = $state(false);
@@ -41,190 +87,156 @@
 
 <h1>Design</h1>
 <p class="muted">
-	Tokens come from <code>tokens/correlaid.json</code> (brand) and <code>tokens/app.json</code> (app layer);
-	components are the real ones, rendered with fixture content.
+	Nur verwendete Tokens und Komponenten, jeweils mit Verwendung. Per Build-Scan ermittelt.
 </p>
-
 <nav aria-label="Seiteninhalt" class="toc">
 	<a href="#tokens">Tokens</a>
 	<a href="#komponenten">Komponenten</a>
 </nav>
 
 <section id="tokens" aria-labelledby="h-tokens">
-	<h2 id="h-tokens">Tokens</h2>
-
-	<h3>Farben</h3>
-	<p class="muted">Kontrast gegen Weiß (WCAG: 4,5 für Text, 3 für große Schrift/Bedienelemente).</p>
-	<ul class="swatches">
-		{#each colors as tk (tk.name)}
-			{@const value = resolveValue(tk)}
-			{@const c = ratio(value)}
-			<li>
-				<span class="chip" style:background="var({tk.name})"></span>
-				<span class="meta">
-					<code>{tk.name}</code>
-					<span>{value}{tk.alias ? ` ← ${tk.alias}` : ''}</span>
-					<span class="muted">
-						{#if c}
-							{c}:1 auf Weiß {Number(c) >= 4.5
-								? '(AA)'
-								: Number(c) >= 3
-									? '(nur groß)'
-									: '(zu niedrig)'}
-						{:else}
-							Transparenz
-						{/if}
-					</span>
-				</span>
-			</li>
-		{/each}
-	</ul>
-
-	<h3>Typografie</h3>
-	<ul class="plain">
-		{#each families as tk (tk.name)}
-			<li style:font-family="var({tk.name})">
-				<code>{tk.name}</code>: Franz jagt im komplett verwahrlosten Taxi quer durch Bayern
-				0123456789
-			</li>
-		{/each}
-	</ul>
-	<ul class="plain type-scale">
-		{#each fontSizes as tk (tk.name)}
-			<li style:font-size="var({tk.name})">
-				<code>{tk.name}</code>
-				{resolveValue(tk)}: Beispieltext
-			</li>
-		{/each}
-	</ul>
+	<h2 id="h-tokens">Tokens ({shown} verwendet)</h2>
 	<p class="muted">
-		Fluide Größen der Website (px, min bis max):
-		{#each fluidSizes as tk (tk.name)}
-			<code>{tk.path.replace('fontSize.', '')} {tk.value}</code>
-		{/each}
+		Kontrast gegen Weiß: WCAG AA ab 4,5 für Text, 3 für große Schrift und Bedienelemente.
 	</p>
 
-	<h3>Abstände</h3>
-	<ul class="plain">
-		{#each spacing as tk (tk.name)}
-			<li class="bar-row">
-				<code>{tk.name}</code>
-				<span class="bar" style:width="var({tk.name})"></span>
-				<span class="muted">{tk.value}</span>
-			</li>
-		{/each}
-	</ul>
+	{#each groups as g (g.title)}
+		<h3>{g.title}</h3>
+		<ul class="tokens">
+			{#each g.items as tk (tk.name)}
+				<li>
+					<span class="sample">
+						{#if tk.type === 'color'}
+							<span class="chip" style:background="var({tk.name})"></span>
+						{:else if tk.path.startsWith('fontFamily')}
+							<span style:font-family="var({tk.name})">Franz jagt 0123</span>
+						{:else if tk.path.startsWith('fontSize')}
+							<span style:font-size="var({tk.name})">Beispiel</span>
+						{:else if tk.path.startsWith('spacing.')}
+							<span class="bar" style:width="var({tk.name})"></span>
+						{:else if tk.path.startsWith('radius.')}
+							<span class="box" style:border-radius="var({tk.name})"></span>
+						{:else if tk.type === 'shadow'}
+							<span class="box" style:box-shadow="var({tk.name})"></span>
+						{/if}
+					</span>
+					<code class="name">{tk.name}</code>
+					<span class="val">
+						{tk.resolved}{chainText(tk)}
+						{#if tk.contrast !== null}
+							<span class="muted">, {tk.contrast.toFixed(2)}:1 ({aaLabel(tk.contrast)})</span>
+						{/if}
+					</span>
+					<span class="used muted">
+						Verwendet in: {tk.usedBy.join(', ')}{#if tk.via.length}
+							(über {tk.via.join(', ')}){/if}
+					</span>
+				</li>
+			{/each}
+		</ul>
+	{/each}
 
-	<h3>Radien</h3>
-	<ul class="boxes">
-		{#each radii as tk (tk.name)}
-			<li>
-				<span class="box" style:border-radius="var({tk.name})"></span>
-				<code>{tk.name}</code>
-				<span class="muted">{tk.value}</span>
-			</li>
-		{/each}
-	</ul>
+	{#if data.docVars.length}
+		<h3>Dokument-Theme (--doc-*, aus theme/theme.yaml)</h3>
+		<ul class="tokens">
+			{#each data.docVars as v (v.name)}
+				<li>
+					<code class="name">{v.name}</code>
+					<span class="val">{v.value}</span>
+					<span class="used muted">Verwendet in: {v.usedBy.join(', ')}</span>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 
-	<h3>Schatten</h3>
-	<ul class="boxes">
-		{#each shadows as tk (tk.name)}
-			<li>
-				<span class="box" style:box-shadow="var({tk.name})"></span>
-				<code>{tk.name}</code>
-			</li>
-		{/each}
-	</ul>
+	<p class="muted">
+		{data.brandUnused} weitere Marken-Tokens werden nicht verwendet (siehe tokens/correlaid.json).
+	</p>
 </section>
 
 <section id="komponenten" aria-labelledby="h-comp">
-	<h2 id="h-comp">Komponenten</h2>
+	<h2 id="h-comp">Komponenten ({data.components.length})</h2>
 
-	<h3>Buttons und Links</h3>
+	<h3>Buttons</h3>
+	<p class="muted">Globale Styles: Primär, Sekundär, Link-Button.</p>
 	<p class="row">
 		<button type="button" class="primary">Primär</button>
 		<button type="button" class="secondary">Sekundär</button>
-		<button type="button">Standard</button>
 		<button type="button" class="link">Link-Button</button>
-		<button type="button" class="primary" disabled>Deaktiviert</button>
-		<a class="button secondary" href="#tokens">Link als Button</a>
-	</p>
-	<p>
-		Ein <a href="#tokens">normaler Link</a> (Fokus per Tab: Ring in <code>--color-focus</code>).
 	</p>
 
-	<h3>Block-Karten</h3>
-	{#each cards as c (c.block.id)}
-		<h4 class="card-title">{c.title}</h4>
-		<BlockCard section={DEMO_SECTION} block={c.block} />
+	{#each data.components as c (c.name)}
+		<h3>{c.name}</h3>
+		<p class="muted">{descriptions[c.name] ?? ''}</p>
+		<p class="used">Verwendet in: {c.usedBy.join(', ')}</p>
+
+		{#if cardsFor[c.name]}
+			<div class="cards">
+				{#each demoCards(c.name) as card (card.block.id)}
+					<div>
+						<h4 class="card-title">{card.title}</h4>
+						<BlockCard section={DEMO_SECTION} block={card.block} />
+					</div>
+				{/each}
+			</div>
+			{#if c.name === 'ListBlock' || c.name === 'FixedCard'}
+				<p class="muted">
+					Variablen-Chip: <code>{'{{orgName}}'}</code> als Chip (leer: Lücke, gefüllt: Wert).
+				</p>
+			{/if}
+		{:else if c.name === 'HelpDetails'}
+			<HelpDetails text={helpText} />
+		{:else if c.name === 'Stepper'}
+			<Stepper />
+		{:else if c.name === 'Notices'}
+			<Notices />
+		{:else if c.name === 'ConfirmDialog'}
+			<p>
+				<button type="button" class="secondary" onclick={() => (confirmOpen = true)}
+					>Dialog öffnen</button
+				>
+				{#if confirmed}<span role="status">Bestätigt.</span>{/if}
+			</p>
+			<ConfirmDialog
+				bind:open={confirmOpen}
+				title="Neu starten?"
+				confirmLabel="Neu starten"
+				onconfirm={() => (confirmed = true)}
+			>
+				<p>Alle Eingaben werden gelöscht.</p>
+			</ConfirmDialog>
+		{:else if c.name === 'DocView' && store.doc}
+			<div class="paper">
+				<DocView
+					doc={store.doc}
+					numbering={theme.headings.numbering}
+					titleLevel={2}
+					linkGaps={false}
+				/>
+			</div>
+			<p class="muted">
+				Lücken-Markierung: <mark class="gap-demo">[Name der Organisation]</mark>
+			</p>
+		{/if}
 	{/each}
-
-	<h3>Hilfe (details)</h3>
-	<HelpDetails text={helpText} />
-
-	<h3>Lücken-Markierung und Variablen-Chip</h3>
-	<p>
-		Platzhalter in der Vorschau: <mark class="gap-demo">[Name der Organisation]</mark>.
-		Variablen-Chips stehen in den Karten oben (leer und gefüllt).
-	</p>
-
-	<h3>Stepper (erledigt, offene Punkte, offen)</h3>
-	<Stepper />
-
-	<h3>Hinweise (info, warning, error)</h3>
-	<Notices />
-
-	<h3>Bestätigungs-Dialog</h3>
-	<p>
-		<button type="button" class="secondary" onclick={() => (confirmOpen = true)}
-			>Dialog öffnen</button
-		>
-		{#if confirmed}<span role="status">Bestätigt.</span>{/if}
-	</p>
-	<ConfirmDialog
-		bind:open={confirmOpen}
-		title="Neu starten?"
-		confirmLabel="Neu starten"
-		onconfirm={() => (confirmed = true)}
-	>
-		<p>Alle Eingaben werden gelöscht.</p>
-	</ConfirmDialog>
-
-	<h3>Dokument-Ausschnitt (DocView, Theme-Variablen wie im PDF)</h3>
-	{#if store.doc}
-		<div class="paper">
-			<DocView
-				doc={store.doc}
-				numbering={theme.headings.numbering}
-				titleLevel={2}
-				linkGaps={false}
-			/>
-		</div>
-	{/if}
-
-	<h3>Vorschau-Button (mobil)</h3>
-	<div class="mock-viewport">
-		<button type="button" class="preview-toggle">Vorschau</button>
-	</div>
-
-	<h3>Download-Seite: Status, Fortschritt, Fehler</h3>
-	<p class="status" role="status">PDF wird erstellt …</p>
-	<progress class="pdf-progress" max="100" value="60" aria-label="Fortschritt">60 %</progress>
-	<div class="pdf-error" role="alert">
-		<p>Das PDF konnte nicht erstellt werden.</p>
-		<button type="button" class="secondary">Erneut versuchen</button>
-	</div>
 </section>
 
 <style>
 	h2 {
 		margin-top: var(--spacing-2xl);
+		font-size: var(--font-size-lg);
 	}
 	h3 {
-		margin-top: var(--spacing-xl);
+		margin-top: var(--spacing-lg);
+		margin-bottom: var(--spacing-xs);
+		font-size: var(--font-size-base);
+	}
+	p {
+		margin: var(--spacing-xs) 0;
 	}
 	.muted {
 		color: var(--color-muted);
+		font-size: var(--font-size-sm);
 	}
 	code {
 		font-family: var(--font-family-mono);
@@ -234,74 +246,49 @@
 		display: flex;
 		gap: var(--spacing-base);
 	}
-	.plain,
-	.swatches,
-	.boxes {
+	.tokens {
 		list-style: none;
 		padding: 0;
 		margin: 0;
-	}
-	.swatches {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(var(--layout-field-basis), 1fr));
-		gap: var(--spacing-md);
+		gap: var(--spacing-sm);
 	}
-	.swatches li {
+	.tokens li {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-xs);
+		padding: var(--spacing-sm);
 		background: var(--color-surface);
 		border: var(--control-border-width) solid var(--color-border);
 		border-radius: var(--radius-md);
-		overflow: hidden;
-	}
-	.chip {
-		display: block;
-		height: var(--spacing-2xl);
-		border-bottom: var(--control-border-width) solid var(--color-border);
-	}
-	.meta {
-		display: flex;
-		flex-direction: column;
-		padding: var(--spacing-sm);
 		font-size: var(--font-size-xs);
 		overflow-wrap: anywhere;
 	}
-	.type-scale li {
-		margin-bottom: var(--spacing-sm);
+	.sample:empty {
+		display: none;
 	}
-	.bar-row {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-md);
-		margin-bottom: var(--spacing-xs);
-	}
-	.bar-row code {
-		min-width: var(--layout-field-basis);
+	.chip {
+		display: block;
+		height: var(--spacing-xl);
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-sm);
 	}
 	.bar {
 		display: block;
-		height: var(--spacing-md);
+		height: var(--spacing-sm);
 		background: var(--color-primary);
 		max-width: 100%;
 	}
-	.boxes {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-lg);
-	}
-	.boxes li {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-xs);
-		align-items: flex-start;
-	}
 	.box {
 		display: block;
-		width: var(--spacing-4xl);
-		height: var(--spacing-3xl);
+		width: var(--spacing-3xl);
+		height: var(--spacing-xl);
 		background: var(--color-surface);
 		border: var(--control-border-width) solid var(--color-border);
+	}
+	.used {
+		font-size: var(--font-size-xs);
 	}
 	.row {
 		display: flex;
@@ -309,9 +296,16 @@
 		gap: var(--spacing-sm);
 		align-items: center;
 	}
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+		gap: var(--spacing-md);
+		align-items: start;
+	}
 	.card-title {
-		margin: var(--spacing-lg) 0 var(--spacing-xs);
-		font-size: var(--font-size-sm);
+		margin: var(--spacing-sm) 0 var(--spacing-xs);
+		font-size: var(--font-size-xs);
+		font-weight: normal;
 		color: var(--color-muted);
 	}
 	.gap-demo {
@@ -325,37 +319,5 @@
 		border: var(--control-border-width) solid var(--color-border);
 		border-radius: var(--radius-lg);
 		padding: var(--spacing-lg);
-	}
-	/* a transformed ancestor becomes the containing block of the fixed-position trigger */
-	.mock-viewport {
-		position: relative;
-		transform: translateZ(0);
-		height: var(--spacing-4xl);
-		background: var(--color-bg);
-		border: var(--control-border-width) dashed var(--color-border-strong);
-		border-radius: var(--radius-md);
-	}
-	/* download page: PDF status line, progress bar, error box (proposed token styles) */
-	.status {
-		margin: var(--spacing-sm) 0;
-		color: var(--color-muted);
-		font-size: var(--font-size-sm);
-	}
-	.pdf-progress {
-		display: block;
-		width: 100%;
-		height: var(--spacing-md);
-		accent-color: var(--color-primary);
-	}
-	.pdf-error {
-		margin-top: var(--spacing-md);
-		padding: var(--spacing-md) var(--spacing-base);
-		border-left: var(--border-accent-width-md) solid var(--color-danger);
-		border-radius: var(--radius-md);
-		background: var(--color-danger-bg);
-		color: var(--color-danger);
-	}
-	.pdf-error p {
-		margin: 0 0 var(--spacing-sm);
 	}
 </style>
