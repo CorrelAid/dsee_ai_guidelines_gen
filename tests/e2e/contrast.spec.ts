@@ -1,0 +1,56 @@
+/**
+ * WCAG 2.1 contrast of the theme tokens (theme/theme.yaml), used by the preview CSS, PDF and DOCX.
+ * Pure Node check: runs once in the Playwright "node" project, no browser.
+ * Normal text needs ≥ 4.5:1, large text (headings) ≥ 3:1.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { parse } from 'yaml';
+import { ROOT } from './helpers.ts';
+
+type Colors = { text: string; muted: string; primary: string; rule: string; gap: string };
+const theme = parse(readFileSync(join(ROOT, 'theme/theme.yaml'), 'utf8')) as {
+	colors: Colors;
+	headings: Record<'h1' | 'h2' | 'h3', { color: string; size: string }>;
+};
+const c = theme.colors;
+const WHITE = '#ffffff';
+
+function luminance(hex: string): number {
+	const [r, g, b] = [1, 3, 5].map((i) => {
+		const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+}
+
+const resolveColor = (ref: string) => (ref.startsWith('#') ? ref : c[ref as keyof Colors]);
+
+const pairs: [name: string, fg: string, bg: string, min: number][] = [
+	['text on white', c.text, WHITE, 4.5],
+	['muted on white', c.muted, WHITE, 4.5],
+	['primary on white (links, body-size text)', c.primary, WHITE, 4.5],
+	['text on gap highlight', c.text, c.gap, 4.5],
+	['muted on gap highlight', c.muted, c.gap, 4.5]
+];
+// Headings are large text (≥ 14pt bold / 18pt): 3:1 is enough.
+for (const level of ['h1', 'h2', 'h3'] as const) {
+	const h = theme.headings[level];
+	pairs.push([`${level} heading (${h.color}) on white`, resolveColor(h.color), WHITE, 3]);
+}
+
+test.describe('theme contrast (WCAG 2.1)', () => {
+	for (const [name, fg, bg, min] of pairs) {
+		test(`${name}: ${fg} on ${bg} ≥ ${min}`, () => {
+			const ratio = contrast(fg, bg);
+			test.info().annotations.push({ type: 'ratio', description: ratio.toFixed(2) });
+			expect(ratio).toBeGreaterThanOrEqual(min);
+		});
+	}
+});
