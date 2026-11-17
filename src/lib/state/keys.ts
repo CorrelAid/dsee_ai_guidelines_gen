@@ -2,14 +2,12 @@
  * Key helpers and a lookup index over the content config (UI side).
  * Key formats follow src/lib/schema/state.ts.
  */
-import { walkBlocks } from '#lib/engine/compile.ts';
-import type { Block, ContentConfig } from '#lib/schema/content.ts';
 import type { RichText, RtInline } from '#lib/model.ts';
 
 export const blockKey = (section: string, block: string) => `${section}.${block}`;
-export const variantKey = (section: string, block: string, variant: string) =>
-	`${section}.${block}.${variant}`;
-/** owner = "section.block" or "section.block.variant" */
+export const optionKey = (section: string, block: string, option: string) =>
+	`${section}.${block}.${option}`;
+/** owner = "section.block" or "section.block.option" */
 export const inputKey = (owner: string, input: string) => `${owner}.${input}`;
 
 /** DOM ids used as scroll / gap-link targets. */
@@ -18,40 +16,6 @@ export const anchor = {
 	field: (owner: string, input: string) => `f-${owner}.${input}`,
 	variable: (id: string) => `var-${id}`
 };
-
-export interface IndexedBlock {
-	section: string;
-	subsection: string | null;
-	block: Block;
-	/** parent block key, or null for top-level blocks */
-	parent: string | null;
-	/** variant id when the block is a child of a variant */
-	parentVariant: string | null;
-}
-
-/** "section.block" → block info, for every block incl. nested children. */
-export function indexBlocks(config: ContentConfig): Map<string, IndexedBlock> {
-	const map = new Map<string, IndexedBlock>();
-	for (const s of config.sections) {
-		for (const { block, parent, subsection } of walkBlocks(s)) {
-			let parentKey: string | null = null;
-			let parentVariant: string | null = null;
-			if (parent) {
-				const [b, v] = parent.split('.');
-				parentKey = blockKey(s.id, b);
-				parentVariant = v ?? null;
-			}
-			map.set(blockKey(s.id, block.id), {
-				section: s.id,
-				subsection,
-				block,
-				parent: parentKey,
-				parentVariant
-			});
-		}
-	}
-	return map;
-}
 
 function hasToken(nodes: RtInline[], t: RtInline['t']): boolean {
 	return nodes.some(

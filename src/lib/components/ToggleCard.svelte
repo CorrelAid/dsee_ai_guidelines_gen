@@ -1,16 +1,16 @@
+<!-- Optional text block: checkbox + full text (inputs inline). -->
 <script lang="ts">
-	import type { Block } from '#lib/schema/content.ts';
+	import type { TextBlock } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { blockKey, richHas } from '#lib/state/keys.ts';
 	import { toggleOn } from '#lib/state/selection.ts';
-	import { t } from '#lib/ui.ts';
 	import CardText from './CardText.svelte';
 
 	let {
 		section,
 		block,
 		disabled = false
-	}: { section: string; block: Block; disabled?: boolean } = $props();
+	}: { section: string; block: TextBlock; disabled?: boolean } = $props();
 	const app = useApp();
 	const key = $derived(blockKey(section, block.id));
 	const on = $derived(toggleOn(app.state, key, block));
@@ -33,14 +33,14 @@
 		aria-describedby={tid}
 		onchange={(e) => set(e.currentTarget.checked)}
 	/>
-	<label for={cid} class="title">{block.label ?? t('toggle.include')}</label>
+	<label for={cid} class="title">{block.label}</label>
 </div>
 {#if hasInputs}
 	<div id={tid} class="text" class:off={!on}>
 		<CardText
 			{rich}
 			owner={key}
-			inputs={block.inputs}
+			inputs={app.inputsOf(key)}
 			appendKey={key}
 			{disabled}
 			onfill={() => set(true)}

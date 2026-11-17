@@ -1,23 +1,20 @@
-<!-- Gaps, conflicts and min/max problems, each linking to the step where it can be fixed. -->
+<!-- Gaps and conflicts, each linking to the step where it can be fixed. -->
 <script lang="ts">
 	import type { Issue } from '#lib/model.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { sourceHref, steps } from '#lib/state/nav.ts';
+	import { refLabel } from '#lib/engine/state.ts';
 	import { t } from '#lib/ui.ts';
 
 	let { issues }: { issues: Issue[] } = $props();
 	const app = useApp();
 	const stepTitles = $derived(new Map(steps(app.content.config).map((s) => [s.id, s.title])));
 
-	/** Readable name for "section.block[.variant]". */
+	/** Readable name for "section.block[.option]". */
 	function refName(ref: string): string {
-		const [s, b, v] = ref.split('.');
-		const info = app.index.get(`${s}.${b}`);
-		if (!info) return ref;
-		const variant = v ? info.block.variants?.find((x) => x.id === v) : undefined;
-		const name = variant?.label ?? info.block.label ?? b;
+		const s = ref.split('.')[0];
 		const section = app.content.config.sections.find((x) => x.id === s);
-		return `${section?.navTitle ?? section?.title ?? s}: ${name}`;
+		return `${section?.navTitle ?? section?.title ?? s}: ${refLabel(app.content.config, ref)}`;
 	}
 
 	function text(i: Issue): string {

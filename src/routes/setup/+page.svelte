@@ -49,7 +49,7 @@
 				<input
 					{id}
 					type={v.type === 'date' ? 'date' : 'text'}
-					placeholder={v.placeholder}
+					placeholder={v.example}
 					aria-describedby={hintId}
 					aria-required={v.required ? 'true' : undefined}
 					class:empty={value.trim() === ''}
