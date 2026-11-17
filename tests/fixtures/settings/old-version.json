@@ -1,0 +1,35 @@
+{
+	"configId": "engine-test",
+	"configVersion": "1.0.0",
+	"variables": {
+		"orgName": "Altverein",
+		"responsibleRole": "Vorstand",
+		"genderStyle": "underscore",
+		"date": "2025-02-30",
+		"farbe": "blau"
+	},
+	"selections": {
+		"praeambel.vorsicht": true,
+		"praeambel.zweck": "ja",
+		"regeln.optionen": ["empfohlen", "nur-tools", "gibts-nicht"],
+		"regeln.alt-weitere": "erlaubnis",
+		"regeln.liste": true,
+		"weg.block": true
+	},
+	"inputs": {
+		"regeln.optionen.nur-tools.zweck": "für das Ehrenamt",
+		"regeln.optionen.link.url": 42,
+		"regeln.weg.feld": "x"
+	},
+	"customItems": {
+		"datenschutz.beispiele": ["Vereinsakten", 3],
+		"datenschutz.kategorien": ["nicht erlaubt"]
+	},
+	"appends": {
+		"praeambel.pflicht": ", Spendenquittungen",
+		"praeambel.weg": "x"
+	},
+	"options": { "footerNote": "ja" },
+	"branding": { "primary": null, "logo": "https://example.org/logo.png" },
+	"extra": 1
+}

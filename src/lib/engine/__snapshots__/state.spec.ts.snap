@@ -1,0 +1,24 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`migrateState > migrates an old settings file: renames, drops unknown, resets invalid values 1`] = `
+[
+  "Die Einstellungen stammen aus Version 1.0.0. Aktuell ist Version 1.2.0; bitte prüft die Änderungen.",
+  "Unbekannter Eintrag „extra“ wurde ignoriert.",
+  "Ungültiger Wert für „genderStyle“ wurde auf den Standard zurückgesetzt.",
+  "Ungültiger Wert für „date“ wurde auf den Standard zurückgesetzt.",
+  "Die Einstellung „farbe“ gibt es nicht mehr und wurde entfernt.",
+  "Ungültiger Wert für „praeambel.zweck“ wurde auf den Standard zurückgesetzt.",
+  "Die Einstellung „regeln.optionen.gibts-nicht“ gibt es nicht mehr und wurde entfernt.",
+  "Die Einstellung „regeln.liste“ gibt es nicht mehr und wurde entfernt.",
+  "Die Einstellung „weg.block“ gibt es nicht mehr und wurde entfernt.",
+  "Die Einstellung „regeln.weg.feld“ gibt es nicht mehr und wurde entfernt.",
+  "Ungültiger Wert für „datenschutz.beispiele“ wurde auf den Standard zurückgesetzt.",
+  "Eigene Einträge sind bei „datenschutz.kategorien“ nicht mehr möglich und wurden entfernt.",
+  "Die Einstellung „praeambel.weg“ gibt es nicht mehr und wurde entfernt.",
+  "Ungültiger Wert für „options“ wurde auf den Standard zurückgesetzt.",
+  "Ungültiger Wert für „branding.logo“ wurde auf den Standard zurückgesetzt.",
+  "„regeln.optionen.nur-tools“ heißt jetzt „regeln.optionen.nur-liste“; die Auswahl wurde übernommen.",
+  "„praeambel.vorsicht“ heißt jetzt „praeambel.umsicht“; die Auswahl wurde übernommen.",
+  "„regeln.alt-weitere“ heißt jetzt „regeln.weitere“; die Auswahl wurde übernommen.",
+]
+`;

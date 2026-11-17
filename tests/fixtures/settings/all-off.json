@@ -1,0 +1,36 @@
+{
+	"configId": "engine-test",
+	"configVersion": "1.2.0",
+	"variables": {
+		"orgName": "",
+		"responsibleRole": "",
+		"genderStyle": "binary",
+		"date": "2026-01-05"
+	},
+	"selections": {
+		"praeambel.zweck": false,
+		"praeambel.umsicht": false,
+		"regeln.optionen": [],
+		"regeln.weitere": "frei",
+		"regeln.pruefung": false,
+		"regeln.pruefung-detail": false,
+		"regeln.kanal": [],
+		"regeln.optional": false,
+		"regeln.optional-zwei": false,
+		"regeln.frei-doku": false,
+		"datenschutz.avv": false,
+		"datenschutz.beispiele": [],
+		"datenschutz.kategorien": [],
+		"datenschutz.allgemein": false,
+		"bildung.format": "online",
+		"bildung.themen": [],
+		"bildung.binaer-hinweis": false,
+		"bildung.monatlich": false,
+		"bildung.material": []
+	},
+	"inputs": {},
+	"customItems": {},
+	"appends": {},
+	"options": { "footerNote": false },
+	"branding": { "primary": null, "logo": null }
+}

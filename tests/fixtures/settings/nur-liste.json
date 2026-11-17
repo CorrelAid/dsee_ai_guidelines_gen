@@ -1,0 +1,22 @@
+{
+	"configId": "engine-test",
+	"configVersion": "1.2.0",
+	"variables": {
+		"orgName": "Verein Nord",
+		"responsibleRole": "Geschäftsführung",
+		"genderStyle": "colon",
+		"date": "2026-11-17",
+		"region": "Nord"
+	},
+	"selections": {
+		"regeln.optionen": ["nur-liste", "empfohlen"],
+		"regeln.weitere": "frei"
+	},
+	"inputs": {
+		"regeln.optionen.nur-liste.zweck": "für das Ehrenamt"
+	},
+	"customItems": {},
+	"appends": {},
+	"options": { "footerNote": true },
+	"branding": { "primary": null, "logo": null }
+}
