@@ -23,15 +23,15 @@ const config: ContentConfig = {
 			id: 's',
 			title: 'Abschnitt',
 			blocks: [
-				{ id: 'eins', type: 'toggle', default: true, text: 'Text des ersten Bausteins' },
-				{ id: 'zwei', type: 'toggle', default: true, text: 'Text des zweiten Bausteins' },
-				{ id: 'aus', type: 'toggle', default: false, text: 'Ausgeschalteter Text' },
+				{ id: 'eins', label: 'Eins', text: 'Text des ersten Bausteins' },
+				{ id: 'zwei', label: 'Zwei', text: 'Text des zweiten Bausteins' },
+				{ id: 'aus', label: 'Aus', default: false, text: 'Ausgeschalteter Text' },
 				{
 					id: 'pick',
-					type: 'oneOf',
 					label: 'Auswahl',
+					choose: 'one',
 					default: 'a',
-					variants: [
+					options: [
 						{ id: 'a', text: 'Variante A' },
 						{ id: 'b', text: 'Variante B' }
 					]
@@ -41,7 +41,7 @@ const config: ContentConfig = {
 		{
 			id: 'z',
 			title: 'Anderer Abschnitt',
-			blocks: [{ id: 'x', type: 'toggle', default: true, text: 'Text aus anderem Abschnitt' }]
+			blocks: [{ id: 'x', label: 'X', text: 'Text aus anderem Abschnitt' }]
 		}
 	],
 	links: [],

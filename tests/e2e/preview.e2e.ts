@@ -13,8 +13,10 @@ test.describe('block preview', () => {
 		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
 		// whole section is shown, the selected block is highlighted
 		await expect(preview).toContainText(OTHER_BLOCK_TEXT);
-		await expect(preview.locator('.is-selected')).toContainText(NUR_LISTE_TEXT);
-		await expect(preview.locator('.is-selected')).not.toContainText(OTHER_BLOCK_TEXT);
+		// every selected option of the block is its own list item, all highlighted
+		const selected = preview.locator('.is-selected');
+		await expect(selected.filter({ hasText: NUR_LISTE_TEXT })).toHaveCount(1);
+		await expect(selected.filter({ hasText: OTHER_BLOCK_TEXT })).toHaveCount(0);
 		// and only this section
 		await expect(preview).not.toContainText('Präambel');
 		await expect(preview.getByRole('link', { name: ui['preview.full'] })).toHaveAttribute(

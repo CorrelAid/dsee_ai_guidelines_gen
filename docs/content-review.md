@@ -1,7 +1,7 @@
-# Inhalts-Review: content/de.yaml (Version 0.9.0)
+# Inhalts-Review: content/de/ (ab Version 0.9.0)
 
 Diese Liste ist für das Content-Team. Sie zeigt jede Stelle, an der der Text in
-[`content/de.yaml`](../content/de.yaml) von der Quelle
+[`content/de/`](../content/de/) (bis 0.9.0: `content/de.yaml`) von der Quelle
 ([`docs/source/202611_Leitlinien_Generator.md`](source/202611_Leitlinien_Generator.md)) abweicht,
 rechtlich geprüft werden sollte oder einen gesetzten Default braucht. Im YAML stehen dieselben
 Stellen als Kommentar (`# fix:`, `# legal-review`, `# TODO default`).

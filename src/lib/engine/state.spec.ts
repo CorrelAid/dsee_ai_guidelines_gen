@@ -69,13 +69,19 @@ describe('defaultState', () => {
 });
 
 describe('defaultSelection', () => {
-	const b = (x: Partial<Block>): Block => ({ id: 'x', type: 'toggle', ...x }) as Block;
+	const opts = [
+		{ id: 'v1', text: '' },
+		{ id: 'v2', text: '' }
+	];
 	it('handles missing defaults', () => {
-		expect(defaultSelection(b({ type: 'toggle' }))).toBe(false);
-		expect(defaultSelection(b({ type: 'oneOf', variants: [{ id: 'v1', text: '' }] }))).toBe('v1');
-		expect(defaultSelection(b({ type: 'anyOf', variants: [{ id: 'v1', text: '' }] }))).toEqual([]);
-		expect(defaultSelection(b({ type: 'fixed' }))).toBeUndefined();
-		expect(defaultSelection(b({ type: 'list' }))).toEqual([]);
+		const b = (x: object) => ({ id: 'x', label: 'X', ...x }) as Block;
+		expect(defaultSelection(b({ text: 't' }))).toBe(true);
+		expect(defaultSelection(b({ text: 't', default: false }))).toBe(false);
+		expect(defaultSelection(b({ text: 't', required: 'legal' }))).toBeUndefined();
+		expect(defaultSelection(b({ choose: 'one', options: opts }))).toBe('v1');
+		expect(defaultSelection(b({ choose: 'one', options: opts, default: 'v2' }))).toBe('v2');
+		expect(defaultSelection(b({ choose: 'many', options: opts }))).toEqual([]);
+		expect(defaultSelection(b({ choose: 'many', options: opts, default: ['v2'] }))).toEqual(['v2']);
 	});
 });
 
@@ -85,12 +91,12 @@ describe('indexConfig', () => {
 		expect(idx).toBe(indexConfig(config));
 		expect(idx.blocks.get('regeln.frei-doku')).toMatchObject({
 			parentBlock: 'regeln.weitere',
-			parentVariant: 'frei',
+			parentOption: 'frei',
 			sectionId: 'regeln'
 		});
 		expect(idx.blocks.get('datenschutz.beispiele')).toMatchObject({
 			parentBlock: 'datenschutz.avv',
-			parentVariant: null
+			parentOption: null
 		});
 		expect([...idx.inputs.keys()]).toEqual([
 			'regeln.optionen.nur-liste.zweck',
@@ -98,6 +104,18 @@ describe('indexConfig', () => {
 			'regeln.pruefung.rhythmus',
 			'bildung.schulung.haeufigkeit'
 		]);
+		expect(idx.inputs.get('regeln.optionen.nur-liste.zweck')).toEqual({
+			type: 'select',
+			label: 'Zweck',
+			options: ['für den dienstlichen Gebrauch', 'für das Ehrenamt']
+		});
+		expect(idx.inputs.get('regeln.pruefung.rhythmus')).toEqual({
+			type: 'text',
+			label: 'Rhythmus',
+			default: 'einmal pro Jahr'
+		});
+		expect([...idx.appends]).toEqual([['praeambel.pflicht', 'Weitere Daten']]);
+		expect(idx.options.get('regeln.weitere.frei')?.block.ref).toBe('regeln.weitere');
 	});
 });
 
@@ -148,7 +166,6 @@ describe('migrateState', () => {
 		expect(s.selections).not.toHaveProperty('weg.block');
 		expect(s.inputs).toEqual({
 			'regeln.optionen.nur-liste.zweck': 'für das Ehrenamt',
-			'regeln.optionen.link.url': '42',
 			'regeln.pruefung.rhythmus': 'einmal pro Jahr'
 		});
 		expect(s.customItems).toEqual({ 'datenschutz.beispiele': ['Vereinsakten'] });

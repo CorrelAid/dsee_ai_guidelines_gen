@@ -232,7 +232,21 @@ exports[`resolve snapshots (engine-basic × settings) > all-defaults 1`] = `
               "c": [
                 {
                   "t": "text",
-                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                  "v": "Wir nutzen KI auf der Website.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal.web",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI in ",
                 },
                 {
                   "c": [
@@ -251,31 +265,10 @@ exports[`resolve snapshots (engine-basic × settings) > all-defaults 1`] = `
               "t": "p",
             },
           ],
-          "src": "regeln.kanal",
+          "src": "regeln.kanal.social",
         },
       ],
       "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Immer sichtbar",
-        },
-      ],
-      "id": "regeln/immer",
-      "level": 3,
-      "t": "heading",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Dieser Abschnitt bleibt stehen.",
-        },
-      ],
-      "src": "regeln/immer#intro",
-      "t": "p",
     },
     {
       "c": [
@@ -404,60 +397,71 @@ exports[`resolve snapshots (engine-basic × settings) > all-defaults 1`] = `
       "t": "ul",
     },
     {
-      "c": [
-        {
-          "t": "text",
-          "v": "Wir schulen alle ",
-        },
-        {
-          "label": "Häufigkeit",
-          "src": {
-            "field": "haeufigkeit",
-            "ref": "bildung.schulung",
-            "step": "bildung",
-          },
-          "t": "gap",
-        },
-        {
-          "t": "text",
-          "v": ".",
-        },
-      ],
-      "src": "bildung.schulung",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Schulungen finden in Präsenz statt.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Sie dauern einen Tag.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Thema Recht.",
-        },
-      ],
-      "src": "bildung.themen.recht",
-      "t": "p",
-    },
-    {
       "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir schulen alle ",
+                },
+                {
+                  "label": "Häufigkeit",
+                  "src": {
+                    "field": "haeufigkeit",
+                    "ref": "bildung.schulung",
+                    "step": "bildung",
+                  },
+                  "t": "gap",
+                },
+                {
+                  "t": "text",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.schulung",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Schulungen finden in Präsenz statt.",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Sie dauern einen Tag.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.format.praesenz",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Thema Recht.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen.recht",
+        },
         {
           "c": [
             {
@@ -472,48 +476,52 @@ exports[`resolve snapshots (engine-basic × settings) > all-defaults 1`] = `
           ],
           "src": "bildung.themen-extra",
         },
-      ],
-      "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Material:",
-        },
-      ],
-      "src": "bildung.material",
-      "t": "p",
-    },
-    {
-      "items": [
         {
           "c": [
             {
               "c": [
                 {
                   "t": "text",
-                  "v": "Folien",
+                  "v": "Material:",
                 },
               ],
               "t": "p",
             },
-          ],
-          "src": "bildung.material.folien",
-        },
-        {
-          "c": [
             {
-              "c": [
+              "items": [
                 {
-                  "t": "text",
-                  "v": "Videos",
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Folien",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.folien",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Videos",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.videos",
                 },
               ],
-              "t": "p",
+              "t": "ul",
             },
           ],
-          "src": "bildung.material.videos",
+          "src": "bildung.material",
         },
       ],
       "t": "ul",
@@ -592,9 +600,8 @@ Regeln zur Tool-Liste.
 - Neue Tools prüfen wir einmal pro Jahr.
 - Die Prüfung wird dokumentiert.
 ### Kanäle
-- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien.
-### Immer sichtbar
-Dieser Abschnitt bleibt stehen.
+- Wir nutzen KI auf der Website.
+- Wir nutzen KI in sozialen Medien.
 ## Datenschutz
 ### Personenbezogene Daten
 - Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
@@ -604,14 +611,14 @@ Dieser Abschnitt bleibt stehen.
 Wir bilden uns weiter.
 - erster Punkt
 - zweiter Punkt
-Wir schulen alle [Häufigkeit].
-Schulungen finden in Präsenz statt.
-Sie dauern einen Tag.
-Thema Recht.
+- Wir schulen alle [Häufigkeit].
+- Schulungen finden in Präsenz statt.
+  Sie dauern einen Tag.
+- Thema Recht.
 - Weitere Themen sind möglich.
-Material:
-- Folien
-- Videos"
+- Material:
+  - Folien
+  - Videos"
 `;
 
 exports[`resolve snapshots (engine-basic × settings) > all-off 1`] = `
@@ -779,27 +786,6 @@ exports[`resolve snapshots (engine-basic × settings) > all-off 1`] = `
       "c": [
         {
           "t": "text",
-          "v": "Immer sichtbar",
-        },
-      ],
-      "id": "regeln/immer",
-      "level": 3,
-      "t": "heading",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Dieser Abschnitt bleibt stehen.",
-        },
-      ],
-      "src": "regeln/immer#intro",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
           "v": "Bildung",
         },
       ],
@@ -849,40 +835,48 @@ exports[`resolve snapshots (engine-basic × settings) > all-off 1`] = `
       "t": "ul",
     },
     {
-      "c": [
-        {
-          "t": "text",
-          "v": "Wir schulen alle ",
-        },
-        {
-          "label": "Häufigkeit",
-          "src": {
-            "field": "haeufigkeit",
-            "ref": "bildung.schulung",
-            "step": "bildung",
-          },
-          "t": "gap",
-        },
-        {
-          "t": "text",
-          "v": ".",
-        },
-      ],
-      "src": "bildung.schulung",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Schulungen finden online statt.",
-        },
-      ],
-      "src": "bildung.format.online",
-      "t": "p",
-    },
-    {
       "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir schulen alle ",
+                },
+                {
+                  "label": "Häufigkeit",
+                  "src": {
+                    "field": "haeufigkeit",
+                    "ref": "bildung.schulung",
+                    "step": "bildung",
+                  },
+                  "t": "gap",
+                },
+                {
+                  "t": "text",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.schulung",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Schulungen finden online statt.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.format.online",
+        },
         {
           "c": [
             {
@@ -969,17 +963,6 @@ exports[`resolve snapshots (engine-basic × settings) > all-off 1`] = `
         "step": "bildung",
       },
     },
-    {
-      "count": 0,
-      "kind": "minmax",
-      "max": 2,
-      "min": 1,
-      "ref": "regeln.optionen",
-      "src": {
-        "ref": "regeln.optionen",
-        "step": "regeln",
-      },
-    },
   ],
 }
 `;
@@ -993,14 +976,12 @@ Diese Leitlinie gilt für [Name der Organisation] in [Region].
 Regeln zur Tool-Liste.
 - Wir stellen eine Liste bereit.
 - Weitere Tools dürfen frei genutzt werden.
-### Immer sichtbar
-Dieser Abschnitt bleibt stehen.
 ## Bildung
 Wir bilden uns weiter.
 - erster Punkt
 - zweiter Punkt
-Wir schulen alle [Häufigkeit].
-Schulungen finden online statt.
+- Wir schulen alle [Häufigkeit].
+- Schulungen finden online statt.
 - Weitere Themen sind möglich."
 `;
 
@@ -1219,7 +1200,21 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
               "c": [
                 {
                   "t": "text",
-                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                  "v": "Wir nutzen KI auf der Website.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal.web",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI in ",
                 },
                 {
                   "c": [
@@ -1232,7 +1227,21 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
                 },
                 {
                   "t": "text",
-                  "v": ". Wir nutzen KI für Druckwerke.",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal.social",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI für Druckwerke.",
                 },
               ],
               "t": "p",
@@ -1257,7 +1266,7 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
               "t": "ul",
             },
           ],
-          "src": "regeln.kanal",
+          "src": "regeln.kanal.print",
         },
       ],
       "t": "ul",
@@ -1288,46 +1297,6 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
             },
           ],
           "src": "regeln.optional",
-        },
-      ],
-      "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Immer sichtbar",
-        },
-      ],
-      "id": "regeln/immer",
-      "level": 3,
-      "t": "heading",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Dieser Abschnitt bleibt stehen.",
-        },
-      ],
-      "src": "regeln/immer#intro",
-      "t": "p",
-    },
-    {
-      "items": [
-        {
-          "c": [
-            {
-              "c": [
-                {
-                  "t": "text",
-                  "v": "Noch ein optionaler Punkt.",
-                },
-              ],
-              "t": "p",
-            },
-          ],
-          "src": "regeln.optional-zwei",
         },
       ],
       "t": "ul",
@@ -1548,57 +1517,72 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
       "t": "ul",
     },
     {
-      "c": [
-        {
-          "t": "text",
-          "v": "Wir schulen alle monatlich.",
-        },
-      ],
-      "src": "bildung.schulung",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Schulungen finden in Präsenz statt.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Sie dauern einen Tag.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Thema Recht.",
-        },
-      ],
-      "src": "bildung.themen.recht",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Thema Technik.",
-        },
-      ],
-      "src": "bildung.themen.technik",
-      "t": "p",
-    },
-    {
       "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir schulen alle monatlich.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.schulung",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Schulungen finden in Präsenz statt.",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Sie dauern einen Tag.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.format.praesenz",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Thema Recht.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen.recht",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Thema Technik.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen.technik",
+        },
         {
           "c": [
             {
@@ -1613,54 +1597,19 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
           ],
           "src": "bildung.themen-extra",
         },
-      ],
-      "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Wir verwenden die binäre Form.",
-        },
-      ],
-      "src": "bildung.binaer-hinweis",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Monatliche Schulungen sind Pflicht.",
-        },
-      ],
-      "src": "bildung.monatlich",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Material:",
-        },
-      ],
-      "src": "bildung.material",
-      "t": "p",
-    },
-    {
-      "items": [
         {
           "c": [
             {
               "c": [
                 {
                   "t": "text",
-                  "v": "Folien",
+                  "v": "Wir verwenden die binäre Form.",
                 },
               ],
               "t": "p",
             },
           ],
-          "src": "bildung.material.folien",
+          "src": "bildung.binaer-hinweis",
         },
         {
           "c": [
@@ -1668,13 +1617,60 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
               "c": [
                 {
                   "t": "text",
-                  "v": "Videos",
+                  "v": "Regionale Schulungen sind Pflicht.",
                 },
               ],
               "t": "p",
             },
           ],
-          "src": "bildung.material.videos",
+          "src": "bildung.nord",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Material:",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Folien",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.folien",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Videos",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.videos",
+                },
+              ],
+              "t": "ul",
+            },
+          ],
+          "src": "bildung.material",
         },
       ],
       "t": "ul",
@@ -1709,21 +1705,9 @@ exports[`resolve snapshots (engine-basic × settings) > everything-on 1`] = `
   },
   "issues": [
     {
-      "count": 3,
-      "kind": "minmax",
-      "max": 2,
-      "min": 1,
-      "ref": "regeln.optionen",
-      "src": {
-        "ref": "regeln.optionen",
-        "step": "regeln",
-      },
-    },
-    {
       "a": "datenschutz.allgemein",
       "b": "datenschutz.avv",
       "kind": "conflict",
-      "message": "Widerspricht der AVV-Regel.",
       "src": {
         "ref": "datenschutz.allgemein",
         "step": "datenschutz",
@@ -1747,13 +1731,12 @@ Regeln zur Tool-Liste.
 - Erlaubt ist nur die Nutzung dieser Tools für den dienstlichen Gebrauch.
 - Die Liste ist einsehbar unter https://example.org/[a](b).
 ### Kanäle
-- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien. Wir nutzen KI für Druckwerke.
+- Wir nutzen KI auf der Website.
+- Wir nutzen KI in sozialen Medien.
+- Wir nutzen KI für Druckwerke.
   - Druckwerke werden gekennzeichnet.
 ### Leerer Abschnitt
 - Optionaler Punkt.
-### Immer sichtbar
-Dieser Abschnitt bleibt stehen.
-- Noch ein optionaler Punkt.
 ## Datenschutz
 ### Personenbezogene Daten
 - Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
@@ -1769,17 +1752,17 @@ Dieser Abschnitt bleibt stehen.
 Wir bilden uns weiter.
 - erster Punkt
 - zweiter Punkt
-Wir schulen alle monatlich.
-Schulungen finden in Präsenz statt.
-Sie dauern einen Tag.
-Thema Recht.
-Thema Technik.
+- Wir schulen alle monatlich.
+- Schulungen finden in Präsenz statt.
+  Sie dauern einen Tag.
+- Thema Recht.
+- Thema Technik.
 - Weitere Themen sind möglich.
-Wir verwenden die binäre Form.
-Monatliche Schulungen sind Pflicht.
-Material:
-- Folien
-- Videos"
+- Wir verwenden die binäre Form.
+- Regionale Schulungen sind Pflicht.
+- Material:
+  - Folien
+  - Videos"
 `;
 
 exports[`resolve snapshots (engine-basic × settings) > nur-liste 1`] = `
@@ -1960,7 +1943,21 @@ exports[`resolve snapshots (engine-basic × settings) > nur-liste 1`] = `
               "c": [
                 {
                   "t": "text",
-                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                  "v": "Wir nutzen KI auf der Website.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal.web",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI in ",
                 },
                 {
                   "c": [
@@ -1979,31 +1976,10 @@ exports[`resolve snapshots (engine-basic × settings) > nur-liste 1`] = `
               "t": "p",
             },
           ],
-          "src": "regeln.kanal",
+          "src": "regeln.kanal.social",
         },
       ],
       "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Immer sichtbar",
-        },
-      ],
-      "id": "regeln/immer",
-      "level": 3,
-      "t": "heading",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Dieser Abschnitt bleibt stehen.",
-        },
-      ],
-      "src": "regeln/immer#intro",
-      "t": "p",
     },
     {
       "c": [
@@ -2132,60 +2108,71 @@ exports[`resolve snapshots (engine-basic × settings) > nur-liste 1`] = `
       "t": "ul",
     },
     {
-      "c": [
-        {
-          "t": "text",
-          "v": "Wir schulen alle ",
-        },
-        {
-          "label": "Häufigkeit",
-          "src": {
-            "field": "haeufigkeit",
-            "ref": "bildung.schulung",
-            "step": "bildung",
-          },
-          "t": "gap",
-        },
-        {
-          "t": "text",
-          "v": ".",
-        },
-      ],
-      "src": "bildung.schulung",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Schulungen finden in Präsenz statt.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Sie dauern einen Tag.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Thema Recht.",
-        },
-      ],
-      "src": "bildung.themen.recht",
-      "t": "p",
-    },
-    {
       "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir schulen alle ",
+                },
+                {
+                  "label": "Häufigkeit",
+                  "src": {
+                    "field": "haeufigkeit",
+                    "ref": "bildung.schulung",
+                    "step": "bildung",
+                  },
+                  "t": "gap",
+                },
+                {
+                  "t": "text",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.schulung",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Schulungen finden in Präsenz statt.",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Sie dauern einen Tag.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.format.praesenz",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Thema Recht.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen.recht",
+        },
         {
           "c": [
             {
@@ -2200,44 +2187,19 @@ exports[`resolve snapshots (engine-basic × settings) > nur-liste 1`] = `
           ],
           "src": "bildung.themen-extra",
         },
-      ],
-      "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Monatliche Schulungen sind Pflicht.",
-        },
-      ],
-      "src": "bildung.monatlich",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Material:",
-        },
-      ],
-      "src": "bildung.material",
-      "t": "p",
-    },
-    {
-      "items": [
         {
           "c": [
             {
               "c": [
                 {
                   "t": "text",
-                  "v": "Folien",
+                  "v": "Regionale Schulungen sind Pflicht.",
                 },
               ],
               "t": "p",
             },
           ],
-          "src": "bildung.material.folien",
+          "src": "bildung.nord",
         },
         {
           "c": [
@@ -2245,13 +2207,46 @@ exports[`resolve snapshots (engine-basic × settings) > nur-liste 1`] = `
               "c": [
                 {
                   "t": "text",
-                  "v": "Videos",
+                  "v": "Material:",
                 },
               ],
               "t": "p",
             },
+            {
+              "items": [
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Folien",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.folien",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Videos",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.videos",
+                },
+              ],
+              "t": "ul",
+            },
           ],
-          "src": "bildung.material.videos",
+          "src": "bildung.material",
         },
       ],
       "t": "ul",
@@ -2310,9 +2305,8 @@ Regeln zur Tool-Liste.
 - Die Nutzung dieser Tools empfehlen wir.
 - Erlaubt ist nur die Nutzung dieser Tools für das Ehrenamt.
 ### Kanäle
-- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien.
-### Immer sichtbar
-Dieser Abschnitt bleibt stehen.
+- Wir nutzen KI auf der Website.
+- Wir nutzen KI in sozialen Medien.
 ## Datenschutz
 ### Personenbezogene Daten
 - Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
@@ -2322,15 +2316,15 @@ Dieser Abschnitt bleibt stehen.
 Wir bilden uns weiter.
 - erster Punkt
 - zweiter Punkt
-Wir schulen alle [Häufigkeit].
-Schulungen finden in Präsenz statt.
-Sie dauern einen Tag.
-Thema Recht.
+- Wir schulen alle [Häufigkeit].
+- Schulungen finden in Präsenz statt.
+  Sie dauern einen Tag.
+- Thema Recht.
 - Weitere Themen sind möglich.
-Monatliche Schulungen sind Pflicht.
-Material:
-- Folien
-- Videos"
+- Regionale Schulungen sind Pflicht.
+- Material:
+  - Folien
+  - Videos"
 `;
 
 exports[`resolve snapshots (engine-basic × settings) > old-version 1`] = `
@@ -2547,7 +2541,21 @@ exports[`resolve snapshots (engine-basic × settings) > old-version 1`] = `
               "c": [
                 {
                   "t": "text",
-                  "v": "Wir nutzen KI auf der Website. Wir nutzen KI in ",
+                  "v": "Wir nutzen KI auf der Website.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "regeln.kanal.web",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir nutzen KI in ",
                 },
                 {
                   "c": [
@@ -2566,31 +2574,10 @@ exports[`resolve snapshots (engine-basic × settings) > old-version 1`] = `
               "t": "p",
             },
           ],
-          "src": "regeln.kanal",
+          "src": "regeln.kanal.social",
         },
       ],
       "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Immer sichtbar",
-        },
-      ],
-      "id": "regeln/immer",
-      "level": 3,
-      "t": "heading",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Dieser Abschnitt bleibt stehen.",
-        },
-      ],
-      "src": "regeln/immer#intro",
-      "t": "p",
     },
     {
       "c": [
@@ -2733,60 +2720,71 @@ exports[`resolve snapshots (engine-basic × settings) > old-version 1`] = `
       "t": "ul",
     },
     {
-      "c": [
-        {
-          "t": "text",
-          "v": "Wir schulen alle ",
-        },
-        {
-          "label": "Häufigkeit",
-          "src": {
-            "field": "haeufigkeit",
-            "ref": "bildung.schulung",
-            "step": "bildung",
-          },
-          "t": "gap",
-        },
-        {
-          "t": "text",
-          "v": ".",
-        },
-      ],
-      "src": "bildung.schulung",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Schulungen finden in Präsenz statt.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Sie dauern einen Tag.",
-        },
-      ],
-      "src": "bildung.format.praesenz",
-      "t": "p",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Thema Recht.",
-        },
-      ],
-      "src": "bildung.themen.recht",
-      "t": "p",
-    },
-    {
       "items": [
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Wir schulen alle ",
+                },
+                {
+                  "label": "Häufigkeit",
+                  "src": {
+                    "field": "haeufigkeit",
+                    "ref": "bildung.schulung",
+                    "step": "bildung",
+                  },
+                  "t": "gap",
+                },
+                {
+                  "t": "text",
+                  "v": ".",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.schulung",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Schulungen finden in Präsenz statt.",
+                },
+              ],
+              "t": "p",
+            },
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Sie dauern einen Tag.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.format.praesenz",
+        },
+        {
+          "c": [
+            {
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Thema Recht.",
+                },
+              ],
+              "t": "p",
+            },
+          ],
+          "src": "bildung.themen.recht",
+        },
         {
           "c": [
             {
@@ -2801,48 +2799,52 @@ exports[`resolve snapshots (engine-basic × settings) > old-version 1`] = `
           ],
           "src": "bildung.themen-extra",
         },
-      ],
-      "t": "ul",
-    },
-    {
-      "c": [
-        {
-          "t": "text",
-          "v": "Material:",
-        },
-      ],
-      "src": "bildung.material",
-      "t": "p",
-    },
-    {
-      "items": [
         {
           "c": [
             {
               "c": [
                 {
                   "t": "text",
-                  "v": "Folien",
+                  "v": "Material:",
                 },
               ],
               "t": "p",
             },
-          ],
-          "src": "bildung.material.folien",
-        },
-        {
-          "c": [
             {
-              "c": [
+              "items": [
                 {
-                  "t": "text",
-                  "v": "Videos",
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Folien",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.folien",
+                },
+                {
+                  "c": [
+                    {
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Videos",
+                        },
+                      ],
+                      "t": "p",
+                    },
+                  ],
+                  "src": "bildung.material.videos",
                 },
               ],
-              "t": "p",
+              "t": "ul",
             },
           ],
-          "src": "bildung.material.videos",
+          "src": "bildung.material",
         },
       ],
       "t": "ul",
@@ -2911,9 +2913,8 @@ Regeln zur Tool-Liste.
 - Die Nutzung dieser Tools empfehlen wir.
 - Erlaubt ist nur die Nutzung dieser Tools für das Ehrenamt.
 ### Kanäle
-- Wir nutzen KI auf der Website. Wir nutzen KI in sozialen Medien.
-### Immer sichtbar
-Dieser Abschnitt bleibt stehen.
+- Wir nutzen KI auf der Website.
+- Wir nutzen KI in sozialen Medien.
 ## Datenschutz
 ### Personenbezogene Daten
 - Ohne AVV teilen wir keine personenbezogenen Daten. Dazu gehören z. B.:
@@ -2924,12 +2925,12 @@ Dieser Abschnitt bleibt stehen.
 Wir bilden uns weiter.
 - erster Punkt
 - zweiter Punkt
-Wir schulen alle [Häufigkeit].
-Schulungen finden in Präsenz statt.
-Sie dauern einen Tag.
-Thema Recht.
+- Wir schulen alle [Häufigkeit].
+- Schulungen finden in Präsenz statt.
+  Sie dauern einen Tag.
+- Thema Recht.
 - Weitere Themen sind möglich.
-Material:
-- Folien
-- Videos"
+- Material:
+  - Folien
+  - Videos"
 `;

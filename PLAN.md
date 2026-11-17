@@ -56,48 +56,48 @@ Merge order: **B → A → C → E → D**, then wave 2 (stream F) on the merged
 | **@vite-pwa/sveltekit**                                     | offline service worker                                                            | build                          | https://github.com/vite-pwa/sveltekit      |
 | vitest, playwright, @axe-core/playwright, pdfjs-dist, jszip | tests                                                                             | dev                            | —                                          |
 
-Considered and not used: json-logic-js (we'd still need custom operators, and our own build-time
-reference checks are simpler), Paraglide (wait until there's a second locale), lz-string (only if the
+**json-logic-js** (content conditions, build + runtime) was added in content format 0.10.0.
+Considered and not used: Paraglide (wait until there's a second locale), lz-string (only if the
 URL-hash share link gets built), form libraries (spec rules them out).
 
 ---
 
 ## 3. Contracts (already in the repo)
 
-| File                                                                                                                            | What it defines                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [src/lib/schema/content.ts](src/lib/schema/content.ts)                                                                          | Content YAML schema: blocks, variants (with `children`), inputs (incl. `textarea`), conditions, sections/subsections (`layout`, `intro`), variables, meta (`migrations`), links, ui |
-| [src/lib/schema/state.ts](src/lib/schema/state.ts)                                                                              | `AppState` = settings-file format, key formats                                                                                                                                      |
-| [src/lib/schema/theme.ts](src/lib/schema/theme.ts)                                                                              | `theme.yaml` schema, `Branding`                                                                                                                                                     |
-| [src/lib/model.ts](src/lib/model.ts)                                                                                            | `RichText` (tokenizer output) and `DocModel` (resolver output)                                                                                                                      |
-| [src/lib/engine/compile.ts](src/lib/engine/compile.ts)                                                                          | `CompiledContent`, `rich` keys, `walkBlocks`                                                                                                                                        |
-| [src/lib/engine/tokenize.ts](src/lib/engine/tokenize.ts)                                                                        | done (supervisor)                                                                                                                                                                   |
-| `engine/{conditions,gender,state,resolve,validate}.ts`, `theme/css.ts`, `pdf/render.ts`, `docx/render.ts`, `export/filename.ts` | signatures as stubs                                                                                                                                                                 |
-| [src/lib/content.ts](src/lib/content.ts)                                                                                        | app entry: `content`, `theme` from virtual modules                                                                                                                                  |
-| [vite-plugins/content.ts](vite-plugins/content.ts)                                                                              | `virtual:content/de`, `virtual:theme`; build fails on invalid content                                                                                                               |
-| [tests/fixtures/docmodel/sample.json](tests/fixtures/docmodel/sample.json)                                                      | hand-written DocModel for UI/export work before the resolver exists                                                                                                                 |
-| [content/de.yaml](content/de.yaml)                                                                                              | **starter** content (sample only; stream C replaces it)                                                                                                                             |
+| File                                                                       | What it defines                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/lib/schema/content.ts](src/lib/schema/content.ts)                     | Content schema: meta file + section files; two block shapes (text block with `required`/`default`, choice block with `choose: one\|many`, `options`, lead `text`, `allowCustom`), `fields` for `[Label]` inputs, conditions `onlyIf`/`hiddenIf`/`when` (JSON Logic), subsections, variables with `placeholder`, links, ui |
+| [src/lib/schema/state.ts](src/lib/schema/state.ts)                         | `AppState` = settings-file format, key formats                                                                                                                                                                                                                                                                            |
+| [src/lib/schema/theme.ts](src/lib/schema/theme.ts)                         | `theme.yaml` schema, `Branding`                                                                                                                                                                                                                                                                                           |
+| [src/lib/model.ts](src/lib/model.ts)                                       | `RichText` (tokenizer output) and `DocModel` (resolver output)                                                                                                                                                                                                                                                            |
+| [src/lib/engine/compile.ts](src/lib/engine/compile.ts)                     | `CompiledContent` (`config`, `rich`, `conditions` as JSON Logic), `richKey`, `walkBlocks`                                                                                                                                                                                                                                 |
+| [src/lib/engine/tokenize.ts](src/lib/engine/tokenize.ts)                   | text → RichText: `[Label]` (variable or input), `[+Label]`, `{star\|binary}`, Markdown subset                                                                                                                                                                                                                             |
+| `engine/{conditions,activity,gender,state,resolve,validate}.ts`            | json-logic-js wrapper + `conditionRefs`; activity (active / on / selected, condition reasons); state; resolver; build-time validation                                                                                                                                                                                     |
+| [src/lib/content.ts](src/lib/content.ts)                                   | app entry: `content`, `theme` from virtual modules                                                                                                                                                                                                                                                                        |
+| [vite-plugins/content.ts](vite-plugins/content.ts)                         | `virtual:content/de` from `content/de/`, `virtual:theme`; build fails on invalid content                                                                                                                                                                                                                                  |
+| [tests/fixtures/docmodel/sample.json](tests/fixtures/docmodel/sample.json) | hand-written DocModel for UI/export work before the resolver exists                                                                                                                                                                                                                                                       |
+| [content/de/](content/de/)                                                 | content: `_meta.yaml` + `01-praeambel.yaml` … `07-ethik.yaml`; editing guide: [docs/content-editing.md](docs/content-editing.md)                                                                                                                                                                                          |
 
 ### Rendering rules (resolver contract)
 
-1. Evaluate `when` in config order. An inactive block drops out together with all its children. A
-   reference to an inactive block counts as not selected (cascading).
-2. Collect active blocks, variants and list items in **config order** (never click order).
+1. Evaluate conditions (`onlyIf`/`hiddenIf`/`when`, combined into one JSON Logic rule at build) in
+   config order. A ref is true only if its block is active and on / its option selected (cascading).
+   An inactive block drops out with all its children; the form shows it disabled with a reason.
+2. Collect active blocks and options in **config order** (never click order).
 3. Replace tokens on the RichText tree: `var` and `input` become a `text` node (user input as plain
-   text, never re-parsed) or a `gap` node (label = input `label` / variable `gapLabel`). `gender`
-   becomes text per style. `append` becomes `text` if filled, otherwise nothing.
-4. Layout: a section or subsection with `layout: list` (default) renders each active block as one
-   `ul` item. Children go in a nested `ul` inside that item; a `list` block's items do the same.
-   `oneOf` renders as the selected variant's text. `anyOf` renders one item per selected variant, or
-   one item joined with spaces if `join: inline`. Custom list entries come after config items. With
-   `layout: paragraphs`, each block becomes paragraph(s).
+   text, never re-parsed) or a `gap` node (label = input label / variable `placeholder`). `gender`
+   becomes text per style. `append` (`[+Label]`) becomes `, <text>` if filled, otherwise nothing.
+4. Layout is always a list: each active block is one `ul` item, children in a nested `ul`. A choice
+   block without lead text gives one item per selected option (option children nested), then own
+   entries, then the block's children; with a lead text, one item with all of those nested.
 5. `intro` is rendered as paragraph(s) right after the heading.
-6. A heading with nothing active under it is left out (unless `keepHeadingWhenEmpty`). Sections are
-   heading level 2, subsections level 3. Numbering is the renderer's job.
+6. A heading with nothing active under it is left out. Sections are heading level 2, subsections
+   level 3. Numbering is the renderer's job.
 7. Frame: title from `meta.documentTitle`, `dateDisplay` dd.mm.yyyy, disclaimer always shown, footer
-   note only if `state.options.footerNote`. `{{version}}` = `meta.version`.
-8. Issues: one `gap` issue per gap (including frame gaps), `conflict` for each active `conflictsWith`
-   pair (reported once), `minmax` for anyOf counts outside min/max.
+   note only if `state.options.footerNote`. `[Version]` = `meta.version`.
+8. Issues: one `gap` issue per gap (including frame gaps), `conflict` for each active
+   `conflictsWith` pair (reported once; the UI builds the message from the labels). `minmax` is no
+   longer produced.
 
 ### Decided spec gaps (approved)
 

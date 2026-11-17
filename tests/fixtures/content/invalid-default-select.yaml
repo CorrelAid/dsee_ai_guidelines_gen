@@ -1,20 +1,21 @@
 # yaml-language-server: $schema=../../../content.schema.json
-# expect-path: alpha.wahl.b.inputs.wie.default
+# Validation fixture: valid-minimal.yaml with one mistake.
+# expect-path: alpha.wahl.b.fields.Wie.default
 # expect-message: not one of the options
 meta:
   id: fixture
   version: 1.0.0
   locale: de
-  documentTitle: 'Leitlinie – {{orgName}}'
+  documentTitle: 'Leitlinie – [Name der Organisation]'
   disclaimer: Kein Rechtsrat.
-  footerNote: 'Version {{version}}'
+  footerNote: 'Version [Version]'
   migrations:
     renamed:
       alpha.alt: alpha.eins
 
 variables:
-  - { id: orgName, label: Name der Organisation, type: text, gapLabel: Name der Organisation }
-  - { id: date, label: Datum, type: date, default: today }
+  - { id: orgName, label: Name der Organisation, type: text, placeholder: Name der Organisation }
+  - { id: date, label: Datum, type: date, default: today, placeholder: Datum }
   # YAML comments are never linted: Partner*innen, Kolleg:innen
   - id: genderStyle
     label: Gendern
@@ -28,27 +29,25 @@ variables:
 sections:
   - id: alpha
     title: Alpha
-    intro: 'Gilt für {{orgName}}.'
+    intro: 'Gilt für [Name der Organisation], Stand [Datum].'
     blocks:
       - id: eins
-        type: toggle
-        default: true
         label: Eins
-        text: '**in** Kürze: Wir und {{g:Partner*innen|Partnerinnen und Partner}}, siehe {{input:url}}.{{append}}'
-        appendLabel: Ergänzung
-        inputs:
-          url: { type: url, label: Link }
+        text: '**in** Kürze: Wir und {Partner*innen|Partnerinnen und Partner}, siehe [Link] \[Anhang\].[+Ergänzung]'
+        fields:
+          Link: url
       - id: wahl
-        type: oneOf
+        label: Wahl
+        choose: one
         default: a
-        variants:
-          - { id: a, label: A, text: 'Variante A für {{g:Kolleg*innen|Kolleginnen und Kollegen}}.' }
+        options:
+          - { id: a, label: A, text: 'Variante A für {Kolleg*innen|Kolleginnen und Kollegen}.' }
           - id: b
-            text: 'Variante B {{input:wie}}.'
-            inputs:
-              wie: { type: select, label: Wie, default: vielleicht, options: [so, anders] }
+            text: 'Variante B [Wie].'
+            fields:
+              Wie: { options: [so, anders], default: hier }
             children:
-              - { id: kind, type: toggle, text: Kind von B. }
+              - { id: kind, label: Kind, text: Kind von B. }
 
   - id: beta
     title: Beta
@@ -58,35 +57,35 @@ sections:
         intro: Einleitung.
         blocks:
           - id: mehr
-            type: anyOf
-            min: 1
-            max: 2
+            label: Mehr
+            choose: many
             default: [x]
-            variants:
+            options:
               - { id: x, text: X }
               - { id: y, text: Y }
           - id: bedingt
-            type: fixed
-            reason: recommended
+            label: Bedingt
+            required: recommended
             text: Bedingt.
+            onlyIf: alpha.eins
+            hiddenIf: [alpha.wahl.b, beta.mehr.y]
             when:
-              all:
-                - { selected: alpha.eins }
-                - { equals: { ref: genderStyle, value: star } }
-                - { not: { equals: { ref: alpha.wahl.b.wie, value: so } } }
-            whenFalse: disable
-            whenReason: Nur wenn Eins gewählt ist.
+              and:
+                - { '==': [{ var: genderStyle }, star] }
+                - { var: alpha.wahl }
             conflictsWith: [beta.mehr.y]
       - id: sub2
         title: Sub 2
         blocks:
           - id: liste
-            type: list
+            label: Liste
+            choose: many
             text: 'Liste:'
-            allowCustom: true
-            items:
+            allowCustom: Weiterer Eintrag
+            default: [p]
+            options:
               - { id: p, text: P }
-              - { id: q, text: Q, default: false }
+              - { id: q, text: Q }
 
 links:
   - { title: Quelle, url: 'https://example.org/', group: Prozess }

@@ -1,11 +1,12 @@
 <!--
-  One config block as a card: picks the card type, handles `when` (hide or disable with reason),
-  help, {{append}} and nested children (disabled while the parent is off).
+  One config block as a card: text block (required → FixedCard, optional → ToggleCard) or choice
+  block (VariantGroup, or ListBlock for compact checkbox lists). A false condition shows the card
+  disabled with an automatic reason. Also help, [+Label] addition and nested children.
 -->
 <script lang="ts">
-	import type { Block } from '#lib/schema/content.ts';
+	import { isChoice, type Block } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
-	import { anchor, blockKey, richHas } from '#lib/state/keys.ts';
+	import { anchor, blockKey } from '#lib/state/keys.ts';
 	import { toggleOn } from '#lib/state/selection.ts';
 	import { t } from '#lib/ui.ts';
 	import AppendField from './AppendField.svelte';
@@ -24,53 +25,68 @@
 	const app = useApp();
 	const key = $derived(blockKey(section, block.id));
 	const activity = $derived(app.activityOf(key));
-	const hidden = $derived(!activity.whenOk && block.whenFalse !== 'disable');
 	const disabled = $derived(parentDisabled || !activity.whenOk);
-	const childrenOff = $derived(block.type === 'toggle' && !toggleOn(app.state, key, block));
-	const hasAppend = $derived(
-		richHas(app.content.rich[key], 'append') ||
-			(block.variants ?? []).some((v) => richHas(app.content.rich[`${key}.${v.id}`], 'append'))
+	const childrenOff = $derived(!toggleOn(app.state, key, block));
+	/** card kind (CSS class): fixed / toggle / choice-one / choice-many / list */
+	const kind = $derived(
+		isChoice(block)
+			? compactList(block)
+				? 'list'
+				: `choice-${block.choose}`
+			: block.required
+				? 'fixed'
+				: 'toggle'
 	);
+	const appendLabel = $derived(app.appendLabel(key));
+
+	/** Checkbox list (no option labels, or own entries allowed) instead of option cards. */
+	function compactList(b: Block): boolean {
+		return (
+			isChoice(b) &&
+			b.choose === 'many' &&
+			(b.allowCustom !== undefined || b.options.every((o) => o.label === undefined))
+		);
+	}
 </script>
 
-{#if !hidden}
-	<div
-		class="card type-{block.type}"
-		class:disabled
-		id={anchor.block(key)}
-		aria-disabled={disabled ? 'true' : undefined}
-	>
-		{#if !activity.whenOk && block.whenReason}
-			<p class="when-reason"><strong>{t('when.disabled')}:</strong> {block.whenReason}</p>
-		{/if}
-		<fieldset class="plain" {disabled}>
-			{#if block.type === 'fixed'}
+<div
+	class="card type-{kind}"
+	class:disabled
+	id={anchor.block(key)}
+	aria-disabled={disabled ? 'true' : undefined}
+>
+	{#if !activity.whenOk && activity.reason}
+		<p class="when-reason"><strong>{t('when.disabled')}:</strong> {activity.reason}</p>
+	{/if}
+	<fieldset class="plain" {disabled}>
+		{#if !isChoice(block)}
+			{#if block.required}
 				<FixedCard {section} {block} {disabled} />
-			{:else if block.type === 'toggle'}
-				<ToggleCard {section} {block} {disabled} />
-			{:else if block.type === 'list'}
-				<ListBlock {section} {block} {disabled} />
 			{:else}
-				<VariantGroup {section} {block} {disabled} />
+				<ToggleCard {section} {block} {disabled} />
 			{/if}
-			{#if hasAppend}
-				<AppendField appendKey={key} label={block.appendLabel} {disabled} />
-			{/if}
-		</fieldset>
-		{#if block.help}<HelpDetails text={block.help} />{/if}
-
-		{#if block.children?.length}
-			<div class="children">
-				{#if childrenOff}
-					<p class="children-note">{t('children.disabled')}</p>
-				{/if}
-				{#each block.children as child (child.id)}
-					<BlockCard {section} block={child} parentDisabled={disabled || childrenOff} />
-				{/each}
-			</div>
+		{:else if kind === 'list'}
+			<ListBlock {section} {block} {disabled} />
+		{:else}
+			<VariantGroup {section} {block} {disabled} />
 		{/if}
-	</div>
-{/if}
+		{#if appendLabel !== undefined}
+			<AppendField appendKey={key} label={appendLabel} {disabled} />
+		{/if}
+	</fieldset>
+	{#if block.help}<HelpDetails text={block.help} />{/if}
+
+	{#if block.children?.length}
+		<div class="children">
+			{#if childrenOff}
+				<p class="children-note">{t('children.disabled')}</p>
+			{/if}
+			{#each block.children as child (child.id)}
+				<BlockCard {section} block={child} parentDisabled={disabled || childrenOff} />
+			{/each}
+		</div>
+	{/if}
+</div>
 
 <style>
 	.card {

@@ -1,0 +1,190 @@
+# Inhalte bearbeiten
+
+Alle Texte der Leitlinie und die Auswahl-Logik stehen in YAML-Dateien unter `content/de/`. Ihr
+braucht dafür keine Programmierkenntnisse: Datei auf GitHub öffnen, Stift-Symbol, ändern, Pull
+Request anlegen. Die automatischen Prüfungen (CI) melden Fehler, bevor etwas live geht.
+
+## Dateien
+
+| Datei                                            | Inhalt                                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------------------- |
+| `content/de/_meta.yaml`                          | Version, Titel, Hinweise, Fragen vorab (`variables`), Links, Startseite |
+| `content/de/01-praeambel.yaml` … `07-ethik.yaml` | je ein Abschnitt; die Reihenfolge ergibt sich aus dem Dateinamen        |
+| `content/changelog.yaml`                         | Änderungsliste, ein Eintrag pro Version                                 |
+
+Ein Abschnitt hat `id`, `title`, optional `navTitle` (kurzer Name im Fortschrittsbalken), `intro`
+(Text unter der Überschrift), `help` und entweder `blocks` oder `subsections` (jeweils mit `id`,
+`title`, optional `intro`, und `blocks`).
+
+**Ids** (`id: kein-zwang`) sind klein geschrieben mit Bindestrichen. Gespeicherte Einstellungen und
+Bedingungen verweisen auf sie, deshalb: **Ids nicht umbenennen.** Wenn es doch sein muss, siehe
+„Version“ unten.
+
+In VS Code mit der YAML-Erweiterung gibt es Autovervollständigung und Fehlermarkierungen direkt im
+Editor (die Schemas sind in `.vscode/settings.json` eingetragen).
+
+## Zwei Arten von Bausteinen
+
+**Textbaustein** – ein Punkt, den man an- oder abwählen kann:
+
+```yaml
+- id: kein-zwang
+  label: Kein Zwang zur Nutzung # kurzer Titel im Formular
+  text: '**Kein Zwang zur Nutzung:** Wir zwingen niemanden zum Einsatz von KI-Tools.'
+```
+
+- Standardmäßig ist er angewählt; `default: false` heißt „startet abgewählt“.
+- `required: legal` (gesetzliche Pflicht) oder `required: recommended` (dringend empfohlen): immer
+  enthalten, nicht abwählbar.
+- `children:` enthält Bausteine, die nur gelten, solange dieser Baustein angewählt ist.
+- `help:` erscheint im Formular unter „Warum ist das wichtig?“, nicht in der Leitlinie.
+
+**Auswahlbaustein** – eine (`choose: one`) oder mehrere (`choose: many`) Varianten:
+
+```yaml
+- id: deepfakes
+  label: DeepFakes
+  choose: one
+  default: kennzeichnen # ohne default: erste Option
+  options:
+    - id: kennzeichnen
+      label: DeepFakes kennzeichnen
+      text: >-
+        Wir kennzeichnen entsprechend dem EU AI Act (Artikel 50, Absatz 4) DeepFakes
+        (fotorealistische Bilder, Videos, Audios).
+    - id: verzicht
+      label: Keine DeepFakes erstellen
+      text: Wir erstellen keine DeepFakes (fotorealistische Bilder, Videos, Audios).
+```
+
+- Bei `choose: many` ist `default` eine Liste: `default: [empfohlen]` (ohne `default`: nichts gewählt).
+  Jede gewählte Option wird ein eigener Aufzählungspunkt.
+- Optionaler Einleitungssatz `text:` am Baustein: Die gewählten Optionen erscheinen dann als
+  Unterpunkte darunter.
+- `allowCustom: <Beschriftung>` (nur `many`): Nutzende können eigene Einträge ergänzen.
+- Optionen können `children:` haben; die gelten nur, solange die Option gewählt ist.
+
+Beispiel aus `04-datenschutz.yaml` (Unterpunkte unter einem Textbaustein, mit eigenen Einträgen):
+
+```yaml
+children:
+  - id: beispiele
+    choose: many
+    label: Beispiele für personenbezogene Daten
+    allowCustom: Weiteres Beispiel, das zu eurer Organisation passt
+    default: [namen, email, telefon, bank, fotos, aufnahmen, indirekt]
+    options:
+      - { id: namen, text: Namen und Adressen }
+      - { id: email, text: E-Mail-Adressen }
+```
+
+## Texte, Platzhalter, Gendern
+
+Texte können **fett** (`**…**`), _kursiv_ (`*…*`), Links (`[Text](https://…)`) und Listen
+(`- …`) enthalten. Lange Texte schreibt man am besten mit `>-` über mehrere Zeilen.
+
+**Platzhalter** stehen in eckigen Klammern, wie im Quelldokument:
+
+| Schreibweise                                           | Bedeutung                                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `[Name der Organisation]`, `[Rolle/Stelle]`, `[Datum]` | Antwort aus den Fragen vorab (`placeholder:` der Variable in `_meta.yaml`)           |
+| `[Version]`                                            | Versionsnummer der Inhalte                                                           |
+| `[Häufigkeit]` (jeder andere Name)                     | Eingabefeld im Baustein; der Name ist die Beschriftung und die Lücke im Entwurf      |
+| `[+Weitere vertrauliche Daten (z. B. Spendenlisten)]`  | optionale Ergänzung („Ergänzen“), wird mit „, “ angehängt; höchstens einmal pro Text |
+| `\[`                                                   | eine echte eckige Klammer                                                            |
+
+Ein Eingabefeld ist normalerweise eine Textzeile. Andere Felder legt `fields:` am Baustein (oder an
+der Option) fest, mit dem Namen aus der Klammer:
+
+```yaml
+text: Erlaubt ist nur die Nutzung dieser Tools [Geltungsbereich].
+fields:
+  Geltungsbereich: # Auswahlliste
+    - für den dienstlichen Gebrauch
+    - für die Nutzung im Ehrenamt
+```
+
+Weitere Formen: `Link zur Tool-Liste: url` (Link), `Eigene Regelung zur Kennzeichnung: long`
+(mehrzeilig), `Häufigkeit: { default: einmal pro Jahr, example: einmal pro Jahr }` (vorausgefüllt /
+grauer Beispieltext).
+
+Achtung: Ein Text, der mit `[` beginnt, muss in Anführungszeichen stehen:
+`text: '[Eigene Regelung zur Kennzeichnung]'`.
+
+**Gendern:** `{Partner*innen|Partnerinnen und Partnern}` – zuerst die Sternchen-Form, dann die
+binäre Form. Die Doppelpunkt-Form wird automatisch erzeugt. Ein `*innen` ohne geschweifte Klammern
+meldet die Prüfung als Fehler.
+
+## Bedingungen
+
+Ein Baustein kann von anderen abhängen. Verweise haben die Form `abschnitt.baustein` oder
+`abschnitt.baustein.option`. Ist die Bedingung nicht erfüllt, wird der Baustein im Formular
+ausgegraut, mit automatischer Begründung, und erscheint nicht in der Leitlinie.
+
+```yaml
+- id: weitere-tools
+  label: Weitere KI-Tools
+  choose: one
+  hiddenIf: grundregeln.liste-optionen.nur-liste
+```
+
+- `onlyIf: <Verweis>` oder `onlyIf: [A, B]` – nur relevant, wenn alles davon gewählt ist
+  („Nur relevant, wenn „…“ gewählt ist.“).
+- `hiddenIf: <Verweis>` oder `hiddenIf: [A, B]` – nicht relevant, sobald eines davon gewählt ist
+  („Nicht relevant, weil „…“ gewählt ist.“).
+- Für alles andere: `when:` mit [JSON Logic](https://jsonlogic.com). `{ var: … }` ist ein Verweis
+  (wahr, wenn gewählt) oder eine Variable aus den Fragen vorab:
+
+```yaml
+when:
+  and:
+    - { var: transparenz.kennzeichnung.immer }
+    - { '==': [{ var: genderStyle }, binary] }
+```
+
+Ein Baustein in einem abgewählten oder ausgegrauten Baustein zählt als „nicht gewählt“.
+
+`conflictsWith: [datenschutz.avv]` zeigt eine Warnung, wenn beide Bausteine gewählt sind.
+
+## Prüfen
+
+Lokal (Node 22 und pnpm installiert):
+
+```sh
+pnpm install
+pnpm check:content   # prüft content/de/ und theme/theme.yaml
+pnpm dev             # Vorschau im Browser
+```
+
+Bei jedem Pull Request prüft die CI dasselbe und zusätzlich: Formatierung (`pnpm lint`; lokal
+reparieren mit `pnpm format`), Tests, Build und ob Ids entfernt wurden (`pnpm check:version`).
+
+Fehlermeldungen nennen Datei und Stelle, z. B.:
+
+```text
+content/de is invalid:
+  - 03-grundregeln.yaml: grundregeln.weitere-tools.hiddenIf: unknown ref "grundregeln.liste-optionen.nur-list" (expected "section.block" or "section.block.option")
+  - 03-grundregeln.yaml: subsections[tools].blocks[liste-optionen].options[link].text: must be text (a text that starts with "[" must be in quotes or use ">-")
+```
+
+Gelesen: in `03-grundregeln.yaml`, Baustein `weitere-tools`, Feld `hiddenIf` verweist auf eine Id,
+die es nicht gibt (Tippfehler `nur-list`). Die zweite Meldung: ein Text beginnt mit `[` und steht
+nicht in Anführungszeichen.
+
+## Version und Änderungsliste
+
+- Jede inhaltliche Änderung: `meta.version` in `_meta.yaml` erhöhen (Wortlaut: `0.10.0` →
+  `0.10.1`, neue oder entfernte Bausteine: `0.10.0` → `0.11.0`) und einen Eintrag in
+  `content/changelog.yaml` schreiben.
+- Id umbenannt: alte → neue Id in `_meta.yaml` unter `meta.migrations.renamed` eintragen, damit
+  gespeicherte Einstellungen weiter passen:
+
+```yaml
+meta:
+  migrations:
+    renamed:
+      praeambel.zwang: praeambel.kein-zwang
+```
+
+Kommentare (`# fix: …`, `# legal-review`, `# TODO default`) bleiben direkt über dem Baustein stehen;
+die Übersicht dazu ist `docs/content-review.md`.

@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../content.schema.json
+# Schema fixture: valid-minimal.yaml with one mistake.
+# expect-path: blocks[mehr].default
+# expect-message: takes a list of option ids
+meta:
+  id: fixture
+  version: 1.0.0
+  locale: de
+  documentTitle: 'Leitlinie – [Name der Organisation]'
+  disclaimer: Kein Rechtsrat.
+  footerNote: 'Version [Version]'
+  migrations:
+    renamed:
+      alpha.alt: alpha.eins
+
+variables:
+  - { id: orgName, label: Name der Organisation, type: text, placeholder: Name der Organisation }
+  - { id: date, label: Datum, type: date, default: today, placeholder: Datum }
+  # YAML comments are never linted: Partner*innen, Kolleg:innen
+  - id: genderStyle
+    label: Gendern
+    type: radio
+    default: star
+    options:
+      - { value: star, label: 'Sternchen (Partner*innen)' }
+      - { value: colon, label: 'Doppelpunkt (Partner:innen)' }
+      - { value: binary, label: 'Binär (Partnerinnen und Partner)' }
+
+sections:
+  - id: alpha
+    title: Alpha
+    intro: 'Gilt für [Name der Organisation], Stand [Datum].'
+    blocks:
+      - id: eins
+        label: Eins
+        text: '**in** Kürze: Wir und {Partner*innen|Partnerinnen und Partner}, siehe [Link] \[Anhang\].[+Ergänzung]'
+        fields:
+          Link: url
+      - id: wahl
+        label: Wahl
+        choose: one
+        default: a
+        options:
+          - { id: a, label: A, text: 'Variante A für {Kolleg*innen|Kolleginnen und Kollegen}.' }
+          - id: b
+            text: 'Variante B [Wie].'
+            fields:
+              Wie: { options: [so, anders], default: so }
+            children:
+              - { id: kind, label: Kind, text: Kind von B. }
+
+  - id: beta
+    title: Beta
+    subsections:
+      - id: sub
+        title: Sub
+        intro: Einleitung.
+        blocks:
+          - id: mehr
+            label: Mehr
+            choose: many
+            default: x
+            options:
+              - { id: x, text: X }
+              - { id: y, text: Y }
+          - id: bedingt
+            label: Bedingt
+            required: recommended
+            text: Bedingt.
+            onlyIf: alpha.eins
+            hiddenIf: [alpha.wahl.b, beta.mehr.y]
+            when:
+              and:
+                - { '==': [{ var: genderStyle }, star] }
+                - { var: alpha.wahl }
+            conflictsWith: [beta.mehr.y]
+      - id: sub2
+        title: Sub 2
+        blocks:
+          - id: liste
+            label: Liste
+            choose: many
+            text: 'Liste:'
+            allowCustom: Weiterer Eintrag
+            default: [p]
+            options:
+              - { id: p, text: P }
+              - { id: q, text: Q }
+
+links:
+  - { title: Quelle, url: 'https://example.org/', group: Prozess }
+
+ui:
+  intro: Hallo.

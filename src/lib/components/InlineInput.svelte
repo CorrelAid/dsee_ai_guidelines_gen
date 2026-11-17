@@ -4,7 +4,7 @@
 	import { t } from '#lib/ui.ts';
 
 	interface Props {
-		/** state.inputs key, "section.block[.variant].input" */
+		/** state.inputs key, "section.block[.option].input" */
 		key: string;
 		def: Input;
 		id: string;
@@ -16,9 +16,7 @@
 	let { key, def, id, disabled = false, onfill }: Props = $props();
 	const app = useApp();
 
-	const value = $derived(
-		app.state.inputs[key] ?? (def.default !== undefined ? String(def.default) : '')
-	);
+	const value = $derived(app.state.inputs[key] ?? def.default ?? '');
 	const empty = $derived(value.trim() === '');
 
 	function set(v: string) {
@@ -26,7 +24,7 @@
 		if (v.trim() !== '') onfill?.();
 	}
 	const size = $derived(
-		Math.min(Math.max(value.length, (def.placeholder ?? def.label).length, 8) + 1, 48)
+		Math.min(Math.max(value.length, (def.example ?? def.label).length, 8) + 1, 48)
 	);
 </script>
 
@@ -45,13 +43,13 @@
 			<option value={opt}>{opt}</option>
 		{/each}
 	</select>
-{:else if def.type === 'textarea'}
+{:else if def.type === 'long'}
 	<textarea
 		{id}
 		class="inline-field block"
 		class:empty
 		aria-label={def.label}
-		placeholder={def.placeholder ?? def.label}
+		placeholder={def.example ?? def.label}
 		rows="3"
 		{disabled}
 		{value}
@@ -61,11 +59,11 @@
 		{id}
 		class="inline-field"
 		class:empty
-		type={def.type === 'number' ? 'number' : def.type === 'url' ? 'url' : 'text'}
+		type={def.type === 'url' ? 'url' : 'text'}
 		inputmode={def.type === 'url' ? 'url' : undefined}
 		aria-label={def.label}
-		placeholder={def.placeholder ?? def.label}
-		size={def.type === 'number' ? undefined : size}
+		placeholder={def.example ?? def.label}
+		{size}
 		{disabled}
 		{value}
 		oninput={(e) => set(e.currentTarget.value)}
@@ -91,9 +89,6 @@
 		display: block;
 		width: 100%;
 		margin: var(--spacing-sm) 0;
-	}
-	input[type='number'] {
-		width: var(--layout-inline-input);
 	}
 	.inline-field:disabled {
 		opacity: 0.6;

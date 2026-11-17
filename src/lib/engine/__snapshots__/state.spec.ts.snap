@@ -11,6 +11,7 @@ exports[`migrateState > migrates an old settings file: renames, drops unknown, r
   "Die Einstellung „regeln.optionen.gibts-nicht“ gibt es nicht mehr und wurde entfernt.",
   "Die Einstellung „regeln.liste“ gibt es nicht mehr und wurde entfernt.",
   "Die Einstellung „weg.block“ gibt es nicht mehr und wurde entfernt.",
+  "Ungültiger Wert für „regeln.optionen.link.url“ wurde auf den Standard zurückgesetzt.",
   "Die Einstellung „regeln.weg.feld“ gibt es nicht mehr und wurde entfernt.",
   "Ungültiger Wert für „datenschutz.beispiele“ wurde auf den Standard zurückgesetzt.",
   "Eigene Einträge sind bei „datenschutz.kategorien“ nicht mehr möglich und wurden entfernt.",

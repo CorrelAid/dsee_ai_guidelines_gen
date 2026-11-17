@@ -1,7 +1,7 @@
-<!-- Fixed block: always included. The reason it can't be removed is visible text, not only a tooltip. -->
+<!-- Required text block (`required: legal | recommended`): always included. The reason it can't be removed is visible text, not only a tooltip. -->
 <script lang="ts">
 	import { Tooltip } from 'bits-ui';
-	import type { Block } from '#lib/schema/content.ts';
+	import type { TextBlock } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { blockKey } from '#lib/state/keys.ts';
 	import { t } from '#lib/ui.ts';
@@ -11,10 +11,10 @@
 		section,
 		block,
 		disabled = false
-	}: { section: string; block: Block; disabled?: boolean } = $props();
+	}: { section: string; block: TextBlock; disabled?: boolean } = $props();
 	const app = useApp();
 	const key = $derived(blockKey(section, block.id));
-	const reason = $derived(block.reason ?? 'recommended');
+	const reason = $derived(block.required ?? 'recommended');
 </script>
 
 <div class="head">
@@ -28,13 +28,13 @@
 			</Tooltip.Content>
 		</Tooltip.Portal>
 	</Tooltip.Root>
-	{#if block.label}<span class="title">{block.label}</span>{/if}
+	<span class="title">{block.label}</span>
 </div>
 <p class="why">{t(reason === 'legal' ? 'fixed.legal' : 'fixed.recommended')}</p>
 <CardText
 	rich={app.content.rich[key]}
 	owner={key}
-	inputs={block.inputs}
+	inputs={app.inputsOf(key)}
 	appendKey={key}
 	{disabled}
 />

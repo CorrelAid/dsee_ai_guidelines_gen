@@ -3,24 +3,28 @@
  * (CompiledContent, AppState) → DocModel. Pure, deterministic, no browser APIs.
  *
  * Rules (see PLAN.md §Rendering rules):
- *  1. evaluate `when` in config order; inactive blocks drop with all children
- *  2. collect active blocks/variants/items in CONFIG order (never click order)
- *  3. replace tokens: var/input → text node (plain, never re-parsed) or gap node; gender → text; append → text or nothing
- *  4. layout: section/subsection `layout: list` (default) → each active block = one list item,
- *     children → nested list inside that item; `paragraphs` → each block = paragraph(s)
- *  5. omit headings with nothing active unless keepHeadingWhenEmpty
+ *  1. evaluate conditions in config order; inactive blocks drop with all children
+ *  2. collect active blocks/options in CONFIG order (never click order)
+ *  3. replace tokens: var/input → text node (plain, never re-parsed) or gap node; gender → text;
+ *     append → ", " + text or nothing
+ *  4. layout: every active block = one list item, children → nested list inside that item.
+ *     Choice block without lead text: one item per selected option (with the option's children),
+ *     then own entries, then the block's children. With lead text: one item = lead + nested list.
+ *  5. omit headings with nothing active
  *  6. heading numbers per theme numbering are added by renderers, NOT here (number field left unset)
  *  7. frame: title, Stand, Verantwortlich, version, disclaimer, footer note
- *  8. issues: gaps (incl. frame), conflicts, anyOf min/max
+ *  8. issues: gaps (incl. frame), conflicts
  *
- * Details beyond the plan:
- *  - A block without own content (list without lead text, oneOf without a valid selection) contributes
- *    its child items directly to the surrounding list instead of an empty item.
- *  - A list block with no selected item, no custom entry and no active child renders nothing.
- *  - Block-level children of an anyOf (join: items) follow the variant items as sibling items.
+ * Details:
+ *  - A choice block with lead text but no selected option, own entry or active child renders nothing.
  *  - Gap issues are deduplicated by their SourceRef (one issue per field to fill), in document order.
  */
-import type { Block, ContentConfig, Variant } from '#lib/schema/content.ts';
+import {
+	isChoice,
+	type Block,
+	type ChoiceOption,
+	type ContentConfig
+} from '#lib/schema/content.ts';
 import type { AppState } from '#lib/schema/state.ts';
 import type {
 	DocBlock,
@@ -32,10 +36,11 @@ import type {
 	RtInline,
 	SourceRef
 } from '#lib/model.ts';
-import { richKey, type CompiledContent } from '#lib/engine/compile.ts';
-import { conditionRefs, evaluate, type ConditionContext } from '#lib/engine/conditions.ts';
+import { compileCondition, richKey, type CompiledContent } from '#lib/engine/compile.ts';
+import { conditionRefs } from '#lib/engine/conditions.ts';
+import { createSelection } from '#lib/engine/activity.ts';
 import { genderForm } from '#lib/engine/gender.ts';
-import { defaultSelection, indexConfig, isIsoDate, type BlockInfo } from '#lib/engine/state.ts';
+import { indexConfig, isIsoDate, type BlockInfo } from '#lib/engine/state.ts';
 
 /** ISO yyyy-mm-dd → dd.mm.yyyy; anything else is returned unchanged. */
 export function formatDate(iso: string): string {
@@ -45,7 +50,7 @@ export function formatDate(iso: string): string {
 }
 
 /**
- * Static cycle check over `when` selection refs and parent/child nesting.
+ * Static cycle check over condition refs and parent/child nesting.
  * Returns the cycle as a list of block refs (first = last), or null. For build-time validation.
  */
 export function findConditionCycle(config: ContentConfig): string[] | null {
@@ -57,8 +62,9 @@ export function findConditionCycle(config: ContentConfig): string[] | null {
 	};
 	const deps = (info: BlockInfo): string[] => {
 		const out: string[] = info.parentBlock ? [info.parentBlock] : [];
-		if (info.block.when)
-			for (const r of conditionRefs(info.block.when).selection) {
+		const cond = compileCondition(info.block);
+		if (cond)
+			for (const r of conditionRefs(cond.logic)) {
 				const b = blockOf(r);
 				if (b) out.push(b);
 			}
@@ -101,18 +107,10 @@ function mergeText(nodes: DocInline[]): DocInline[] {
 		.filter((n) => n.t !== 'text' || n.v !== '');
 }
 
-/** Where tokens of a text resolve: step for gaps, owner for {{input:…}}, block for {{append}}. */
+/** Where tokens of a text resolve: step for gaps, owner ref for [Label] inputs and [+Label]. */
 interface Owner {
 	step: string;
 	ownerRef: string;
-	blockRef: string | null;
-}
-
-/** Intermediate form of one rendered block (or variant) before layout. */
-interface Unit {
-	src: string;
-	content: DocBlock[];
-	children: DocListItem[];
 }
 
 const nonEmpty = (s: string | undefined): string | undefined =>
@@ -122,74 +120,10 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 	const { config, rich } = content;
 	const { blocks, inputs } = indexConfig(config);
 	const varDefs = new Map(config.variables.map((v) => [v.id, v]));
+	const sel = createSelection(content, state);
 
-	// ---------- selection & activity ----------
-
-	const selection = (info: BlockInfo) => state.selections[info.ref] ?? defaultSelection(info.block);
-
-	const selectedVariants = (info: BlockInfo): Variant[] => {
-		const sel = selection(info);
-		const vs = info.block.variants ?? [];
-		if (info.block.type === 'oneOf') return vs.filter((v) => v.id === sel).slice(0, 1);
-		if (info.block.type === 'anyOf')
-			return Array.isArray(sel) ? vs.filter((v) => sel.includes(v.id)) : [];
-		return [];
-	};
-
-	const selectedItems = (info: BlockInfo) => {
-		const sel = selection(info);
-		return Array.isArray(sel) ? (info.block.items ?? []).filter((it) => sel.includes(it.id)) : [];
-	};
-
-	const active = new Map<string, boolean>();
-	const visiting = new Set<string>();
-
-	const isActive = (ref: string): boolean => {
-		const memo = active.get(ref);
-		if (memo !== undefined) return memo;
-		if (visiting.has(ref))
-			throw new Error(`Zyklische Bedingung: „${[...visiting, ref].join('“ → „')}“`);
-		const info = blocks.get(ref);
-		if (!info) return false;
-		visiting.add(ref);
-		let result = true;
-		if (info.parentBlock) {
-			const parent = blocks.get(info.parentBlock)!;
-			if (!isOn(parent)) result = false;
-			else if (info.parentVariant)
-				result = selectedVariants(parent).some((v) => v.id === info.parentVariant);
-		}
-		if (result && info.block.when) result = evaluate(info.block.when, ctx);
-		visiting.delete(ref);
-		active.set(ref, result);
-		return result;
-	};
-
-	/** Active, and switched on if it is a toggle. */
-	const isOn = (info: BlockInfo): boolean =>
-		isActive(info.ref) && (info.block.type !== 'toggle' || selection(info) === true);
-
-	const inputValue = (path: string): string | undefined => {
-		const def = inputs.get(path)?.default;
-		return nonEmpty(state.inputs[path] ?? (def === undefined ? undefined : String(def)));
-	};
-
-	const ctx: ConditionContext = {
-		isSelected(ref) {
-			const info = blocks.get(ref);
-			if (info) return isOn(info);
-			const dot = ref.lastIndexOf('.');
-			const parent = blocks.get(ref.slice(0, dot));
-			if (!parent || !isActive(parent.ref)) return false;
-			const id = ref.slice(dot + 1);
-			if (parent.block.type === 'list') return selectedItems(parent).some((it) => it.id === id);
-			return selectedVariants(parent).some((v) => v.id === id);
-		},
-		value(ref) {
-			if (!ref.includes('.')) return nonEmpty((state.variables as Record<string, string>)[ref]);
-			return inputValue(ref);
-		}
-	};
+	const inputValue = (path: string): string | undefined =>
+		nonEmpty(state.inputs[path] ?? inputs.get(path)?.default);
 
 	// ---------- tokens → DocInline ----------
 
@@ -214,7 +148,7 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 						const v = nonEmpty((state.variables as Record<string, string>)[n.name])?.trim();
 						if (v === undefined)
 							return [
-								gap(def?.gapLabel ?? def?.label ?? n.name, {
+								gap(def?.placeholder ?? def?.label ?? n.name, {
 									step: 'setup',
 									ref: n.name,
 									field: n.name
@@ -236,12 +170,11 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 						];
 					}
 					case 'append': {
-						const v = owner.blockRef ? nonEmpty(state.appends[owner.blockRef]) : undefined;
+						const v = nonEmpty(state.appends[owner.ownerRef]);
 						if (v === undefined) return [];
-						const sep = blocks.get(owner.blockRef!)?.block.appendSeparator ?? ', ';
 						// users may still type their own leading separator; drop it so it isn't doubled
 						const value = v.trim().replace(/^[,;]\s*/, '');
-						return value ? [{ t: 'text', v: sep + value }] : [];
+						return value ? [{ t: 'text', v: ', ' + value }] : [];
 					}
 				}
 			})
@@ -254,123 +187,52 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 				: { t: 'ul', items: b.items.map((it) => ({ c: [{ t: 'p', c: inlines(it, owner) }] })) }
 		);
 
-	// ---------- blocks → units → layout ----------
+	// ---------- blocks → list items ----------
 
-	const listItems = (units: Unit[]): DocListItem[] =>
-		units.flatMap((u) =>
-			u.content.length
-				? [
-						{
-							src: u.src,
-							c: u.children.length
-								? [...u.content, { t: 'ul', items: u.children } as DocBlock]
-								: u.content
-						}
-					]
-				: u.children
-		);
+	const item = (src: string, content: DocBlock[], children: DocListItem[]): DocListItem[] =>
+		content.length
+			? [
+					{
+						src,
+						c: children.length ? [...content, { t: 'ul', items: children } as DocBlock] : content
+					}
+				]
+			: children;
 
-	const paragraphs = (units: Unit[]): DocBlock[] =>
-		units.flatMap((u) => [
-			...u.content.map((b) => (b.t === 'p' ? { ...b, src: u.src } : b)),
-			...(u.children.length ? [{ t: 'ul', items: u.children } as DocBlock] : [])
-		]);
-
-	const childItems = (sectionId: string, children: Block[] | undefined): DocListItem[] =>
-		(children ?? []).flatMap((c) => {
+	const blockItems = (sectionId: string, list: Block[] | undefined): DocListItem[] =>
+		(list ?? []).flatMap((c) => {
 			const info = blocks.get(`${sectionId}.${c.id}`)!;
-			return isOn(info) ? listItems(units(info)) : [];
+			return sel.isOn(info.ref) ? itemsOf(info) : [];
 		});
 
-	const units = (info: BlockInfo): Unit[] => {
+	const itemsOf = (info: BlockInfo): DocListItem[] => {
 		const { block: b, ref, sectionId: step } = info;
-		const blockChildren = () => childItems(step, b.children);
-		const variantUnit = (v: Variant, extra: DocListItem[] = []): Unit => {
-			const vref = richKey.variant(step, b.id, v.id);
-			return {
-				src: vref,
-				content: docBlocks(rich[vref], { step, ownerRef: vref, blockRef: ref }),
-				children: [...childItems(step, v.children), ...extra]
-			};
-		};
-		const only = (u: Unit): Unit[] => (u.content.length || u.children.length ? [u] : []);
+		const own = (key: string) => docBlocks(rich[key], { step, ownerRef: key });
+		const children = () => blockItems(step, b.children);
+		if (!isChoice(b)) return item(ref, own(ref), children());
 
-		switch (b.type) {
-			case 'fixed':
-			case 'toggle':
-				return only({
-					src: ref,
-					content: docBlocks(rich[ref], { step, ownerRef: ref, blockRef: ref }),
-					children: blockChildren()
-				});
-			case 'oneOf': {
-				const [v] = selectedVariants(info);
-				return v
-					? [variantUnit(v, blockChildren())]
-					: only({ src: ref, content: [], children: blockChildren() });
-			}
-			case 'anyOf': {
-				const vs = selectedVariants(info);
-				if (b.join !== 'inline')
-					return [
-						...vs.map((v) => variantUnit(v)),
-						...only({ src: ref, content: [], children: blockChildren() })
-					];
-				const parts = vs.map((v) => variantUnit(v));
-				const lead: DocInline[] = [];
-				const rest: DocBlock[] = [];
-				for (const p of parts)
-					for (const blk of p.content) {
-						if (blk.t !== 'p') rest.push(blk);
-						else {
-							if (lead.length) lead.push({ t: 'text', v: ' ' });
-							lead.push(...blk.c);
-						}
-					}
-				return only({
-					src: ref,
-					content: lead.length ? [{ t: 'p', c: mergeText(lead) }, ...rest] : rest,
-					children: [...parts.flatMap((p) => p.children), ...blockChildren()]
-				});
-			}
-			case 'list': {
-				const entries: DocListItem[] = selectedItems(info).map((it) => {
-					const iref = richKey.item(step, b.id, it.id);
-					return { src: iref, c: docBlocks(rich[iref], { step, ownerRef: ref, blockRef: ref }) };
-				});
-				if (b.allowCustom)
-					for (const s of state.customItems[ref] ?? [])
-						if (s.trim())
-							entries.push({ src: ref, c: [{ t: 'p', c: [{ t: 'text', v: s.trim() }] }] });
-				const children = [...entries, ...blockChildren()];
-				if (!children.length) return [];
-				return [
-					{
-						src: ref,
-						content: docBlocks(rich[ref], { step, ownerRef: ref, blockRef: ref }),
-						children
-					}
-				];
-			}
-		}
+		const optionItems = sel.selectedOptions(info).flatMap((o: ChoiceOption) => {
+			const oref = richKey.option(step, b.id, o.id);
+			return item(oref, own(oref), blockItems(step, o.children));
+		});
+		const custom: DocListItem[] =
+			b.allowCustom !== undefined
+				? (state.customItems[ref] ?? [])
+						.filter((s) => s.trim())
+						.map((s) => ({ src: ref, c: [{ t: 'p', c: [{ t: 'text', v: s.trim() }] }] }))
+				: [];
+		const all = [...optionItems, ...custom, ...children()];
+		if (b.text === undefined) return all;
+		return all.length ? item(ref, own(ref), all) : [];
 	};
 
-	const renderBlocks = (
-		sectionId: string,
-		list: Block[] | undefined,
-		layout: 'list' | 'paragraphs' | undefined
-	): DocBlock[] => {
-		const us = (list ?? []).flatMap((b) => {
-			const info = blocks.get(`${sectionId}.${b.id}`)!;
-			return isOn(info) ? units(info) : [];
-		});
-		if (layout === 'paragraphs') return paragraphs(us);
-		const items = listItems(us);
+	const renderBlocks = (sectionId: string, list: Block[] | undefined): DocBlock[] => {
+		const items = blockItems(sectionId, list);
 		return items.length ? [{ t: 'ul', items }] : [];
 	};
 
 	const intro = (key: string, step: string): DocBlock[] =>
-		docBlocks(rich[key], { step, ownerRef: step, blockRef: null }).map((b) =>
+		docBlocks(rich[key], { step, ownerRef: step }).map((b) =>
 			b.t === 'p' ? { ...b, src: key } : b
 		);
 
@@ -378,18 +240,18 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 
 	const body: DocBlock[] = [];
 	for (const s of config.sections) {
-		const own = renderBlocks(s.id, s.blocks, s.layout);
+		const own = renderBlocks(s.id, s.blocks);
 		const subs: DocBlock[] = [];
 		for (const sub of s.subsections ?? []) {
-			const out = renderBlocks(s.id, sub.blocks, sub.layout);
-			if (!out.length && !sub.keepHeadingWhenEmpty) continue;
+			const out = renderBlocks(s.id, sub.blocks);
+			if (!out.length) continue;
 			subs.push(
 				{ t: 'heading', level: 3, id: `${s.id}/${sub.id}`, c: [{ t: 'text', v: sub.title }] },
 				...intro(richKey.subsectionIntro(s.id, sub.id), s.id),
 				...out
 			);
 		}
-		if (!own.length && !subs.length && !s.keepHeadingWhenEmpty) continue;
+		if (!own.length && !subs.length) continue;
 		body.push(
 			{ t: 'heading', level: 2, id: s.id, c: [{ t: 'text', v: s.title }] },
 			...intro(richKey.sectionIntro(s.id), s.id),
@@ -408,7 +270,7 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 				else if (b.t === 'ul') for (const it of b.items) collect(it.c);
 			}
 		};
-		collect(docBlocks(rich[key], { step: 'setup', ownerRef: 'meta', blockRef: null }));
+		collect(docBlocks(rich[key], { step: 'setup', ownerRef: 'meta' }));
 		return mergeText(parts.flatMap((p, i) => (i ? [{ t: 'text', v: ' ' } as DocInline, ...p] : p)));
 	};
 
@@ -456,31 +318,13 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 	const seenPairs = new Set<string>();
 	for (const info of blocks.values()) {
 		const { block: b, ref, sectionId: step } = info;
-		if (b.conflictsWith?.length && ctx.isSelected(ref))
+		if (b.conflictsWith?.length && sel.isSelected(ref))
 			for (const other of b.conflictsWith) {
 				const pair = [ref, other].sort().join('|');
-				if (seenPairs.has(pair) || !ctx.isSelected(other)) continue;
+				if (seenPairs.has(pair) || !sel.isSelected(other)) continue;
 				seenPairs.add(pair);
-				issues.push({
-					kind: 'conflict',
-					a: ref,
-					b: other,
-					...(b.conflictMessage ? { message: b.conflictMessage } : {}),
-					src: { step, ref }
-				});
+				issues.push({ kind: 'conflict', a: ref, b: other, src: { step, ref } });
 			}
-		if (b.type === 'anyOf' && isActive(ref)) {
-			const count = selectedVariants(info).length;
-			if ((b.min !== undefined && count < b.min) || (b.max !== undefined && count > b.max))
-				issues.push({
-					kind: 'minmax',
-					ref,
-					...(b.min !== undefined ? { min: b.min } : {}),
-					...(b.max !== undefined ? { max: b.max } : {}),
-					count,
-					src: { step, ref }
-				});
-		}
 	}
 
 	return { frame, body, issues };

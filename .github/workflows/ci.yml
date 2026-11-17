@@ -41,7 +41,7 @@ jobs:
       - name: JSON Schemas are up to date
         run: |
           pnpm schemas
-          git diff --exit-code content.schema.json theme.schema.json || {
+          git diff --exit-code content.schema.json content-meta.schema.json content-section.schema.json theme.schema.json || {
             echo "::error::JSON Schemas are stale. Run 'pnpm schemas' and commit the result."
             exit 1
           }

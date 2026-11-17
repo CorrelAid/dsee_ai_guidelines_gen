@@ -17,16 +17,16 @@ const section: Section = {
 	blocks: [
 		{
 			id: 'parent',
-			type: 'toggle',
-			default: true,
+			label: 'Eltern',
 			text: 'Eltern-Punkt',
 			children: [
 				{
 					id: 'kids',
-					type: 'list',
-					allowCustom: true,
-					customLabel: 'Weiteres Beispiel',
-					items: [
+					label: 'Beispiele',
+					choose: 'many',
+					allowCustom: 'Weiteres Beispiel',
+					default: ['a', 'b'],
+					options: [
 						{ id: 'a', text: 'Eintrag A' },
 						{ id: 'b', text: 'Eintrag B' }
 					]
@@ -35,13 +35,19 @@ const section: Section = {
 		},
 		{
 			id: 'pick',
-			type: 'oneOf',
 			label: 'Eine Variante',
+			choose: 'one',
 			default: 'eins',
-			variants: [
+			options: [
 				{ id: 'eins', text: 'Variante eins' },
-				{ id: 'zwei', text: 'Variante zwei' }
+				{ id: 'zwei', label: 'Zwei', text: 'Variante zwei' }
 			]
+		},
+		{
+			id: 'bedingt',
+			label: 'Bedingt',
+			text: 'Nur ohne zwei.',
+			hiddenIf: 's.pick.zwei'
 		}
 	]
 };
@@ -88,7 +94,7 @@ describe('block cards', () => {
 		const child = screen.getByRole('checkbox', { name: 'Eintrag A' });
 		await expect.element(child).toBeEnabled();
 
-		await screen.getByRole('checkbox', { name: /In die Leitlinie aufnehmen/ }).click();
+		await screen.getByRole('checkbox', { name: /^Eltern/ }).click();
 		expect(store.state.selections['s.parent']).toBe(false);
 		await expect.element(child).toBeDisabled();
 		await expect.element(screen.getByRole('button', { name: 'Eintrag hinzufügen' })).toBeDisabled();
@@ -101,13 +107,27 @@ describe('block cards', () => {
 			context
 		});
 		const eins = screen.getByRole('radio', { name: 'Variante eins' });
-		const zwei = screen.getByRole('radio', { name: 'Variante zwei' });
+		const zwei = screen.getByRole('radio', { name: /^Zwei/ });
 		await expect.element(eins).toBeChecked();
 
 		await zwei.click();
 		await expect.element(zwei).toBeChecked();
 		await expect.element(eins).not.toBeChecked();
 		expect(store.state.selections['s.pick']).toBe('zwei');
+	});
+
+	it('disables a block whose condition is false and says why', async () => {
+		const { store, context } = setup({ 's.pick': 'zwei' });
+		const screen = await render(BlockCard, {
+			props: { section: 's', block: section.blocks![2] },
+			context
+		});
+		await expect.element(screen.getByRole('checkbox', { name: /^Bedingt/ })).toBeDisabled();
+		await expect
+			.element(screen.getByText(/Nicht relevant, weil „Zwei“ gewählt ist\./))
+			.toBeVisible();
+		store.state.selections['s.pick'] = 'eins';
+		await expect.element(screen.getByRole('checkbox', { name: /^Bedingt/ })).toBeEnabled();
 	});
 
 	it('adds and removes custom list entries, keeping config order for items', async () => {

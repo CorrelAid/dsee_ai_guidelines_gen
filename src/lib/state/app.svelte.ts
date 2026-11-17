@@ -8,22 +8,23 @@
 import { PersistedState } from 'runed';
 import { content as appContent } from '#lib/content.ts';
 import type { CompiledContent } from '#lib/engine/compile.ts';
-import { evaluate } from '#lib/engine/conditions.ts';
+import { conditionReason, createSelection, type Selection } from '#lib/engine/activity.ts';
 import { genderForm } from '#lib/engine/gender.ts';
 import { resolve } from '#lib/engine/resolve.ts';
 import {
 	defaultState,
 	migrateState,
 	resetSection,
+	indexConfig,
+	type ConfigIndex,
 	type MigrationResult
 } from '#lib/engine/state.ts';
-import type { Condition } from '#lib/schema/content.ts';
-import type { ConditionContext } from '#lib/engine/conditions.ts';
+import type { Input } from '#lib/schema/content.ts';
 import type { DocModel, Issue } from '#lib/model.ts';
 import type { AppState } from '#lib/schema/state.ts';
 import { t } from '#lib/ui.ts';
-import { indexBlocks, todayIso, type IndexedBlock } from './keys.ts';
-import { computeActivity, type Activity } from './selection.ts';
+import { todayIso } from './keys.ts';
+import type { Activity } from './selection.ts';
 
 export const STORAGE_KEY = 'ki-leitlinien:v1';
 
@@ -44,7 +45,8 @@ let noticeId = 0;
 
 export class AppStore {
 	readonly content: CompiledContent;
-	readonly index: Map<string, IndexedBlock>;
+	/** blocks, options, derived inputs and [+Label] additions of the config */
+	readonly index: ConfigIndex;
 
 	#state = $state<AppState | null>(null);
 	/** Set when no state could be created at all (engine failure). */
@@ -56,7 +58,7 @@ export class AppStore {
 
 	constructor(content: CompiledContent, initial?: AppState) {
 		this.content = content;
-		this.index = indexBlocks(content.config);
+		this.index = indexConfig(content.config);
 		if (initial) this.#state = initial;
 		else {
 			try {
@@ -81,11 +83,10 @@ export class AppStore {
 		this.#state = s;
 	}
 
-	readonly activity: Map<string, Activity> = $derived.by(
-		() =>
-			this.#state
-				? computeActivity(this.index, this.#state, (c, ctx) => this.#evaluate(c, ctx))
-				: new Map() // eslint-disable-line svelte/prefer-svelte-reactivity -- recreated on change, never mutated
+	/** Which blocks/options are active for the current state (recreated on every change). */
+	readonly selection: Selection | null = $derived.by(() =>
+		// the snapshot reads the whole state, so any change recreates the (lazily memoised) selection
+		this.#state ? createSelection(this.content, $state.snapshot(this.#state) as AppState) : null
 	);
 
 	readonly result: DocResult = $derived.by(() => {
@@ -114,16 +115,34 @@ export class AppStore {
 	});
 
 	activityOf(key: string): Activity {
-		return this.activity.get(key) ?? { active: true, whenOk: true };
+		const sel = this.selection;
+		if (!sel) return { active: true, whenOk: true, reason: '' };
+		try {
+			const whenOk = sel.conditionOk(key);
+			return {
+				active: sel.isActive(key),
+				whenOk,
+				reason: whenOk ? '' : conditionReason(this.content, sel, key)
+			};
+		} catch {
+			// cyclic conditions are rejected at build time; never break the form over it
+			return { active: false, whenOk: false, reason: '' };
+		}
+	}
+
+	/** Inputs ([Label] placeholders) of a block or option, by input id. */
+	inputsOf(owner: string): Record<string, Input> {
+		return this.index.inputsByOwner.get(owner) ?? {};
+	}
+
+	/** Label of the [+Label] addition of a block or option, if it has one. */
+	appendLabel(owner: string): string | undefined {
+		return this.index.appends.get(owner);
 	}
 
 	gender(star: string, binary: string): string {
 		const style = this.#state?.variables.genderStyle ?? 'star';
 		return genderForm(star, binary, style);
-	}
-
-	#evaluate(cond: Condition, ctx: ConditionContext): boolean {
-		return evaluate(cond, ctx);
 	}
 
 	#fresh(): AppState {

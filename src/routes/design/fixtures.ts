@@ -2,7 +2,7 @@
  * Fixture content + state for the /design/ page. This is the ONLY place that knows the shape of
  * block-card props and the content format: when the content config format changes, update this file.
  *
- * Section ids are the real ones from content/*.yaml so that links in the rendered components (stepper,
+ * Section ids are the real ones from content/de/ so that links in the rendered components (stepper,
  * gap links) point to prerendered routes.
  */
 import { content } from '#lib/content.ts';
@@ -19,128 +19,99 @@ const DONE_SECTION = second.id;
 /** Card showcase: title shown above the card on the page + the block as the card component expects it. */
 export const cards: { title: string; block: Block }[] = [
 	{
-		title: 'Fixed, legal (badge), global-variable chip',
+		title: 'Required, legal (badge), global-variable chip',
 		block: {
 			id: 'fixed-legal',
-			type: 'fixed',
-			reason: 'legal',
+			required: 'legal',
 			label: 'Verpflichtend',
-			text: 'Die Organisation {{orgName}} hält die gesetzlichen Vorgaben ein. Zuständig ist {{responsibleRole}}.',
+			text: 'Die Organisation [Name der Organisation] hält die gesetzlichen Vorgaben ein. Zuständig ist [Rolle/Stelle].',
 			help: 'Hilfetext in einem aufklappbaren Bereich.\n\nEin zweiter Absatz.'
 		}
 	},
 	{
-		title: 'Fixed, recommended, inline inputs (text, select, url, textarea) and gap',
+		title: 'Required, recommended, inline inputs (select, text, url, long) and gap',
 		block: {
 			id: 'fixed-inputs',
-			type: 'fixed',
-			reason: 'recommended',
+			required: 'recommended',
 			label: 'Empfohlen',
-			text: 'Wir prüfen {{input:interval}} die Tools. Ansprechperson: {{input:person}}. Liste: {{input:url}}. {{input:note}}',
-			inputs: {
-				interval: {
-					type: 'select',
-					label: 'Rhythmus',
-					options: ['einmal pro Jahr', 'halbjährlich', 'vierteljährlich']
-				},
-				person: { type: 'text', label: 'Name', placeholder: 'Name der Person' },
-				url: { type: 'url', label: 'Link zur Tool-Liste', placeholder: 'https://' },
-				note: { type: 'textarea', label: 'Anmerkung' }
+			text: 'Wir prüfen [Rhythmus] die Tools. Ansprechperson: [Name]. Liste: [Link zur Tool-Liste]. [Anmerkung]',
+			fields: {
+				Rhythmus: ['einmal pro Jahr', 'halbjährlich', 'vierteljährlich'],
+				Name: { example: 'Name der Person' },
+				'Link zur Tool-Liste': { type: 'url', example: 'https://' },
+				Anmerkung: 'long'
 			}
 		}
 	},
 	{
-		title: 'Toggle on',
-		block: {
-			id: 'toggle-on',
-			type: 'toggle',
-			default: true,
-			text: 'Wir nutzen KI-Tools transparent.'
-		}
+		title: 'Optional text block, on',
+		block: { id: 'toggle-on', label: 'Transparenz', text: 'Wir nutzen KI-Tools transparent.' }
 	},
 	{
-		title: 'Toggle off',
+		title: 'Optional text block, off',
 		block: {
 			id: 'toggle-off',
-			type: 'toggle',
+			label: 'Tool-Liste',
 			default: false,
 			text: 'Wir veröffentlichen eine Tool-Liste.'
 		}
 	},
 	{
-		title: 'Toggle with nested child (parent off: child disabled)',
+		title: 'Text block with nested child (parent off: child disabled)',
 		block: {
 			id: 'toggle-parent',
-			type: 'toggle',
+			label: 'Schulungen',
 			default: false,
 			text: 'Wir führen Schulungen durch.',
-			children: [
-				{
-					id: 'toggle-child',
-					type: 'toggle',
-					default: true,
-					text: 'Die Schulung ist verpflichtend.'
-				}
-			]
+			children: [{ id: 'toggle-child', label: 'Pflicht', text: 'Die Schulung ist verpflichtend.' }]
 		}
 	},
 	{
-		title: 'Disabled by a condition, with reason',
+		title: 'Disabled by a condition (onlyIf), automatic reason',
 		block: {
 			id: 'toggle-condition',
-			type: 'toggle',
-			default: false,
+			label: 'Abhängiger Punkt',
 			text: 'Dieser Punkt hängt von einer anderen Auswahl ab.',
-			when: { selected: `${DEMO_SECTION}.never` },
-			whenFalse: 'disable',
-			whenReason: 'Nur verfügbar, wenn „Wir veröffentlichen eine Tool-Liste“ gewählt ist.'
+			onlyIf: `${DEMO_SECTION}.toggle-off`
 		}
 	},
 	{
-		title: 'One of (radio cards)',
+		title: 'Choose one (radio cards)',
 		block: {
 			id: 'one-of',
-			type: 'oneOf',
 			label: 'Eine Variante wählen',
+			choose: 'one',
 			default: 'a',
-			variants: [
-				{ id: 'a', text: 'Variante A: Alle Mitarbeitenden dürfen KI-Tools nutzen.' },
-				{ id: 'b', text: 'Variante B: Nur nach Freigabe durch {{responsibleRole}}.' },
-				{
-					id: 'c',
-					text: 'Variante C: Eine Frist von {{input:days}} Tagen.',
-					inputs: { days: { type: 'number', label: 'Tage' } }
-				}
+			options: [
+				{ id: 'a', label: 'Alle', text: 'Variante A: Alle Mitarbeitenden dürfen KI-Tools nutzen.' },
+				{ id: 'b', label: 'Freigabe', text: 'Variante B: Nur nach Freigabe durch [Rolle/Stelle].' },
+				{ id: 'c', label: 'Frist', text: 'Variante C: Eine Frist von [Tage] Tagen.' }
 			]
 		}
 	},
 	{
-		title: 'Any of (checkbox cards), min 2: out of range warning',
+		title: 'Choose many (checkbox cards)',
 		block: {
 			id: 'any-of',
-			type: 'anyOf',
 			label: 'Mehrere Varianten wählen',
-			min: 2,
-			max: 3,
+			choose: 'many',
 			default: ['a'],
-			variants: [
-				{ id: 'a', text: 'Erste Option.' },
-				{ id: 'b', text: 'Zweite Option.' },
-				{ id: 'c', text: 'Dritte Option.' }
+			options: [
+				{ id: 'a', label: 'Erste', text: 'Erste Option.' },
+				{ id: 'b', label: 'Zweite', text: 'Zweite Option.' },
+				{ id: 'c', label: 'Dritte', text: 'Dritte Option.' }
 			]
 		}
 	},
 	{
-		title: 'List with a custom entry and an append field',
+		title: 'Checkbox list with lead text, own entries and an addition field',
 		block: {
 			id: 'list',
-			type: 'list',
 			label: 'Liste',
-			text: 'Wir nutzen folgende Tools:{{append}}',
-			allowCustom: true,
-			customLabel: 'Weiteres Tool',
-			appendLabel: 'Ergänzung',
-			items: [
+			choose: 'many',
+			text: 'Wir nutzen folgende Tools:[+Ergänzung]',
+			allowCustom: 'Weiteres Tool',
+			options: [
 				{ id: 'a', text: 'Textgenerator' },
 				{ id: 'b', text: 'Übersetzer' }
 			]
@@ -153,9 +124,9 @@ const config: ContentConfig = {
 		id: 'design-fixture',
 		version: '1.0.0',
 		locale: 'de',
-		documentTitle: 'Leitlinie {{orgName}}',
+		documentTitle: 'Leitlinie [Name der Organisation]',
 		disclaimer: 'Hinweis: Entwurf, keine Rechtsberatung.',
-		footerNote: 'Erstellt mit dem KI-Leitlinien-Generator, Version {{version}}'
+		footerNote: 'Erstellt mit dem KI-Leitlinien-Generator, Version [Version]'
 	},
 	variables: [
 		{
@@ -163,14 +134,14 @@ const config: ContentConfig = {
 			label: 'Name der Organisation',
 			type: 'text',
 			required: true,
-			gapLabel: 'Name der Organisation'
+			placeholder: 'Name der Organisation'
 		},
 		{
 			id: 'responsibleRole',
 			label: 'Zuständige Stelle',
 			type: 'text',
 			required: true,
-			gapLabel: 'Rolle/Stelle'
+			placeholder: 'Rolle/Stelle'
 		}
 	],
 	sections: [
@@ -178,14 +149,16 @@ const config: ContentConfig = {
 			id: DEMO_SECTION,
 			title: 'Beispiel-Abschnitt',
 			navTitle: 'Beispiel',
-			intro: 'Einleitung mit {{orgName}}.',
+			intro: 'Einleitung mit [Name der Organisation].',
 			blocks: cards.map((c) => c.block)
 		},
 		{
 			id: DONE_SECTION,
 			title: 'Fertiger Abschnitt',
 			navTitle: 'Fertig',
-			blocks: [{ id: 'plain', type: 'fixed', reason: 'recommended', text: 'Ein Satz ohne Lücken.' }]
+			blocks: [
+				{ id: 'plain', label: 'Satz', required: 'recommended', text: 'Ein Satz ohne Lücken.' }
+			]
 		}
 	],
 	links: [],

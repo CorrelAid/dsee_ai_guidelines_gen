@@ -16,7 +16,6 @@
 		"regeln.pruefung-detail": false,
 		"regeln.kanal": [],
 		"regeln.optional": false,
-		"regeln.optional-zwei": false,
 		"regeln.frei-doku": false,
 		"datenschutz.avv": false,
 		"datenschutz.beispiele": [],
@@ -25,7 +24,7 @@
 		"bildung.format": "online",
 		"bildung.themen": [],
 		"bildung.binaer-hinweis": false,
-		"bildung.monatlich": false,
+		"bildung.nord": false,
 		"bildung.material": []
 	},
 	"inputs": {},

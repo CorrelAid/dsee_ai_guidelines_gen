@@ -1,29 +1,32 @@
-<!-- list block: lead text, a checkbox per item, optional custom entries ("Eintrag hinzufügen"). -->
+<!--
+  Choice block (choose: many) as a compact checkbox list: optional lead text, a checkbox per option,
+  own entries („Eintrag hinzufügen“) when `allowCustom` is set.
+-->
 <script lang="ts">
-	import type { Block } from '#lib/schema/content.ts';
+	import type { ChoiceBlock } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
-	import { blockKey, variantKey } from '#lib/state/keys.ts';
-	import { inConfigOrder, listValue } from '#lib/state/selection.ts';
+	import { blockKey, optionKey } from '#lib/state/keys.ts';
+	import { chosenIds, inConfigOrder } from '#lib/state/selection.ts';
 	import { t } from '#lib/ui.ts';
+	import BlockCard from './BlockCard.svelte';
 	import CardText from './CardText.svelte';
 
 	let {
 		section,
 		block,
 		disabled = false
-	}: { section: string; block: Block; disabled?: boolean } = $props();
+	}: { section: string; block: ChoiceBlock; disabled?: boolean } = $props();
 	const app = useApp();
 	const key = $derived(blockKey(section, block.id));
-	const items = $derived(block.items ?? []);
-	const selected = $derived(listValue(app.state, key, block));
+	const selected = $derived(chosenIds(app.state, key, block));
 	const custom = $derived(app.state.customItems[key] ?? []);
 	const rich = $derived(app.content.rich[key]);
-	const customLabel = $derived(block.customLabel ?? t('list.custom'));
+	const customLabel = $derived(block.allowCustom ?? t('list.custom'));
 	let draft = $state('');
 
 	function toggle(id: string, on: boolean) {
 		const next = on ? [...selected, id] : selected.filter((x) => x !== id);
-		app.state.selections[key] = inConfigOrder(next, items);
+		app.state.selections[key] = inConfigOrder(next, block.options);
 	}
 
 	function add() {
@@ -43,24 +46,29 @@
 </script>
 
 <fieldset class="list" {disabled}>
-	<legend>{block.label ?? t('list.legend')}</legend>
+	<legend>{block.label}</legend>
 	{#if rich?.length}
-		<CardText {rich} owner={key} inputs={block.inputs} appendKey={key} />
+		<CardText {rich} owner={key} inputs={app.inputsOf(key)} appendKey={key} />
 	{/if}
 	<ul>
-		{#each items as item (item.id)}
-			{@const ikey = variantKey(section, block.id, item.id)}
+		{#each block.options as option (option.id)}
+			{@const okey = optionKey(section, block.id, option.id)}
+			{@const on = selected.includes(option.id)}
 			<li>
 				<input
 					type="checkbox"
-					id="c-{ikey}"
-					checked={selected.includes(item.id)}
-					onchange={(e) => toggle(item.id, e.currentTarget.checked)}
+					id="c-{okey}"
+					checked={on}
+					onchange={(e) => toggle(option.id, e.currentTarget.checked)}
 				/>
-				<label for="c-{ikey}"
-					><CardText rich={app.content.rich[ikey]} owner={ikey} phrasing /></label
+				<label for="c-{okey}"
+					>{#if option.label}<strong>{option.label}:</strong>
+					{/if}<CardText rich={app.content.rich[okey]} owner={okey} phrasing /></label
 				>
 			</li>
+			{#each option.children ?? [] as child (child.id)}
+				<li><BlockCard {section} block={child} parentDisabled={disabled || !on} /></li>
+			{/each}
 		{/each}
 		{#each custom as entry, i (i)}
 			<li class="custom">
@@ -79,7 +87,7 @@
 			</li>
 		{/each}
 	</ul>
-	{#if block.allowCustom}
+	{#if block.allowCustom !== undefined}
 		<div class="add">
 			<label for="add-{key}">{customLabel}</label>
 			<div class="add-row">

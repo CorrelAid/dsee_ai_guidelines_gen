@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../content-section.schema.json
+# ---------------------------------------------------------------- Governance
+id: governance
+title: Governance und Verantwortlichkeiten
+navTitle: Governance
+blocks:
+  # fix: „für die Nutzung von Inhalten, die mithilfe eines KI-Tools generiert wurden“
+  - id: verantwortung
+    label: Verantwortung für generierte Inhalte
+    text: >-
+      Die Verantwortung für die Nutzung von Inhalten (z. B. Bild, Text oder Code), die mithilfe
+      eines KI-Tools generiert wurden, übernehmen immer die jeweiligen
+      {Nutzer*innen|Nutzerinnen und Nutzer}. Dazu gehört, die generierten Inhalte auf
+      Auffälligkeiten oder Fehler zu prüfen, auch wenn sie plausibel erscheinen.
+  # fix: fettes Komma entfernt (G11); Kompositum binär umformuliert (G12)
+  - id: hochrisiko
+    label: Keine hochriskanten Entscheidungen
+    text: >-
+      Wir lassen generative KI keine hochriskanten Entscheidungen (z. B. Leistungsbewertung,
+      {Bewerber*innen-Auswahl|Auswahl von Bewerberinnen und Bewerbern}) treffen und
+      kontrollieren Vorschläge und Texte aktiv, bevor wir ihnen folgen.
+  # TODO default
+  - id: agentisch
+    choose: one
+    label: Agentische KI-Funktionen
+    default: mit-freigabe
+    options:
+      # fix: Einschub mit Gedankenstrich geschlossen („… ansprechen –“)
+      - id: mit-freigabe
+        label: Nur nach Klärung nutzen
+        text: >-
+          Bei agentischen KI-Funktionen, die eigenständig Aktionen ausführen – etwa Dateien
+          anlegen, E-Mails selbstständig versenden oder externe Dienste ansprechen –, sind wir
+          besonders aufmerksam. Wir aktivieren solche Funktionen **nur**, nachdem wir die Abläufe
+          und Zugriffsrechte vorab mit [Rolle/Stelle] geklärt und ausreichende
+          Qualitätsstandards implementiert haben.
+      # fix: Einschub mit Gedankenstrich geschlossen („… ansprechen –“)
+      - id: keine
+        label: Nicht nutzen
+        text: >-
+          Agentische KI-Funktionen, die eigenständig Aktionen ausführen – etwa Dateien anlegen,
+          E-Mails selbstständig versenden oder externe Dienste ansprechen –, nutzen wir
+          **nicht**.

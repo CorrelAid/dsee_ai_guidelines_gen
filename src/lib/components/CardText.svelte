@@ -1,7 +1,7 @@
 <!--
   Full text of a config block/variant/item (RichText from content.rich) for the form cards.
   Inputs appear inline at their token, global variables as chips linking to /setup,
-  gender tokens follow the chosen style, {{append}} shows the user's addition if filled.
+  gender tokens follow the chosen style, [+Label] shows the user's addition if filled.
 -->
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve -- external links from the config; internal hrefs come from resolve() */
@@ -15,10 +15,10 @@
 
 	interface Props {
 		rich: RichText | undefined;
-		/** "section.block" or "section.block.variant": owner of local inputs */
+		/** "section.block" or "section.block.option": owner of local inputs */
 		owner?: string;
 		inputs?: Record<string, Input>;
-		/** state.appends key ("section.block") */
+		/** state.appends key (owner of the [+Label] addition) */
 		appendKey?: string;
 		disabled?: boolean;
 		onfill?: () => void;
@@ -42,7 +42,7 @@
 		if (name === 'version') return { text: app.content.config.meta.version, empty: false };
 		const raw = app.state.variables[name] ?? '';
 		const def = variables.find((v) => v.id === name);
-		if (raw.trim() === '') return { text: def?.gapLabel ?? def?.label ?? name, empty: true };
+		if (raw.trim() === '') return { text: def?.placeholder ?? def?.label ?? name, empty: true };
 		if (def?.type === 'date') return { text: displayDate(raw), empty: false };
 		return { text: raw, empty: false };
 	}

@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../content-meta.schema.json
+# KI-Leitlinien-Generator – Inhalte (Deutsch): Metadaten, Fragen vorab, Links, Startseite.
+# Die Abschnitte stehen in 01-….yaml bis 07-….yaml (Reihenfolge = Dateiname).
+# Anleitung: docs/content-editing.md
+# Kommentar-Marker (Übersicht in docs/content-review.md):
+#   # fix: <was>        Wortlaut gegenüber der Quelle korrigiert
+#   # legal-review      vor 1.0.0 rechtlich prüfen lassen
+#   # TODO default      Quelle nennt keinen Default; erste Variante gewählt (G7)
+# Global (nicht einzeln markiert): „z.B.“ → „z. B.“, gerade Anführungszeichen → „…“,
+# alle gegenderten Personenbezeichnungen als Gender-Platzhalter {…*innen|…} (G12).
+meta:
+  id: ki-leitlinien
+  version: 0.10.0
+  locale: de
+  documentTitle: 'Leitlinie zur Nutzung generativer KI – [Name der Organisation]'
+  disclaimer: >-
+    Diese Leitlinie ist ein mit dem KI-Leitlinien-Generator erstellter Entwurf und keine
+    Rechtsberatung. Sie sollte gemeinsam im Team weiterentwickelt und bei rechtlichen Fragen
+    fachkundig geprüft werden.
+  footerNote: 'Erstellt mit dem KI-Leitlinien-Generator von CorrelAid, Version [Version]'
+
+# Fragen vorab. `placeholder` = Platzhalter in Texten, z. B. „[Rolle/Stelle]“.
+variables:
+  - id: orgName
+    label: Name der Organisation
+    type: text
+    required: true
+    placeholder: Name der Organisation
+  - id: responsibleRole
+    label: Welche Rolle/Stelle ist für Entscheidungen im Bereich KI zuständig?
+    type: text
+    required: true
+    example: z. B. Geschäftsführung, KI-Beauftragte
+    placeholder: Rolle/Stelle
+  - id: genderStyle
+    label: Wie soll in der Leitlinie gegendert werden?
+    type: radio
+    default: star
+    options:
+      - { value: star, label: 'Sternchen (Partner*innen)' }
+      - { value: colon, label: 'Doppelpunkt (Partner:innen)' }
+      - { value: binary, label: 'Binär (Partnerinnen und Partner)' }
+  - id: date
+    label: Tag der Erstellung / letzten Aktualisierung
+    type: date
+    default: today
+    placeholder: Datum
+
+# Quellen / weiterführende Links (G9: Labels bereinigt, doppeltes „Link zum Tool“ entfernt)
+links:
+  - title: 'IdeeQuadrat: Wie Du wirksame KI-Leitlinien in Teams und Organisationen der Sozialwirtschaft erarbeiten kannst'
+    url: https://www.ideequadrat.org/ki-leitlinien-sozialwirtschaft-erarbeiten/
+    group: Leitlinien erarbeiten
+    description: Anleitung für den Prozess, KI-Leitlinien gemeinsam im Team zu entwickeln.
+  - title: 'Civic Data Lab: Verantwortungsvoller Umgang mit Generativer KI'
+    url: https://civic-data.de/app/uploads/Microsoft-Word-Verantwortungsvoller-Umgang-mit-Generativer-KI-2_ag_mm.docx.pdf
+    group: Leitlinien erarbeiten
+    description: Handreichung (PDF) mit Hinweisen, worauf ihr bei KI-Leitlinien achten solltet.
+  - title: 'Julia Junge: Leitlinien für die Nutzung von KI in Vereinen'
+    url: https://docs.google.com/document/d/1WuK-fkFH-2zfwBRAgu5Rr0zVJIcVAyXBpGX7HQlnG_s/edit?tab=t.0
+    group: Leitlinien anderer Organisationen
+    description: Leitlinien, Version 5 (Mai 2026), als Google-Dokument.
+  - title: 'Aktivoli-Landesnetzwerk Hamburg e. V.: Leitlinien für die Nutzung von KI'
+    url: https://docs.google.com/document/d/1bOZUVSTsLGx3nmxIukQj1gK95zl_mj6c/edit
+    group: Leitlinien anderer Organisationen
+    description: Vorschlag für eine KI-Richtlinie, als Google-Dokument.
+  - title: KI-Richtlinie der Kinderturnstiftung Niedersachsen
+    url: https://www.kinderturnstiftung-nds.de/ki-richtlinie
+    group: Leitlinien anderer Organisationen
+  - title: KI-Leitlinien von Swissfundraising
+    url: https://swissfundraising.org/de/organisation/ki-leitlinien/
+    group: Leitlinien anderer Organisationen
+  - title: 'D64: Code of Conduct „Demokratische KI“'
+    url: https://demokratische-ki.de/code-of-conduct/
+    group: Code of Conduct
+  - title: 'D64-Whitepaper: Freiheit als zentraler Wert für den Einsatz von KI in der Zivilgesellschaft'
+    url: https://d-64.org/wp-content/uploads/2024/12/20241211_Whitepaper_KI_Freiheit.pdf
+    group: Code of Conduct
+    description: Whitepaper zum Code of Conduct „Demokratische KI“ (PDF).
+  - title: 'D64-Whitepaper: KI und Gerechtigkeit – vier Thesen für die Zivilgesellschaft'
+    url: https://demokratische-ki.de/wp-content/uploads/2025/05/2025-05-15-White-Paper_Gerechtigkeit.pdf
+    group: Code of Conduct
+    description: Whitepaper zum Code of Conduct „Demokratische KI“ (PDF).
+  - title: 'D64-Whitepaper: Solidarische Praxis entlang der Nutzung von KI verankern'
+    url: https://demokratische-ki.de/wp-content/uploads/2025/12/2025-12-KI-und-Solidaritaet-White-Paper.pdf
+    group: Code of Conduct
+    description: Whitepaper zum Code of Conduct „Demokratische KI“ (PDF).
+  - title: 'Stiftung Bürgermut: Code of Conduct Künstliche Intelligenz'
+    url: https://buergermut.de/wp-content/uploads/2025/09/KI-Code-of-Conduct.docx.pdf
+    group: Code of Conduct
+    description: PDF
+  - title: 'Uni Bamberg: KI-Policy-Generator für Lehrveranstaltungen'
+    url: https://ki-policy.org/v3/
+    group: Werkzeuge
+    description: Generator für KI-Regeln in der Hochschullehre.
+  - title: 'Civic Data Lab: Anonymisierung – Grundwissen'
+    url: https://civic-data.de/machen/werkstattboxen/anonymisierung/grundwissen/
+    group: Datenschutz & Anonymisierung
+    description: Mehr zu Datenschutz.
+  - title: 'Civic Data Lab: Anonymisierung – Praxisanleitung'
+    url: https://civic-data.de/machen/werkstattboxen/anonymisierung/praxisanleitung/
+    group: Datenschutz & Anonymisierung
+    description: Mehr zu Anonymisierung.
+
+ui:
+  # fix: „als PDF“ → „als PDF oder Word-Dokument“ (G8)
+  intro: |
+    Willkommen beim Generator für KI-Leitlinien von CorrelAid!
+
+    Eure gemeinnützige Organisation möchte Regelungen für die Nutzung von generativen KI-Tools festlegen, weiß aber noch nicht genau, was hierbei wichtig ist? Dann seid ihr hier genau richtig. Dieser Generator bietet euch einen ersten Entwurf für eine solche Leitlinie, den ihr als Basis verwenden könnt.
+
+    Wir empfehlen euch, die Leitlinien gemeinsam mit eurem Team, Angestellten oder Ehrenamtlichen zu entwickeln, die in eurer Organisation KI nutzen oder nutzen möchten.
+
+    Ideen, wie ein solcher Prozess aussehen kann und was ihr beachten solltet, findet ihr z. B. hier:
+
+    - [IdeeQuadrat: Wie Du wirksame KI-Leitlinien in Teams und Organisationen der Sozialwirtschaft erarbeiten kannst](https://www.ideequadrat.org/ki-leitlinien-sozialwirtschaft-erarbeiten/)
+    - [Civic Data Lab: Verantwortungsvoller Umgang mit Generativer KI](https://civic-data.de/app/uploads/Microsoft-Word-Verantwortungsvoller-Umgang-mit-Generativer-KI-2_ag_mm.docx.pdf)
+
+    **Und so funktioniert es:** Beantwortet zunächst die Fragen vorab und klickt euch dann durch die einzelnen Themenbereiche. Hier könnt ihr einzelne Textbausteine, die in euren Leitlinien enthalten sein sollen, an- und abwählen. Bei manchen Bausteinen könnt ihr euch für eine von mehreren Varianten entscheiden. Einige Bausteine haben wir euch vorgegeben, weil sie Aspekte enthalten, die rechtlich verpflichtend sind oder die wir euch dringend empfehlen. Am Ende erhaltet ihr euren Entwurf für eine Leitlinie als PDF oder Word-Dokument.
+
+    Werft auch gerne einen Blick auf die weiterführenden Links am Ende. Dort seht ihr, welche KI-Leitlinien es schon gibt, die uns auch teilweise zu den Textbausteinen inspiriert haben.
+
+    Dieser Generator wurde entwickelt im Rahmen des Projekts „KI im Engagement“, gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt.

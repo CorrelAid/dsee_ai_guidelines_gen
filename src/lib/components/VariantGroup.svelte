@@ -1,10 +1,14 @@
-<!-- oneOf (radio cards) / anyOf (checkbox cards) in a fieldset; variant children nested below. -->
+<!--
+  Choice block: radio cards (choose: one) or checkbox cards (choose: many) in a fieldset,
+  optional lead text above, option children nested below each option.
+-->
 <script lang="ts">
-	import type { Block, Variant } from '#lib/schema/content.ts';
+	import type { ChoiceBlock, ChoiceOption } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
-	import { anchor, blockKey, richHas, variantKey } from '#lib/state/keys.ts';
-	import { anyOfValue, inConfigOrder, oneOfValue } from '#lib/state/selection.ts';
+	import { anchor, blockKey, optionKey, richHas } from '#lib/state/keys.ts';
+	import { chosenIds, inConfigOrder } from '#lib/state/selection.ts';
 	import { t } from '#lib/ui.ts';
+	import AppendField from './AppendField.svelte';
 	import BlockCard from './BlockCard.svelte';
 	import CardText from './CardText.svelte';
 	import HelpDetails from './HelpDetails.svelte';
@@ -13,93 +17,78 @@
 		section,
 		block,
 		disabled = false
-	}: { section: string; block: Block; disabled?: boolean } = $props();
+	}: { section: string; block: ChoiceBlock; disabled?: boolean } = $props();
 	const app = useApp();
 	const key = $derived(blockKey(section, block.id));
-	const multi = $derived(block.type === 'anyOf');
-	const variants = $derived(block.variants ?? []);
-	const selected = $derived(
-		multi
-			? anyOfValue(app.state, key, block)
-			: [oneOfValue(app.state, key, block)].filter((v): v is string => v !== null)
-	);
+	const multi = $derived(block.choose === 'many');
+	const selected = $derived(chosenIds(app.state, key, block));
+	const lead = $derived(app.content.rich[key]);
 
-	const hint = $derived.by(() => {
-		const { min, max } = block;
-		if (!multi || (min === undefined && max === undefined)) return null;
-		if (min !== undefined && max !== undefined) return t('anyOf.range', { min, max });
-		return min !== undefined ? t('anyOf.min', { min }) : t('anyOf.max', { max: max! });
-	});
-	const outOfRange = $derived(
-		multi &&
-			((block.min !== undefined && selected.length < block.min) ||
-				(block.max !== undefined && selected.length > block.max))
-	);
-
-	function choose(v: Variant, on: boolean) {
+	function choose(o: ChoiceOption, on: boolean) {
 		if (!multi) {
-			if (on) app.state.selections[key] = v.id;
+			if (on) app.state.selections[key] = o.id;
 			return;
 		}
-		const next = on ? [...selected, v.id] : selected.filter((id) => id !== v.id);
-		app.state.selections[key] = inConfigOrder(next, variants);
+		const next = on ? [...selected, o.id] : selected.filter((id) => id !== o.id);
+		app.state.selections[key] = inConfigOrder(next, block.options);
 	}
 </script>
 
 <fieldset class="group" {disabled}>
 	<legend>
-		{#if block.label}<span class="title">{block.label}</span>{/if}
+		<span class="title">{block.label}</span>
 		<span class="sub">{t(multi ? 'anyOf.legend' : 'oneOf.legend')}</span>
 	</legend>
-	{#if hint}
-		<p class="hint" class:warn={outOfRange} role="status">
-			{hint}
-			{#if outOfRange}{t('anyOf.outOfRange', { count: selected.length })}{/if}
-		</p>
+	{#if lead?.length}
+		<CardText rich={lead} owner={key} inputs={app.inputsOf(key)} appendKey={key} {disabled} />
 	{/if}
 
-	{#each variants as v (v.id)}
-		{@const vkey = variantKey(section, block.id, v.id)}
-		{@const rich = app.content.rich[vkey]}
-		{@const isOn = selected.includes(v.id)}
-		{@const cid = `c-${vkey}`}
-		{@const tid = `t-${vkey}`}
+	{#each block.options as o (o.id)}
+		{@const okey = optionKey(section, block.id, o.id)}
+		{@const rich = app.content.rich[okey]}
+		{@const isOn = selected.includes(o.id)}
+		{@const cid = `c-${okey}`}
+		{@const tid = `t-${okey}`}
 		{@const hasInputs = richHas(rich, 'input')}
-		<div class="option" class:on={isOn} id={anchor.block(vkey)}>
+		{@const appendLabel = app.appendLabel(okey)}
+		<div class="option" class:on={isOn} id={anchor.block(okey)}>
 			<div class="row">
 				<input
 					type={multi ? 'checkbox' : 'radio'}
 					id={cid}
 					name={key}
-					value={v.id}
+					value={o.id}
 					checked={isOn}
-					aria-labelledby={v.label ? undefined : hasInputs ? tid : undefined}
-					aria-describedby={v.label && hasInputs ? tid : undefined}
-					onchange={(e) => choose(v, e.currentTarget.checked)}
+					aria-labelledby={o.label ? undefined : hasInputs ? tid : undefined}
+					aria-describedby={o.label && hasInputs ? tid : undefined}
+					onchange={(e) => choose(o, e.currentTarget.checked)}
 				/>
 				<div class="body">
-					{#if v.label}<label for={cid} class="title">{v.label}</label>{/if}
+					{#if o.label}<label for={cid} class="title">{o.label}</label>{/if}
 					{#if hasInputs}
 						<div id={tid}>
 							<CardText
 								{rich}
-								owner={vkey}
-								inputs={v.inputs}
-								appendKey={key}
-								onfill={() => choose(v, true)}
+								owner={okey}
+								inputs={app.inputsOf(okey)}
+								appendKey={okey}
+								onfill={() => choose(o, true)}
 							/>
 						</div>
 					{:else}
 						<label id={tid} for={cid} class="text">
-							<CardText {rich} owner={vkey} appendKey={key} phrasing />
+							<CardText {rich} owner={okey} appendKey={okey} phrasing />
 						</label>
 					{/if}
-					{#if v.help}<HelpDetails text={v.help} />{/if}
+					{#if appendLabel !== undefined}
+						<AppendField appendKey={okey} label={appendLabel} {disabled} />
+					{/if}
+					{#if o.help}<HelpDetails text={o.help} />{/if}
 				</div>
 			</div>
-			{#if v.children?.length}
+			{#if o.children?.length}
 				<div class="children">
-					{#each v.children as child (child.id)}
+					{#each o.children as child (child.id)}
 						<BlockCard {section} block={child} parentDisabled={disabled || !isOn} />
 					{/each}
 				</div>
@@ -127,15 +116,6 @@
 	.sub {
 		font-size: var(--font-size-sm);
 		color: var(--color-muted);
-	}
-	.hint {
-		margin: 0 0 var(--spacing-sm);
-		font-size: var(--font-size-sm);
-		color: var(--color-muted);
-	}
-	.hint.warn {
-		color: var(--color-warning);
-		font-weight: 600;
 	}
 	.option {
 		border: var(--control-border-width) solid var(--color-border);

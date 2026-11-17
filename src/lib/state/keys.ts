@@ -7,9 +7,9 @@ import type { Block, ContentConfig } from '#lib/schema/content.ts';
 import type { RichText, RtInline } from '#lib/model.ts';
 
 export const blockKey = (section: string, block: string) => `${section}.${block}`;
-export const variantKey = (section: string, block: string, variant: string) =>
-	`${section}.${block}.${variant}`;
-/** owner = "section.block" or "section.block.variant" */
+export const optionKey = (section: string, block: string, option: string) =>
+	`${section}.${block}.${option}`;
+/** owner = "section.block" or "section.block.option" */
 export const inputKey = (owner: string, input: string) => `${owner}.${input}`;
 
 /** DOM ids used as scroll / gap-link targets. */
@@ -25,28 +25,22 @@ export interface IndexedBlock {
 	block: Block;
 	/** parent block key, or null for top-level blocks */
 	parent: string | null;
-	/** variant id when the block is a child of a variant */
-	parentVariant: string | null;
+	/** option id when the block is a child of an option */
+	parentOption: string | null;
 }
 
-/** "section.block" → block info, for every block incl. nested children. */
+/** "section.block" → block info, for every block incl. nested children (preview, focus tracking). */
 export function indexBlocks(config: ContentConfig): Map<string, IndexedBlock> {
 	const map = new Map<string, IndexedBlock>();
 	for (const s of config.sections) {
 		for (const { block, parent, subsection } of walkBlocks(s)) {
-			let parentKey: string | null = null;
-			let parentVariant: string | null = null;
-			if (parent) {
-				const [b, v] = parent.split('.');
-				parentKey = blockKey(s.id, b);
-				parentVariant = v ?? null;
-			}
+			const [b, o] = parent ? parent.split('.') : [null, null];
 			map.set(blockKey(s.id, block.id), {
 				section: s.id,
 				subsection,
 				block,
-				parent: parentKey,
-				parentVariant
+				parent: b ? blockKey(s.id, b) : null,
+				parentOption: o ?? null
 			});
 		}
 	}

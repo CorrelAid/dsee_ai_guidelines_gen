@@ -4,12 +4,14 @@
  * Runs at BUILD time (vite-plugins/content.ts), so `marked` never ships to the browser.
  * Only config text is parsed here. User input is never passed through this function (G1).
  *
- * Approach: mask every {{…}} token with a private-use placeholder, lex the Markdown subset with
- * marked, then expand placeholders inside text nodes. Masking keeps `*` inside gender tokens
- * (Partner*innen) away from the emphasis parser.
+ * Approach: mask every gender token {…|…} and placeholder [Label] / [+Label] with a private-use
+ * marker, lex the Markdown subset with marked, then expand the markers inside text nodes. Masking
+ * keeps `*` inside gender tokens (Partner*innen) away from the emphasis parser and `[…]` away from
+ * the link parser. `[text](url)` stays a Markdown link; `\[` is a literal bracket.
  */
 import { Lexer, type Token, type Tokens } from 'marked';
 import type { RichText, RtBlock, RtInline } from '#lib/model.ts';
+import { BUILTIN_PLACEHOLDERS, GENDER_RE, scanPlaceholders } from './placeholders.ts';
 
 export class TokenizeError extends Error {
 	constructor(
@@ -23,45 +25,59 @@ export class TokenizeError extends Error {
 	}
 }
 
-const OPEN = '';
-const CLOSE = '';
+const OPEN = '\uE000';
+const CLOSE = '\uE001';
 const MASK_RE = new RegExp(`${OPEN}(\\d+)${CLOSE}`, 'g');
-const TOKEN_RE = /\{\{([^{}]*)\}\}/g;
-const VAR_RE = /^[a-zA-Z][a-zA-Z0-9]*$/;
-const INPUT_RE = /^input:([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
-function parseToken(body: string, where: string, offset: number): RtInline {
-	const s = body.trim();
-	if (s === 'append') return { t: 'append' };
-	const input = INPUT_RE.exec(s);
-	if (input) return { t: 'input', id: input[1] };
-	if (s.startsWith('g:')) {
-		const parts = s.slice(2).split('|');
-		if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim())
+export function tokenize(
+	text: string,
+	where: string,
+	/** variable placeholder label → variable id (see variablePlaceholders) */
+	vars: Map<string, string> = new Map(Object.entries(BUILTIN_PLACEHOLDERS))
+): RichText {
+	const tokens: RtInline[] = [];
+	const offsets: number[] = [];
+	const mask = (node: RtInline, offset: number) => {
+		tokens.push(node);
+		offsets.push(offset);
+		return `${OPEN}${tokens.length - 1}${CLOSE}`;
+	};
+	let masked = text.replace(GENDER_RE, (_m, star: string, binary: string, offset: number) => {
+		if (!star.trim() || !binary.trim())
 			throw new TokenizeError(
 				where,
 				offset,
-				`gender token needs "{{g:star form|binary form}}", got "{{${body}}}"`
+				`gender token needs "{star form|binary form}", got "${_m}"`
 			);
-		const star = parts[0].trim();
 		if (!star.includes('*'))
-			throw new TokenizeError(where, offset, `gender token star form must contain "*": "${star}"`);
-		return { t: 'gender', star, binary: parts[1].trim() };
-	}
-	if (VAR_RE.test(s)) return { t: 'var', name: s };
-	throw new TokenizeError(where, offset, `unknown token "{{${body}}}"`);
-}
-
-export function tokenize(text: string, where: string): RichText {
-	const tokens: RtInline[] = [];
-	const offsets: number[] = [];
-	const masked = text.replace(TOKEN_RE, (_m, body: string, offset: number) => {
-		tokens.push(parseToken(body, where, offset));
-		offsets.push(offset);
-		return `${OPEN}${tokens.length - 1}${CLOSE}`;
+			throw new TokenizeError(
+				where,
+				offset,
+				`gender token: the first form must contain "*", e.g. {Partner*innen|Partnerinnen und Partner}; got "${_m}"`
+			);
+		return mask({ t: 'gender', star: star.trim(), binary: binary.trim() }, offset);
 	});
-	const stray = masked.search(/\{\{|\}\}/);
-	if (stray >= 0) throw new TokenizeError(where, -1, 'unbalanced "{{" or "}}"');
+	const stray = /(?<!\\)[{}]/.exec(masked);
+	if (stray)
+		throw new TokenizeError(
+			where,
+			-1,
+			`stray "${stray[0]}": gender tokens look like {Partner*innen|Partnerinnen und Partner}; write \\${stray[0]} for a literal brace`
+		);
+	const placeholders = scanPlaceholders(masked, vars);
+	let shift = 0;
+	for (const p of placeholders) {
+		const node: RtInline =
+			p.kind === 'append'
+				? { t: 'append' }
+				: p.kind === 'var'
+					? { t: 'var', name: p.id }
+					: { t: 'input', id: p.id };
+		const rep = mask(node, p.offset);
+		const at = p.offset + shift;
+		masked = masked.slice(0, at) + rep + masked.slice(at + p.raw.length);
+		shift += rep.length - p.raw.length;
+	}
 
 	const used = new Set<number>();
 

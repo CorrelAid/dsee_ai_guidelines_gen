@@ -1,72 +1,115 @@
 /** Owner: Stream B (engine). Signatures are CONTRACT. Pure functions, no browser APIs. */
-import type { Block, ContentConfig, Input } from '#lib/schema/content.ts';
+import {
+	isChoice,
+	type Block,
+	type ChoiceOption,
+	type ContentConfig,
+	type Field,
+	type Input
+} from '#lib/schema/content.ts';
 import { GenderStyleSchema, type AppState } from '#lib/schema/state.ts';
 import { walkBlocks } from '#lib/engine/compile.ts';
+import { scanPlaceholders, toInput, variablePlaceholders } from '#lib/engine/placeholders.ts';
 
-// ---------- config index (shared with resolve.ts) ----------
+// ---------- config index (shared with resolve.ts and the UI) ----------
 
 export interface BlockInfo {
 	/** "section.block" */
 	ref: string;
 	sectionId: string;
+	subsectionId: string | null;
 	/** null = top level of section/subsection; otherwise the parent block ref ("section.block") */
 	parentBlock: string | null;
-	/** set when the block is a child of a variant: the variant id */
-	parentVariant: string | null;
+	/** set when the block is a child of an option: the option id */
+	parentOption: string | null;
 	block: Block;
 }
 
 export interface ConfigIndex {
 	blocks: Map<string, BlockInfo>;
-	/** "section.block.input" | "section.block.variant.input" → input declaration */
+	/** "section.block.input" | "section.block.option.input" → input (derived from [Label] + fields) */
 	inputs: Map<string, Input>;
+	/** owner ref ("section.block" | "section.block.option") → its inputs by id, in text order */
+	inputsByOwner: Map<string, Record<string, Input>>;
+	/** owner ref → label of its [+Label] addition */
+	appends: Map<string, string>;
+	/** "section.block.option" → option */
+	options: Map<string, { block: BlockInfo; option: ChoiceOption }>;
 }
 
 const indexCache = new WeakMap<ContentConfig, ConfigIndex>();
 
-/** Block and input lookup tables for a config (cached per config object). */
+/** Block, option and input lookup tables for a config (cached per config object). */
 export function indexConfig(config: ContentConfig): ConfigIndex {
 	const cached = indexCache.get(config);
 	if (cached) return cached;
+	const vars = variablePlaceholders(config);
 	const blocks = new Map<string, BlockInfo>();
 	const inputs = new Map<string, Input>();
+	const inputsByOwner = new Map<string, Record<string, Input>>();
+	const appends = new Map<string, string>();
+	const options = new Map<string, { block: BlockInfo; option: ChoiceOption }>();
+
+	const scan = (
+		owner: string,
+		text: string | undefined,
+		fields: (Record<string, Field> | undefined)[]
+	) => {
+		if (text === undefined) return;
+		for (const p of scanPlaceholders(text, vars)) {
+			if (p.kind === 'append') appends.set(owner, p.label);
+			if (p.kind !== 'input') continue;
+			const field = fields.find((f) => f?.[p.label] !== undefined)?.[p.label];
+			const input = toInput(p.label, field);
+			inputs.set(`${owner}.${p.id}`, input);
+			const rec = inputsByOwner.get(owner) ?? {};
+			rec[p.id] = input;
+			inputsByOwner.set(owner, rec);
+		}
+	};
+
 	for (const section of config.sections) {
-		for (const { block, parent } of walkBlocks(section)) {
+		for (const { block, parent, subsection } of walkBlocks(section)) {
 			const ref = `${section.id}.${block.id}`;
-			const [pBlock, pVariant] = parent ? parent.split('.') : [null, null];
-			blocks.set(ref, {
+			const [pBlock, pOption] = parent ? parent.split('.') : [null, null];
+			const info: BlockInfo = {
 				ref,
 				sectionId: section.id,
+				subsectionId: subsection,
 				parentBlock: pBlock ? `${section.id}.${pBlock}` : null,
-				parentVariant: pVariant ?? null,
+				parentOption: pOption ?? null,
 				block
-			});
-			for (const [id, input] of Object.entries(block.inputs ?? {}))
-				inputs.set(`${ref}.${id}`, input);
-			for (const v of block.variants ?? [])
-				for (const [id, input] of Object.entries(v.inputs ?? {}))
-					inputs.set(`${ref}.${v.id}.${id}`, input);
+			};
+			blocks.set(ref, info);
+			scan(ref, block.text, [block.fields]);
+			if (isChoice(block))
+				for (const o of block.options) {
+					options.set(`${ref}.${o.id}`, { block: info, option: o });
+					scan(`${ref}.${o.id}`, o.text, [o.fields, block.fields]);
+				}
 		}
 	}
-	const index = { blocks, inputs };
+	const index = { blocks, inputs, inputsByOwner, appends, options };
 	indexCache.set(config, index);
 	return index;
 }
 
-/** Config default selection of a block; undefined for fixed blocks (never stored). */
+/** Config default selection of a block; undefined for required blocks (never stored). */
 export function defaultSelection(block: Block): boolean | string | string[] | undefined {
-	switch (block.type) {
-		case 'toggle':
-			return typeof block.default === 'boolean' ? block.default : false;
-		case 'oneOf':
-			return typeof block.default === 'string' ? block.default : block.variants?.[0]?.id;
-		case 'anyOf':
-			return Array.isArray(block.default) ? [...block.default] : [];
-		case 'list':
-			return (block.items ?? []).filter((it) => it.default !== false).map((it) => it.id);
-		default:
-			return undefined;
-	}
+	if (!isChoice(block)) return block.required ? undefined : block.default !== false;
+	if (block.choose === 'one')
+		return typeof block.default === 'string' ? block.default : block.options[0]?.id;
+	return Array.isArray(block.default) ? [...block.default] : [];
+}
+
+/** Readable name of a ref for messages: option label (or block label) / block label / variable label. */
+export function refLabel(config: ContentConfig, ref: string): string {
+	const index = indexConfig(config);
+	const opt = index.options.get(ref);
+	if (opt) return opt.option.label ?? opt.block.block.label;
+	const block = index.blocks.get(ref);
+	if (block) return block.block.label;
+	return config.variables.find((v) => v.id === ref)?.label ?? ref;
 }
 
 // ---------- defaults ----------
@@ -111,7 +154,7 @@ function blockDefaults(
 	}
 	for (const [path, input] of inputs) {
 		if (prefix && !path.startsWith(prefix)) continue;
-		if (input.default !== undefined) inputVals[path] = String(input.default);
+		if (input.default !== undefined) inputVals[path] = input.default;
 	}
 	return { selections, inputs: inputVals };
 }
@@ -182,7 +225,7 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 
 	const notices: string[] = [];
 	const state = defaultState(config, today);
-	const { blocks, inputs } = indexConfig(config);
+	const { blocks, inputs, appends } = indexConfig(config);
 
 	// version
 	let outdated = false;
@@ -261,34 +304,35 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 	const rawSel = renameKeys(raw.selections, 'selections');
 	for (const [ref, value] of Object.entries(rawSel)) {
 		const info = blocks.get(ref);
-		if (!info || info.block.type === 'fixed') {
+		const b = info?.block;
+		if (!b || (!isChoice(b) && b.required)) {
 			dropped(ref);
 			continue;
 		}
-		const b = info.block;
-		/** renamed variant/item id within this block, or null if it no longer exists here */
-		const childId = (id: string): string | null => {
+		if (!isChoice(b)) {
+			if (typeof value === 'boolean') state.selections[ref] = value;
+			else invalid(ref);
+			continue;
+		}
+		/** renamed option id within this block, or null if it no longer exists here */
+		const optionId = (id: string): string | null => {
 			const full = rename(`${ref}.${id}`);
 			if (!full.startsWith(`${ref}.`)) return null;
 			const rest = full.slice(ref.length + 1);
-			const ids = b.type === 'list' ? b.items?.map((i) => i.id) : b.variants?.map((v) => v.id);
-			return ids?.includes(rest) ? rest : null;
+			return b.options.some((o) => o.id === rest) ? rest : null;
 		};
-		if (b.type === 'toggle') {
-			if (typeof value === 'boolean') state.selections[ref] = value;
-			else invalid(ref);
-		} else if (b.type === 'oneOf') {
-			const id = typeof value === 'string' ? childId(value) : null;
+		if (b.choose === 'one') {
+			const id = typeof value === 'string' ? optionId(value) : null;
 			if (id) state.selections[ref] = id;
 			else invalid(ref);
 		} else if (Array.isArray(value)) {
 			const ids: string[] = [];
 			for (const x of value) {
-				const id = typeof x === 'string' ? childId(x) : null;
+				const id = typeof x === 'string' ? optionId(x) : null;
 				if (id === null) dropped(`${ref}.${String(x)}`);
 				else if (!ids.includes(id)) ids.push(id);
 			}
-			state.selections[ref] = ids;
+			state.selections[ref] = b.options.filter((o) => ids.includes(o.id)).map((o) => o.id);
 		} else invalid(ref);
 	}
 
@@ -299,23 +343,22 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 			dropped(path);
 			continue;
 		}
-		const str = typeof value === 'number' ? String(value) : value;
 		if (
-			typeof str !== 'string' ||
-			(def.type === 'select' && str !== '' && !def.options?.includes(str))
+			typeof value !== 'string' ||
+			(def.type === 'select' && value !== '' && !def.options?.includes(value))
 		)
 			invalid(path);
-		else state.inputs[path] = str;
+		else state.inputs[path] = value;
 	}
 
-	// custom list entries
+	// own entries of choice blocks
 	for (const [ref, value] of Object.entries(renameKeys(raw.customItems, 'customItems'))) {
 		const b = blocks.get(ref)?.block;
 		if (!b) {
 			dropped(ref);
 			continue;
 		}
-		if (b.type !== 'list' || !b.allowCustom) {
+		if (!isChoice(b) || b.allowCustom === undefined) {
 			notices.push(`Eigene Einträge sind bei „${ref}“ nicht mehr möglich und wurden entfernt.`);
 			continue;
 		}
@@ -328,9 +371,9 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 		state.customItems[ref] = entries;
 	}
 
-	// appends
+	// appends ([+Label])
 	for (const [ref, value] of Object.entries(renameKeys(raw.appends, 'appends'))) {
-		if (!blocks.has(ref)) dropped(ref);
+		if (!appends.has(ref)) dropped(ref);
 		else if (typeof value !== 'string') invalid(ref);
 		else state.appends[ref] = value;
 	}
