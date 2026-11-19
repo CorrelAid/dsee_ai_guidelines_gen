@@ -271,9 +271,12 @@
 		min-height: 100vh;
 		min-height: 100dvh;
 	}
+	/* in the flex column, centred .wrap boxes would shrink to their content: keep them full width */
+	.page > .wrap {
+		width: 100%;
+	}
 	.page > .layout {
 		flex: 1 0 auto;
-		width: 100%;
 	}
 	@media (max-width: 768px) {
 		.header-row {

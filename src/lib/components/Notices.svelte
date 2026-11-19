@@ -31,7 +31,7 @@
 	.notice {
 		display: flex;
 		gap: var(--spacing-md);
-		align-items: flex-start;
+		align-items: center;
 		justify-content: space-between;
 		padding: var(--spacing-sm) var(--spacing-md);
 		border-radius: var(--radius-md);

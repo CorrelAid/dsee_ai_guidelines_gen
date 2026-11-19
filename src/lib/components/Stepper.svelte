@@ -54,8 +54,6 @@
 	.stepper {
 		/* positioned, so .sr-only children don't widen the page */
 		position: relative;
-		overflow-x: auto;
-		-webkit-overflow-scrolling: touch;
 	}
 	ol {
 		list-style: none;
@@ -123,9 +121,7 @@
 		font-weight: 700;
 	}
 	@media (max-width: 768px) {
-		ol {
-			flex-wrap: nowrap;
-		}
+		/* steps wrap onto several rows instead of a horizontal scroller */
 		/* icon-only on narrow screens; the accessible name stays „Start“ */
 		.start .label {
 			position: absolute;
