@@ -28,7 +28,7 @@ describe('renderDocx', () => {
 		expect(xml).toContain('<w:pStyle w:val="Heading1"/>');
 		expect(xml).toContain('<w:pStyle w:val="Heading2"/>');
 		expect(xml).toContain('<w:pStyle w:val="Heading3"/>');
-		expect(xml).toMatch(/<w:highlight w:val="yellow"\/>/);
+		expect(xml).toMatch(/<w:shd [^>]*w:fill="FFECB3"/);
 		expect(xml).toMatch(/<w:numPr><w:ilvl w:val="1"\/>/); // nested list
 		expect(text).toContain('2.1\tAuswahl von KI-Tools');
 

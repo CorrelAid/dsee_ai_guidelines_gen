@@ -9,12 +9,12 @@ fonts:
   lineHeight: 1.45
   hyphenate: true # ignored by renderers without hyphenation
 colors:
-  # CorrelAid palette (tokens/correlaid.json): gray.dark-ish text, gray.muted, primary, gray.border, tertiary
+  # CorrelAid palette (tokens/correlaid.json): gray.dark-ish text, gray.muted, primary, gray.border, tertiary (gap: amber, = tokens/app.json color.warning-bg; green means done)
   text: '#1f2937'
   muted: '#374151'
   primary: '#00468a'
   rule: '#e5e7eb'
-  gap: '#c4e38a' # highlight for unfilled placeholders
+  gap: '#ffecb3' # highlight for unfilled placeholders (amber)
 headings:
   numbering: '1.1' # "1.", "1.1" or none
   h1: { size: 20pt, color: primary, spaceBefore: 0, spaceAfter: 8pt }
@@ -38,4 +38,4 @@ metadata:
 docx:
   fallbackFont: Arial
   useBuiltInHeadingStyles: true
-  highlightGaps: yellow
+  highlightGaps: gap # 'gap' = run shading in colors.gap (exact hex); or a Word highlight name (yellow, ...)

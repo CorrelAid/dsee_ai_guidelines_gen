@@ -60,7 +60,7 @@
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
 		border: var(--control-border-width) solid var(--color-border);
-		border-left: var(--border-accent-width-md) solid var(--color-gap);
+		border-left: var(--border-accent-width-md) solid var(--color-warning-border);
 	}
 	li.conflict,
 	li.minmax {
