@@ -28,10 +28,22 @@
 		<p>{t('settings.intro')}</p>
 	{/if}
 	<div class="actions">
-		<button type="button" class="secondary" onclick={exportFile}>{t('settings.export')}</button>
+		<button type="button" class="secondary" aria-label={t('settings.export')} onclick={exportFile}
+			><span class="full">{t('settings.export')}</span><span class="short" aria-hidden="true"
+				>{t('settings.exportShort')}</span
+			></button
+		>
 		<label class="button secondary file" for="import-{id}">
-			{t('settings.import')}
-			<input id="import-{id}" type="file" accept="application/json,.json" onchange={importFile} />
+			<span class="full">{t('settings.import')}</span><span class="short" aria-hidden="true"
+				>{t('settings.importShort')}</span
+			>
+			<input
+				id="import-{id}"
+				type="file"
+				accept="application/json,.json"
+				aria-label={t('settings.import')}
+				onchange={importFile}
+			/>
 		</label>
 	</div>
 </div>
@@ -58,5 +70,17 @@
 	}
 	h2 {
 		font-size: var(--font-size-lg);
+	}
+	.short {
+		display: none;
+	}
+	/* compact (header) on narrow screens: short labels; the accessible name stays the full label */
+	@media (max-width: 768px) {
+		.compact .full {
+			display: none;
+		}
+		.compact .short {
+			display: inline;
+		}
 	}
 </style>

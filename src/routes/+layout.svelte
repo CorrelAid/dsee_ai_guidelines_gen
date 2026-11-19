@@ -9,6 +9,7 @@
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
+	import SettingsTransfer from '#lib/components/SettingsTransfer.svelte';
 	import Preview from '#lib/components/Preview.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { content, theme } from '#lib/content.ts';
@@ -110,9 +111,12 @@
 				<!-- plain text: the stepper's „Start“ entry is the way back to the start page -->
 				<span class="brand">{t('app.title')}</span>
 				{#if app.ready}
-					<button type="button" class="secondary small" onclick={() => (confirmRestart = true)}>
-						{t('action.restart')}
-					</button>
+					<div class="header-actions">
+						<SettingsTransfer compact />
+						<button type="button" class="secondary small" onclick={() => (confirmRestart = true)}>
+							{t('action.restart')}
+						</button>
+					</div>
 				{/if}
 			</div>
 			{#if app.ready}
@@ -201,6 +205,17 @@
 		font-size: var(--font-size-lg);
 		color: var(--color-text);
 	}
+	.header-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm);
+		align-items: center;
+		justify-content: flex-end;
+	}
+	.header-actions :global(.transfer .secondary) {
+		padding: var(--spacing-xs) var(--spacing-md);
+		font-size: var(--font-size-sm);
+	}
 	.small {
 		padding: var(--spacing-xs) var(--spacing-md);
 		font-size: var(--font-size-sm);
@@ -261,6 +276,14 @@
 		width: 100%;
 	}
 	@media (max-width: 768px) {
+		.header-row {
+			flex-wrap: wrap;
+			row-gap: var(--spacing-sm);
+		}
+		.header-actions {
+			width: 100%;
+			justify-content: flex-start;
+		}
 		.layout.with-preview {
 			grid-template-columns: minmax(0, 1fr);
 		}

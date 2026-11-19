@@ -2,7 +2,6 @@
 	import { resolve } from '$app/paths';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
-	import SettingsTransfer from '#lib/components/SettingsTransfer.svelte';
 	import { theme } from '#lib/content.ts';
 	import { exportFileName } from '#lib/export/filename.ts';
 	import { saveBlob } from '#lib/state/app.svelte.ts';
@@ -201,12 +200,6 @@
 		</p>
 	{/if}
 </form>
-
-<section class="panel">
-	<SettingsTransfer />
-</section>
-
-<p><a href={resolve('links/')}>{t('nav.links')}</a></p>
 
 <PrevNext current="download" />
 
