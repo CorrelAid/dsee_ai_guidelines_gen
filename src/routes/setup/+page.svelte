@@ -103,6 +103,7 @@
 	}
 	input.empty {
 		background: var(--color-gap);
+		border-color: var(--color-warning-border);
 	}
 	.req {
 		font-weight: normal;

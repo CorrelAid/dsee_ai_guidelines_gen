@@ -15,6 +15,16 @@ const theme = parse(readFileSync(join(ROOT, 'theme/theme.yaml'), 'utf8')) as {
 	headings: Record<'h1' | 'h2' | 'h3', { color: string; size: string }>;
 };
 const c = theme.colors;
+// app semantic warning tokens (tokens/app.json): literals, so read them directly
+const app = JSON.parse(readFileSync(join(ROOT, 'tokens/app.json'), 'utf8')).color as Record<
+	string,
+	{ $value: string }
+>;
+const warn = {
+	text: app.warning.$value,
+	bg: app['warning-bg'].$value,
+	border: app['warning-border'].$value
+};
 const WHITE = '#ffffff';
 
 function luminance(hex: string): number {
@@ -37,7 +47,11 @@ const pairs: [name: string, fg: string, bg: string, min: number][] = [
 	['muted on white', c.muted, WHITE, 4.5],
 	['primary on white (links, body-size text)', c.primary, WHITE, 4.5],
 	['text on gap highlight', c.text, c.gap, 4.5],
-	['muted on gap highlight', c.muted, c.gap, 4.5]
+	['muted on gap highlight', c.muted, c.gap, 4.5],
+	['warning text on warning background', warn.text, warn.bg, 4.5],
+	['warning text on white', warn.text, WHITE, 4.5],
+	['warning border on white (non-text 3:1)', warn.border, WHITE, 3],
+	['warning border on warning background (non-text 3:1)', warn.border, warn.bg, 3]
 ];
 // Headings are large text (≥ 14pt bold / 18pt): 3:1 is enough.
 for (const level of ['h1', 'h2', 'h3'] as const) {

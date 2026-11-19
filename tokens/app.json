@@ -48,8 +48,8 @@
 		},
 		"gap": {
 			"$type": "color",
-			"$value": "{color.tertiary}",
-			"$description": "Highlight for unfilled placeholders (gaps); dark text stays AA"
+			"$value": "{color.warning-bg}",
+			"$description": "Highlight for unfilled placeholders (gaps): amber, not green (green means done); dark text stays AA"
 		},
 		"danger": {
 			"$type": "color",
@@ -63,11 +63,17 @@
 		"warning": {
 			"$type": "color",
 			"$value": "#8a4b00",
-			"$description": "Warning text"
+			"$description": "Warning text: missing / needs attention"
 		},
 		"warning-bg": {
 			"$type": "color",
-			"$value": "#fff4d6"
+			"$value": "#ffecb3",
+			"$description": "Warning background (amber); also the gap highlight"
+		},
+		"warning-border": {
+			"$type": "color",
+			"$value": "#b45309",
+			"$description": "Warning border / accent (3:1 non-text on white)"
 		},
 		"success": {
 			"$type": "color",

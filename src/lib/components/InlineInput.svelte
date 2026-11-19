@@ -84,6 +84,8 @@
 	}
 	.inline-field.empty {
 		background: var(--color-gap);
+		border-color: var(--color-warning-border);
+		color: var(--color-warning);
 	}
 	.inline-field.block {
 		display: block;

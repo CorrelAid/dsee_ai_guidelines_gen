@@ -12,6 +12,7 @@ import {
 	Packer,
 	PageNumber,
 	Paragraph,
+	ShadingType,
 	TabStopType,
 	TableOfContents,
 	TextRun,
@@ -88,15 +89,20 @@ function inlines(
 					})
 				];
 			case 'gap':
-				return [new TextRun({ text: `[${x.label}]`, ...style, highlight: highlightColor(theme) })];
+				return [new TextRun({ text: `[${x.label}]`, ...style, ...gapMark(theme, colors) })];
 		}
 	});
 }
 
-/** `docx.highlightGaps` must be a Word highlight colour name; anything else falls back to yellow. */
-function highlightColor(theme: Theme) {
+/**
+ * `docx.highlightGaps`: `gap` (default) shades the run with `colors.gap` (exact hex, same as PDF and preview);
+ * otherwise a Word highlight colour name (Word only knows a fixed palette); anything else falls back to yellow.
+ */
+function gapMark(theme: Theme, colors: Colors): Partial<IRunOptions> {
 	const c = theme.docx.highlightGaps;
-	return (HIGHLIGHTS.has(c) ? c : 'yellow') as IRunOptions['highlight'];
+	if (c === 'gap')
+		return { shading: { type: ShadingType.CLEAR, fill: hex(colors.gap), color: 'auto' } };
+	return { highlight: (HIGHLIGHTS.has(c) ? c : 'yellow') as IRunOptions['highlight'] };
 }
 
 function segmentRuns(segs: Segment[], style: RunStyle) {
