@@ -191,11 +191,16 @@ test.describe('flows (stream D UI)', () => {
 		await expect(
 			main.getByText(/Weitere KI-Tools, die nicht in der Liste genannt werden/)
 		).toHaveCount(0);
-		// the tool list sentence is always there; the link is an optional sub-item (off by default)
+		// tool list: listed in the document by default (empty → placeholder), or a link to an external list
 		await expect(
-			main.getByText(/Wir stellen eine Liste mit KI-Tools bereit/).first()
+			main.getByText(/Wir haben folgende KI-Tools als Organisation geprüft/).first()
 		).toBeVisible();
 		await expect(main.getByText(/Die Liste ist einsehbar unter/)).toHaveCount(0);
+		await page.goto(routes.section('grundregeln'));
+		await page.getByRole('radio', { name: 'Liste an anderer Stelle' }).check();
+		await page.goto(routes.review);
+		await expect(main.getByText(/Die Liste ist einsehbar unter/).first()).toBeVisible();
+		await expect(main.getByText(/Wir haben folgende KI-Tools/)).toHaveCount(0);
 	});
 
 	test('setup can be completed with the keyboard only', async ({ page }) => {

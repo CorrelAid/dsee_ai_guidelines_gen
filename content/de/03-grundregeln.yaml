@@ -6,15 +6,24 @@ subsections:
   - id: tools
     title: Auswahl von KI-Tools
     blocks:
+      # Either list the tools in the guideline itself, or point to a list kept elsewhere.
       - id: liste
-        required: recommended
-        label: Geprüfte Tool-Liste
-        text: Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
-        children:
-          - id: link
-            label: Link zur Liste
-            default: false
-            text: Die Liste ist einsehbar unter [Link zur Tool-Liste].
+        choose: one
+        label: Wo steht die Tool-Liste?
+        default: im-dokument
+        options:
+          - id: im-dokument
+            label: Tools hier auflisten
+            text: >-
+              Wir haben folgende KI-Tools als Organisation geprüft: [Geprüfte Tools]
+            fields:
+              Geprüfte Tools:
+                { type: long, example: 'z. B. Tool A (für Texte), Tool B (für Übersetzungen)' }
+          - id: extern
+            label: Liste an anderer Stelle
+            text: >-
+              Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
+              Die Liste ist einsehbar unter [Link zur Tool-Liste].
             fields:
               Link zur Tool-Liste: { type: url, example: https://… }
       # One decision from strict to loose (replaces „Nur diese Tools erlaubt“ + „Weitere KI-Tools“).

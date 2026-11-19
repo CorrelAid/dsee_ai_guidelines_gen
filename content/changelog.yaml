@@ -7,7 +7,7 @@
     - >-
       Auswahl von KI-Tools neu aufgebaut: Statt zwei voneinander abhängiger Angaben gibt es eine
       Auswahl „Welche KI-Tools dürfen genutzt werden?“ von „Nur Tools von der Liste“ bis „Alle
-      Tools erlaubt“. Der Link zur Tool-Liste ist ein Unterpunkt der Liste. Bitte diese Auswahl
+      Tools erlaubt“. Die geprüften Tools können jetzt direkt in der Leitlinie aufgezählt werden oder per Link auf eine Liste an anderer Stelle verweisen. Bitte diese Auswahl
       einmal prüfen.
 - version: 0.11.0
   date: 2026-11-19
