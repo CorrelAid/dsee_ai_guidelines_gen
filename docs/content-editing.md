@@ -125,7 +125,7 @@ ausgegraut, mit automatischer Begründung, und erscheint nicht in der Leitlinie.
 - id: weitere-tools
   label: Weitere KI-Tools
   choose: one
-  hiddenIf: grundregeln.liste-optionen.nur-liste
+  hiddenIf: grundregeln.nur-liste
 ```
 
 - `onlyIf: <Verweis>` oder `onlyIf: [A, B]` – nur relevant, wenn alles davon gewählt ist
@@ -163,8 +163,8 @@ Fehlermeldungen nennen Datei und Stelle, z. B.:
 
 ```text
 content/de is invalid:
-  - 03-grundregeln.yaml: grundregeln.weitere-tools.hiddenIf: unknown ref "grundregeln.liste-optionen.nur-list" (expected "section.block" or "section.block.option")
-  - 03-grundregeln.yaml: subsections[tools].blocks[liste-optionen].options[link].text: must be text (a text that starts with "[" must be in quotes or use ">-")
+  - 03-grundregeln.yaml: grundregeln.weitere-tools.hiddenIf: unknown ref "grundregeln.nur-list" (expected "section.block" or "section.block.option")
+  - 03-grundregeln.yaml: subsections[tools].blocks[link].text: must be text (a text that starts with "[" must be in quotes or use ">-")
 ```
 
 Gelesen: in `03-grundregeln.yaml`, Baustein `weitere-tools`, Feld `hiddenIf` verweist auf eine Id,

@@ -5,7 +5,7 @@ import { content, ROOT, routes, ui } from './helpers.ts';
 
 const OLD_SETTINGS = resolve(ROOT, 'tests/fixtures/settings/content-0.9.0.json');
 
-test('import from 0.9.0 lists the 0.10.0 changes and links to the affected steps', async ({
+test('import from 0.9.0 lists all newer changes and links to the affected steps', async ({
 	page
 }) => {
 	await page.goto(routes.download);
@@ -14,9 +14,10 @@ test('import from 0.9.0 lists the 0.10.0 changes and links to the affected steps
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await expect(dialog).toBeVisible();
 	await expect(dialog).toContainText(ui['changelog.intro'].replace('{from}', '0.9.0'));
-	await expect(
-		dialog.getByRole('heading', { name: `Version ${content.meta.version} vom 17.11.2026` })
-	).toBeVisible();
+	// every entry newer than 0.9.0, newest first
+	const headings = dialog.getByRole('heading', { name: /^Version / });
+	await expect(headings.first()).toHaveText(new RegExp(`^Version ${content.meta.version} vom `));
+	await expect(headings.filter({ hasText: 'Version 0.10.0 vom 17.11.2026' })).toHaveCount(1);
 	await expect(dialog).toContainText('Neues, einfacheres Inhaltsformat');
 	// focus is inside the dialog
 	await expect(dialog.getByRole('button', { name: ui['changelog.close'] })).toBeFocused();

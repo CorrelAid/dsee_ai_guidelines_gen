@@ -9,34 +9,30 @@ subsections:
       - id: liste
         required: recommended
         label: Geprüfte Tool-Liste
-        text: Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
-      # TODO default
-      - id: liste-optionen
-        choose: many
-        label: Umgang mit der Tool-Liste
-        default: [empfohlen]
-        options:
-          - id: empfohlen
-            label: Tools empfehlen
-            text: Die Nutzung dieser Tools empfehlen wir.
-          - id: nur-liste
-            label: Nur diese Tools erlaubt
-            text: Erlaubt ist nur die Nutzung dieser Tools [Geltungsbereich].
-            fields:
-              Geltungsbereich:
-                - für den dienstlichen Gebrauch
-                - für die Nutzung im Ehrenamt
-                - für den dienstlichen Gebrauch und für die Nutzung im Ehrenamt
-          - id: link
-            label: Link zur Liste
-            text: Die Liste ist einsehbar unter [Link zur Tool-Liste].
-            fields:
-              Link zur Tool-Liste: { type: url, example: https://… }
+        # decided in #5: the recommendation is part of this sentence, not a separate option
+        text: >-
+          Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben und
+          deren Nutzung wir empfehlen.
+      - id: nur-liste
+        label: Nur diese Tools erlaubt
+        default: false
+        text: Erlaubt ist nur die Nutzung dieser Tools [Geltungsbereich].
+        fields:
+          Geltungsbereich:
+            - für den dienstlichen Gebrauch
+            - für die Nutzung im Ehrenamt
+            - für den dienstlichen Gebrauch und für die Nutzung im Ehrenamt
+      - id: link
+        label: Link zur Liste
+        default: false
+        text: Die Liste ist einsehbar unter [Link zur Tool-Liste].
+        fields:
+          Link zur Tool-Liste: { type: url, example: https://… }
       # TODO default
       - id: weitere-tools
         choose: one
         label: Weitere KI-Tools
-        hiddenIf: grundregeln.liste-optionen.nur-liste
+        hiddenIf: grundregeln.nur-liste
         default: impressum
         options:
           - id: impressum

@@ -193,7 +193,7 @@
 		justify-content: space-between;
 		align-items: center;
 		gap: var(--spacing-base);
-		margin-bottom: var(--spacing-md);
+		margin-bottom: var(--spacing-lg);
 	}
 	.brand {
 		font-weight: 700;

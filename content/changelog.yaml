@@ -1,5 +1,13 @@
 # Änderungen an den Leitlinien-Inhalten (content/de/), neueste zuerst.
 # Wird beim Import älterer Einstellungsdateien angezeigt.
+- version: 0.11.0
+  date: 2026-11-19
+  sections: [grundregeln]
+  changes:
+    - >-
+      Auswahl von KI-Tools: Die Empfehlung der geprüften Tools ist jetzt Teil des festen Satzes
+      zur Tool-Liste. „Nur diese Tools erlaubt“ und „Link zur Liste“ sind eigene, einzeln
+      wählbare Bausteine statt einer Mehrfachauswahl; bitte diese beiden Punkte einmal prüfen.
 - version: 0.10.0
   date: 2026-11-17
   sections: [setup, grundregeln]
