@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { cardKind, type CardKind } from '#lib/components/card-kind.ts';
 	import BlockCard from '#lib/components/BlockCard.svelte';
+	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import DocView from '#lib/components/DocView.svelte';
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
@@ -72,6 +73,7 @@
 		HelpDetails: 'Aufklappbarer Hilfetext.',
 		Notices: 'Hinweise (Info, Warnung, Fehler) als Live-Region.',
 		Stepper: 'Navigation durch die Abschnitte mit Status (erledigt, offene Punkte, offen).',
+		ChangelogDialog: 'Dialog „Was sich geändert hat“ nach dem Laden älterer Einstellungen.',
 		ConfirmDialog: 'Bestätigungsdialog für destruktive Aktionen.',
 		DocView: 'Dokumentvorschau mit Theme-Variablen wie im PDF.',
 		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
@@ -204,6 +206,26 @@
 			<Stepper />
 		{:else if c.name === 'Notices'}
 			<Notices />
+		{:else if c.name === 'ChangelogDialog'}
+			<p>
+				<button
+					type="button"
+					class="secondary"
+					onclick={() =>
+						(store.changelog = {
+							from: '0.9.0',
+							entries: [
+								{
+									version: '0.10.0',
+									date: '2026-11-17',
+									changes: ['Beispieländerung.', 'Noch eine Änderung.'],
+									sections: ['setup']
+								}
+							]
+						})}>Dialog öffnen</button
+				>
+			</p>
+			<ChangelogDialog />
 		{:else if c.name === 'ConfirmDialog'}
 			<p>
 				<button type="button" class="secondary" onclick={() => (confirmOpen = true)}

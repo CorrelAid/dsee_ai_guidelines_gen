@@ -23,6 +23,7 @@ import {
 	type Section
 } from '#lib/schema/content.ts';
 import type { RichText } from '#lib/model.ts';
+import type { Changelog } from '#lib/schema/changelog.ts';
 import { tokenize } from './tokenize.ts';
 import { variablePlaceholders } from './placeholders.ts';
 
@@ -41,6 +42,8 @@ export interface CompiledContent {
 	config: ContentConfig;
 	rich: Record<string, RichText>;
 	conditions: Record<string, CompiledCondition>;
+	/** content/changelog.yaml, newest first (absent for content without one, e.g. test configs) */
+	changelog?: Changelog;
 }
 
 export const richKey = {

@@ -1,0 +1,16 @@
+{
+	"configId": "ki-leitlinien",
+	"configVersion": "0.9.0",
+	"variables": {
+		"orgName": "Altverein e.V.",
+		"responsibleRole": "Vorstand",
+		"genderStyle": "star",
+		"date": "2025-02-01"
+	},
+	"selections": {},
+	"inputs": {},
+	"customItems": {},
+	"appends": {},
+	"options": { "footerNote": true },
+	"branding": { "primary": null, "logo": null }
+}

@@ -9,6 +9,7 @@ import { PersistedState } from 'runed';
 import { content as appContent } from '#lib/content.ts';
 import type { CompiledContent } from '#lib/engine/compile.ts';
 import { conditionReason, createSelection, type Selection } from '#lib/engine/activity.ts';
+import { changesSince } from '#lib/engine/changelog.ts';
 import { genderForm } from '#lib/engine/gender.ts';
 import { resolve } from '#lib/engine/resolve.ts';
 import {
@@ -19,6 +20,7 @@ import {
 	type ConfigIndex,
 	type MigrationResult
 } from '#lib/engine/state.ts';
+import type { ChangelogEntry } from '#lib/schema/changelog.ts';
 import type { Input } from '#lib/schema/content.ts';
 import type { DocModel, Issue } from '#lib/model.ts';
 import type { AppState } from '#lib/schema/state.ts';
@@ -32,6 +34,13 @@ export interface Notice {
 	id: number;
 	kind: 'info' | 'warning' | 'error';
 	text: string;
+}
+
+/** Changelog entries shown after loading settings from an older content version. */
+export interface ChangelogView {
+	/** old configVersion, or null if missing/invalid */
+	from: string | null;
+	entries: ChangelogEntry[];
 }
 
 export interface DocResult {
@@ -54,7 +63,11 @@ export class AppStore {
 	notices = $state<Notice[]>([]);
 	/** Step ids the user has opened (UI only, not part of the settings file). */
 	visited = $state<string[]>([]);
+	/** Set while the "what changed" dialog should be open. */
+	changelog = $state<ChangelogView | null>(null);
 	#loaded = false;
+	/** newest changelog version the user has been shown (localStorage, set in load()) */
+	#seen: PersistedState<string> | null = null;
 
 	constructor(content: CompiledContent, initial?: AppState) {
 		this.content = content;
@@ -165,17 +178,34 @@ export class AppStore {
 		this.notices = this.notices.filter((n) => n.id !== id);
 	}
 
-	#applyMigration(r: MigrationResult, oldVersion: unknown) {
+	/**
+	 * `restored`: from localStorage; the changelog is then shown only once per content version.
+	 * An explicit import always shows it.
+	 */
+	#applyMigration(r: MigrationResult, oldVersion: unknown, restored = false) {
 		this.#state = r.state;
 		for (const n of r.notices) this.notify(n, 'warning');
-		if (r.outdated)
-			this.notify(
-				t('settings.outdated', {
-					old: typeof oldVersion === 'string' ? oldVersion : '?',
-					current: this.content.config.meta.version
-				}),
-				'warning'
-			);
+		if (!r.outdated) return;
+		this.notify(
+			t('settings.outdated', {
+				old: typeof oldVersion === 'string' ? oldVersion : '?',
+				current: this.content.config.meta.version
+			}),
+			'warning'
+		);
+		const current = this.content.config.meta.version;
+		if (restored && this.#seen?.current === current) return;
+		const entries = changesSince(this.content.changelog, oldVersion);
+		if (!entries.length) return;
+		this.changelog = {
+			from: typeof oldVersion === 'string' && oldVersion ? oldVersion : null,
+			entries
+		};
+		if (this.#seen) this.#seen.current = current;
+	}
+
+	closeChangelog() {
+		this.changelog = null;
 	}
 
 	/** Browser only: restore from localStorage and start autosaving. Call once after mount. */
@@ -186,12 +216,16 @@ export class AppStore {
 		const visited = new PersistedState<string[]>(`${STORAGE_KEY}:visited`, [], {
 			syncTabs: false
 		});
+		this.#seen = new PersistedState<string>(`${STORAGE_KEY}:changelog-seen`, '', {
+			syncTabs: false
+		});
 		const raw: unknown = stored.current ? JSON.parse(JSON.stringify(stored.current)) : null;
 		if (raw) {
 			try {
 				this.#applyMigration(
 					this.#migrate(raw),
-					(raw as { configVersion?: unknown }).configVersion
+					(raw as { configVersion?: unknown }).configVersion,
+					true
 				);
 			} catch (e) {
 				this.notify(t('settings.importFailed', { error: message(e) }), 'error');

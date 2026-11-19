@@ -82,6 +82,6 @@ document. Unknown refs and cycles fail the build.
 2. Locally: `pnpm check:content` (and `pnpm dev` to look at it). Errors name file and path, e.g.
    `03-grundregeln.yaml: grundregeln.weitere-tools.hiddenIf: unknown ref "…"`.
 3. Open a pull request. CI runs lint, type check, `check:content`, `check:version`, tests and build.
-4. Bump `meta.version` for every content change and add an entry to `content/changelog.yaml`. If an
+4. Bump `meta.version` for every content change and add an entry to `content/changelog.yaml` (`version`, `date`, `changes`, optional `sections`; newest first, newest = `meta.version`; shown to users who load settings from an older version). If an
    id was removed or renamed, `check:version` requires a version bump; for a rename also add
    `meta.migrations.renamed: { old.ref: new.ref }` so saved settings keep working.

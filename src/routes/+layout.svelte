@@ -6,6 +6,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
 	import Preview from '#lib/components/Preview.svelte';
@@ -147,6 +148,7 @@
 </Tooltip.Provider>
 
 {#if app.ready}
+	<ChangelogDialog />
 	<ConfirmDialog
 		bind:open={confirmRestart}
 		title={t('action.restart')}

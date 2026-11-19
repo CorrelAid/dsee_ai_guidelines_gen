@@ -3,6 +3,7 @@
 		"./content-meta.schema.json": ["content/*/_meta.yaml"],
 		"./content-section.schema.json": ["content/*/[0-9]*.yaml"],
 		"./content.schema.json": ["tests/fixtures/content/*.yaml"],
+		"./changelog.schema.json": ["content/changelog.yaml"],
 		"./theme.schema.json": ["theme/theme.yaml"]
 	}
 }

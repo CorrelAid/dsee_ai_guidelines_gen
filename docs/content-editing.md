@@ -176,6 +176,21 @@ nicht in Anführungszeichen.
 - Jede inhaltliche Änderung: `meta.version` in `_meta.yaml` erhöhen (Wortlaut: `0.10.0` →
   `0.10.1`, neue oder entfernte Bausteine: `0.10.0` → `0.11.0`) und einen Eintrag in
   `content/changelog.yaml` schreiben.
+- Die Änderungsliste steht neueste Version zuerst; der oberste Eintrag muss zu `meta.version`
+  passen. Wer Einstellungen aus einer älteren Version lädt, sieht alle neueren Einträge in einem
+  Dialog (mit Link zu den betroffenen Schritten):
+
+```yaml
+- version: 0.11.0 # x.y.z, absteigend sortiert
+  date: 2026-12-01 # JJJJ-MM-TT
+  sections: [grundregeln] # optional: Abschnitts-Ids (oder setup), werden als Links angezeigt
+  changes: # kurze Sätze, aus Sicht der Nutzer*innen
+    - Neuer Baustein „…“ in „Grundregeln“; bitte die Auswahl prüfen.
+```
+
+`pnpm check:content` meldet ungültige Einträge, unbekannte Abschnitts-Ids, falsche Reihenfolge
+und einen obersten Eintrag, der nicht zu `meta.version` passt.
+
 - Id umbenannt: alte → neue Id in `_meta.yaml` unter `meta.migrations.renamed` eintragen, damit
   gespeicherte Einstellungen weiter passen:
 
