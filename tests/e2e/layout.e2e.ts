@@ -1,0 +1,31 @@
+/** Page layout and "missing" highlighting. */
+import { expect, test } from './fixtures.ts';
+import { routes } from './helpers.ts';
+
+test.use({ viewport: { width: 1366, height: 900 } });
+
+test('short pages fill the window: footer sits at the bottom', async ({ page }) => {
+	await page.goto('datenschutz/');
+	const footer = await page.locator('footer.site-footer').boundingBox();
+	expect(Math.round(footer!.y + footer!.height)).toBeGreaterThanOrEqual(900 - 1);
+});
+
+test('footer links CorrelAid, no privacy line', async ({ page }) => {
+	await page.goto(routes.setup);
+	const footer = page.locator('footer.site-footer');
+	await expect(footer.getByRole('link', { name: 'CorrelAid' })).toHaveAttribute(
+		'href',
+		'https://correlaid.org'
+	);
+	await expect(footer).not.toContainText('Alles bleibt in eurem Browser');
+});
+
+test('an empty field is only marked as missing when its option is chosen', async ({ page }) => {
+	await page.goto(routes.section('transparenz'));
+	const field = page.getByRole('textbox', { name: /Eigene Regelung/ });
+	await expect(field).not.toHaveClass(/\bempty\b/);
+	await page.getByRole('radio', { name: 'Eigene Regelung', exact: true }).check();
+	await expect(field).toHaveClass(/\bempty\b/);
+	await field.fill('Wir kennzeichnen mit dem Hinweis „mit KI erstellt“.');
+	await expect(field).not.toHaveClass(/\bempty\b/);
+});

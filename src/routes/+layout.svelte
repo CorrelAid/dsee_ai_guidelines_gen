@@ -102,52 +102,56 @@
 </svelte:head>
 
 <Tooltip.Provider delayDuration={200}>
-	<a class="skip" href="#main">{t('app.skip')}</a>
-	<header class="site-header">
-		<div class="wrap header-row">
-			<!-- plain text: the stepper's „Start“ entry is the way back to the start page -->
-			<span class="brand">{t('app.title')}</span>
+	<!-- column at least as tall as the window: content grows, footer sits at the bottom -->
+	<div class="page">
+		<a class="skip" href="#main">{t('app.skip')}</a>
+		<header class="site-header">
+			<div class="wrap header-row">
+				<!-- plain text: the stepper's „Start“ entry is the way back to the start page -->
+				<span class="brand">{t('app.title')}</span>
+				{#if app.ready}
+					<button type="button" class="secondary small" onclick={() => (confirmRestart = true)}>
+						{t('action.restart')}
+					</button>
+				{/if}
+			</div>
 			{#if app.ready}
-				<button type="button" class="secondary small" onclick={() => (confirmRestart = true)}>
-					{t('action.restart')}
-				</button>
+				<div class="wrap"><Stepper /></div>
+			{/if}
+		</header>
+
+		<div class="wrap">
+			<Notices />
+		</div>
+
+		<div class="wrap layout" class:with-preview={withPreview && app.ready} {@attach alignPreview}>
+			<main id="main" tabindex="-1">
+				{#if app.ready || staticPage}
+					{@render children()}
+				{:else}
+					<h1>{t('app.title')}</h1>
+					<p class="error" role="alert">{t('app.loadError')} {app.loadError}</p>
+				{/if}
+			</main>
+			{#if withPreview && app.ready}
+				<Preview step={routeId === '/setup' ? 'setup' : (page.params.section ?? '')} />
 			{/if}
 		</div>
-		{#if app.ready}
-			<div class="wrap"><Stepper /></div>
-		{/if}
-	</header>
 
-	<div class="wrap">
-		<Notices />
+		<footer class="site-footer">
+			<div class="wrap footer-row">
+				<span
+					>{t('footer.version', { version: content.config.meta.version })} · {t('footer.by')}
+					<a href="https://correlaid.org" rel="noopener">CorrelAid</a></span
+				>
+				<nav aria-label={t('nav.footer')}>
+					<a href={resolve('links/')}>{t('nav.links')}</a>
+					<a href={resolve('datenschutz/')}>{t('nav.datenschutz')}</a>
+					<a href={resolve('impressum/')}>{t('nav.impressum')}</a>
+				</nav>
+			</div>
+		</footer>
 	</div>
-
-	<div class="wrap layout" class:with-preview={withPreview && app.ready} {@attach alignPreview}>
-		<main id="main" tabindex="-1">
-			{#if app.ready || staticPage}
-				{@render children()}
-			{:else}
-				<h1>{t('app.title')}</h1>
-				<p class="error" role="alert">{t('app.loadError')} {app.loadError}</p>
-			{/if}
-		</main>
-		{#if withPreview && app.ready}
-			<Preview step={routeId === '/setup' ? 'setup' : (page.params.section ?? '')} />
-		{/if}
-	</div>
-
-	<footer class="site-footer">
-		<div class="wrap footer-row">
-			<span>{t('footer.version', { version: content.config.meta.version })} · {t('footer.by')}</span
-			>
-			<nav aria-label={t('nav.footer')}>
-				<a href={resolve('links/')}>{t('nav.links')}</a>
-				<a href={resolve('datenschutz/')}>{t('nav.datenschutz')}</a>
-				<a href={resolve('impressum/')}>{t('nav.impressum')}</a>
-			</nav>
-		</div>
-		<p class="wrap privacy">{t('app.privacy')}</p>
-	</footer>
 </Tooltip.Provider>
 
 {#if app.ready}
@@ -246,8 +250,15 @@
 		flex-wrap: wrap;
 		gap: var(--spacing-base);
 	}
-	.privacy {
-		margin-top: var(--spacing-sm);
+	.page {
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+		min-height: 100dvh;
+	}
+	.page > .layout {
+		flex: 1 0 auto;
+		width: 100%;
 	}
 	@media (max-width: 768px) {
 		.layout.with-preview {

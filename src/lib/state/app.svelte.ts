@@ -120,6 +120,15 @@ export class AppStore {
 		return this.result.doc?.issues ?? [];
 	}
 
+	/**
+	 * Inputs whose empty value leaves a gap in the document ("owner.field"). Only these are marked
+	 * as missing; an empty field in an option that isn't chosen is not.
+	 */
+	readonly gapKeys: Set<string> = $derived(
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- recreated on change, never mutated
+		new Set(this.issues.flatMap((i) => (i.kind === 'gap' ? [`${i.src.ref}.${i.src.field}`] : [])))
+	);
+
 	/** Issue count per step id ('setup' or section id). */
 	readonly issueCount: Record<string, number> = $derived.by(() => {
 		const out: Record<string, number> = {};

@@ -17,7 +17,8 @@
 	const app = useApp();
 
 	const value = $derived(app.state.inputs[key] ?? def.default ?? '');
-	const empty = $derived(value.trim() === '');
+	/** empty AND needed: the field leaves a gap in the document (not e.g. in an unchosen option) */
+	const empty = $derived(value.trim() === '' && app.gapKeys.has(key));
 
 	function set(v: string) {
 		app.state.inputs[key] = v;
