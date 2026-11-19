@@ -74,6 +74,8 @@ input[type='radio'] {
 	height: var(--control-check-size);
 	/* keep full size when the label next to it wraps onto several lines (flex rows) */
 	flex-shrink: 0;
+	/* no browser default margin, so text under a checkbox can line up with its label */
+	margin: 0;
 	accent-color: var(--color-primary);
 }
 

@@ -73,7 +73,8 @@
 	}
 	.text {
 		display: block;
-		padding-left: var(--spacing-lg);
+		/* line up with the title: checkbox width + gap */
+		padding-left: calc(var(--control-check-size) + var(--spacing-sm));
 	}
 	label.text {
 		cursor: pointer;

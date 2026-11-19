@@ -121,11 +121,13 @@ Ein Baustein kann von anderen abhängen. Verweise haben die Form `abschnitt.baus
 `abschnitt.baustein.option`. Ist die Bedingung nicht erfüllt, wird der Baustein im Formular
 ausgegraut, mit automatischer Begründung, und erscheint nicht in der Leitlinie.
 
+Beispiel (ausgedacht; der aktuelle Inhalt braucht keine Bedingung):
+
 ```yaml
-- id: weitere-tools
-  label: Weitere KI-Tools
-  choose: one
-  hiddenIf: grundregeln.nur-liste
+- id: fortbildung-nachweis
+  label: Nachweis der Fortbildung
+  text: Die Teilnahme an der Fortbildung wird dokumentiert.
+  onlyIf: bildung.pflichtfortbildung
 ```
 
 - `onlyIf: <Verweis>` oder `onlyIf: [A, B]` – nur relevant, wenn alles davon gewählt ist

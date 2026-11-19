@@ -47,7 +47,7 @@ setup questions, links, start page) plus one file per section, `01-praeambel.yam
 | `allowCustom`                  | users may add own entries (label of the field)               | `allowCustom: Weiteres Beispiel, …`     |
 | `fields`                       | input type for a `[Label]` placeholder                       | `Geltungsbereich: [Option A, Option B]` |
 | `children`                     | blocks that apply only while the parent block/option is on   | `children: [ … ]`                       |
-| `onlyIf` / `hiddenIf` / `when` | conditions (see below)                                       | `hiddenIf: grundregeln.nur-liste`       |
+| `onlyIf` / `hiddenIf` / `when` | conditions (see below)                                       | `onlyIf: bildung.pflichtfortbildung`    |
 | `conflictsWith`                | warn when both are selected                                  | `conflictsWith: [datenschutz.avv]`      |
 | `help`                         | form-only explanation                                        | `help: …`                               |
 

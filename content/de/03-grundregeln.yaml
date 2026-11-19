@@ -9,50 +9,49 @@ subsections:
       - id: liste
         required: recommended
         label: Geprüfte Tool-Liste
-        # decided in #5: the recommendation is part of this sentence, not a separate option
-        text: >-
-          Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben und
-          deren Nutzung wir empfehlen.
-      - id: nur-liste
-        label: Nur diese Tools erlaubt
-        default: false
-        text: Erlaubt ist nur die Nutzung dieser Tools [Geltungsbereich].
-        fields:
-          Geltungsbereich:
-            - für den dienstlichen Gebrauch
-            - für die Nutzung im Ehrenamt
-            - für den dienstlichen Gebrauch und für die Nutzung im Ehrenamt
-      - id: link
-        label: Link zur Liste
-        default: false
-        text: Die Liste ist einsehbar unter [Link zur Tool-Liste].
-        fields:
-          Link zur Tool-Liste: { type: url, example: https://… }
+        text: Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
+        children:
+          - id: link
+            label: Link zur Liste
+            default: false
+            text: Die Liste ist einsehbar unter [Link zur Tool-Liste].
+            fields:
+              Link zur Tool-Liste: { type: url, example: https://… }
+      # One decision from strict to loose (replaces „Nur diese Tools erlaubt“ + „Weitere KI-Tools“).
+      # The recommendation of the listed tools is part of the options where it makes sense.
       # TODO default
       - id: weitere-tools
         choose: one
-        label: Weitere KI-Tools
-        hiddenIf: grundregeln.nur-liste
+        label: Welche KI-Tools dürfen genutzt werden?
         default: impressum
         options:
+          - id: nur-liste
+            label: Nur Tools von der Liste
+            text: Erlaubt ist nur die Nutzung der Tools von der Liste [Geltungsbereich].
+            fields:
+              Geltungsbereich:
+                - für den dienstlichen Gebrauch
+                - für die Nutzung im Ehrenamt
+                - für den dienstlichen Gebrauch und für die Nutzung im Ehrenamt
           - id: impressum
-            label: Erlaubt bei Impressum und Transparenz
+            label: Weitere Tools mit Mindestanforderungen
             text: >-
-              Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann genutzt
-              werden, wenn sie ein Impressum und eine eigene Datenschutzerklärung haben und
-              transparent informieren, mit welchen Sprachmodellen sie arbeiten und wozu Daten
-              genutzt werden.
+              Wir empfehlen die Tools von der Liste. Weitere KI-Tools, die nicht in der Liste
+              genannt werden, dürfen dann genutzt werden, wenn sie ein Impressum und eine eigene
+              Datenschutzerklärung haben und transparent informieren, mit welchen Sprachmodellen
+              sie arbeiten und wozu Daten genutzt werden.
           - id: erlaubnis
-            label: Erlaubt nach Freigabe
+            label: Weitere Tools nach Freigabe
             text: >-
-              Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen dann genutzt
-              werden, wenn eine Erlaubnis von [Rolle/Stelle] eingeholt wurde. Diese
-              Ausnahmen werden dokumentiert.
+              Wir empfehlen die Tools von der Liste. Weitere KI-Tools, die nicht in der Liste
+              genannt werden, dürfen dann genutzt werden, wenn eine Erlaubnis von [Rolle/Stelle]
+              eingeholt wurde. Diese Ausnahmen werden dokumentiert.
           - id: frei
-            label: Frei erlaubt
+            label: Alle Tools erlaubt
             text: >-
-              Weitere KI-Tools, die nicht in der Liste genannt werden, dürfen genutzt werden.
-              Es ist keine Absprache oder Dokumentation erforderlich.
+              Wir empfehlen die Tools von der Liste. Weitere KI-Tools, die nicht in der Liste
+              genannt werden, dürfen genutzt werden. Es ist keine Absprache oder Dokumentation
+              erforderlich.
 
   - id: grundeinstellungen
     title: Grundeinstellungen bei KI-Tools

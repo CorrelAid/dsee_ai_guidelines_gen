@@ -28,9 +28,9 @@ import {
 /** Text of a block that is selected by default (praeambel.zweck, toggle default true). */
 const SELECTED_BLOCK = 'Zweck der Nutzung';
 // accessible name = variant label (its text contains an inline <select>, so it isn't part of the label)
-const NUR_LISTE = /Nur diese Tools erlaubt/;
+const NUR_LISTE = /Nur Tools von der Liste/;
 // accessible name = option title; its text is the description
-const WEITERE_TOOLS_IMPRESSUM = /Erlaubt bei Impressum und Transparenz/;
+const WEITERE_TOOLS_IMPRESSUM = /Weitere Tools mit Mindestanforderungen/;
 
 const squash = (s: string) => s.replace(/[\s­-]+/g, '');
 
@@ -141,7 +141,7 @@ test.describe('flows (stream D UI)', () => {
 	test('settings export → „Neu beginnen“ → import restores the state', async ({ page }) => {
 		await fillSetup(page);
 		await page.goto(routes.section('grundregeln'));
-		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
+		await page.getByRole('radio', { name: NUR_LISTE }).check();
 
 		await page.goto(routes.download);
 		const exportPromise = page.waitForEvent('download');
@@ -171,31 +171,31 @@ test.describe('flows (stream D UI)', () => {
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
 		await page.goto(routes.section('grundregeln'));
-		await expect(page.getByRole('checkbox', { name: NUR_LISTE })).toBeChecked();
+		await expect(page.getByRole('radio', { name: NUR_LISTE })).toBeChecked();
 	});
 
-	test('choosing „nur-liste“ disables the weitere-tools block', async ({ page }) => {
+	test('tool use: one choice from strict to loose, only the chosen level is in the guideline', async ({
+		page
+	}) => {
 		await page.goto(routes.section('grundregeln'));
 		const impressum = page.getByRole('radio', { name: WEITERE_TOOLS_IMPRESSUM });
-		await expect(impressum).toBeVisible();
-		await expect(impressum).toBeChecked(); // default variant
-
-		await page.getByRole('checkbox', { name: NUR_LISTE }).check();
-		await expect(impressum).toBeDisabled(); // content: hiddenIf → disabled with an automatic reason
-		await expect(
-			page.getByText(/Nicht relevant, weil „Nur diese Tools erlaubt“ gewählt ist/)
-		).toBeVisible();
+		await expect(impressum).toBeChecked(); // default level
+		await page.getByRole('radio', { name: NUR_LISTE }).check();
+		await expect(impressum).not.toBeChecked();
 
 		await page.goto(routes.review);
 		const main = page.getByRole('main');
-		await expect(main.getByText(/Erlaubt ist nur die Nutzung dieser Tools/).first()).toBeVisible();
+		await expect(
+			main.getByText(/Erlaubt ist nur die Nutzung der Tools von der Liste/).first()
+		).toBeVisible();
 		await expect(
 			main.getByText(/Weitere KI-Tools, die nicht in der Liste genannt werden/)
 		).toHaveCount(0);
-
-		await page.goto(routes.section('grundregeln'));
-		await page.getByRole('checkbox', { name: NUR_LISTE }).uncheck();
-		await expect(impressum).toBeEnabled();
+		// the tool list sentence is always there; the link is an optional sub-item (off by default)
+		await expect(
+			main.getByText(/Wir stellen eine Liste mit KI-Tools bereit/).first()
+		).toBeVisible();
+		await expect(main.getByText(/Die Liste ist einsehbar unter/)).toHaveCount(0);
 	});
 
 	test('setup can be completed with the keyboard only', async ({ page }) => {
