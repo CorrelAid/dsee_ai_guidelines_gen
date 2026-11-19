@@ -37,10 +37,12 @@
 	 * --preview-offset. Re-measured when <main> resizes (navigation, wrapping headings).
 	 * The page heading may then use the full layout width (--layout-width): the preview starts below it.
 	 */
+	/** First box of the form in document order: section intro, block card, or setup field. */
+	const PREVIEW_ANCHOR = 'main .intro, main [id^="b-"], main .field, main fieldset';
 	let remeasure: (() => void) | null = null;
 	function alignPreview(node: HTMLElement) {
 		const measure = () => {
-			const anchor = node.querySelector<HTMLElement>('main [id^="b-"], main fieldset');
+			const anchor = node.querySelector<HTMLElement>(PREVIEW_ANCHOR);
 			const offset = anchor
 				? Math.max(
 						0,

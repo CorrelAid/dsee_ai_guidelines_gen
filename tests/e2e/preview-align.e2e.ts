@@ -6,7 +6,8 @@ test.use({ viewport: { width: 1366, height: 900 } });
 
 for (const [name, path, anchor] of [
 	['section', routes.section('datenschutz'), 'main [id^="b-"]'],
-	['setup', routes.setup, 'main fieldset']
+	['section with intro', routes.section('praeambel'), 'main .intro'],
+	['setup', routes.setup, 'main .field']
 ] as const) {
 	test(`preview top aligns with first card (${name})`, async ({ page }) => {
 		await page.goto(path);
