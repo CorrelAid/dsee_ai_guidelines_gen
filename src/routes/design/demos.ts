@@ -19,6 +19,7 @@ export const DEMO_KIND: Record<string, DemoKind> = {
 	PrevNext: 'demo',
 	SettingsTransfer: 'demo',
 	IssueList: 'demo',
+	ChangelogDialog: 'demo',
 	BlockCard: 'note',
 	CardText: 'note',
 	InlineInput: 'note',
