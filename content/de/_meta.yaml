@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../content-meta.schema.json
-# KI-Leitlinien-Generator – Inhalte (Deutsch): Metadaten, Fragen vorab, Links, Startseite.
+# KI-Leitlinien-Generator – Inhalte (Deutsch): Metadaten, Basisinformationen, Links, Startseite.
 # Die Abschnitte stehen in 01-….yaml bis 07-….yaml (Reihenfolge = Dateiname).
 # Anleitung: docs/content-editing.md
 # Kommentar-Marker (Übersicht in docs/content-review.md):
@@ -19,7 +19,7 @@ meta:
     fachkundig geprüft werden.
   footerNote: 'Erstellt mit dem KI-Leitlinien-Generator von CorrelAid, Version [Version]'
 
-# Fragen vorab. `placeholder` = Platzhalter in Texten, z. B. „[Rolle/Stelle]“.
+# Basisinformationen (Schritt 1). `placeholder` = Platzhalter in Texten, z. B. „[Rolle/Stelle]“.
 variables:
   - id: orgName
     label: Name der Organisation
@@ -37,9 +37,9 @@ variables:
     type: radio
     default: star
     options:
-      - { value: star, label: 'Sternchen (Partner*innen)' }
-      - { value: colon, label: 'Doppelpunkt (Partner:innen)' }
-      - { value: binary, label: 'Binär (Partnerinnen und Partner)' }
+      - { value: star, label: 'Sternchen (Nutzer*innen)' }
+      - { value: colon, label: 'Doppelpunkt (Nutzer:innen)' }
+      - { value: binary, label: 'Binär (Nutzerinnen und Nutzer)' }
   - id: date
     label: Tag der Erstellung / letzten Aktualisierung
     type: date
@@ -116,7 +116,7 @@ ui:
     - [IdeeQuadrat: Wie Du wirksame KI-Leitlinien in Teams und Organisationen der Sozialwirtschaft erarbeiten kannst](https://www.ideequadrat.org/ki-leitlinien-sozialwirtschaft-erarbeiten/)
     - [Civic Data Lab: Verantwortungsvoller Umgang mit Generativer KI](https://civic-data.de/app/uploads/Microsoft-Word-Verantwortungsvoller-Umgang-mit-Generativer-KI-2_ag_mm.docx.pdf)
 
-    **Und so funktioniert es:** Beantwortet zunächst die Fragen vorab und klickt euch dann durch die einzelnen Themenbereiche. Hier könnt ihr einzelne Textbausteine, die in euren Leitlinien enthalten sein sollen, an- und abwählen. Bei manchen Bausteinen könnt ihr euch für eine von mehreren Varianten entscheiden. Einige Bausteine haben wir euch vorgegeben, weil sie Aspekte enthalten, die rechtlich verpflichtend sind oder die wir euch dringend empfehlen. Am Ende erhaltet ihr euren Entwurf für eine Leitlinie als PDF oder Word-Dokument.
+    **Und so funktioniert es:** Füllt zunächst die Basisinformationen aus und klickt euch dann durch die einzelnen Themenbereiche. Hier könnt ihr einzelne Textbausteine, die in euren Leitlinien enthalten sein sollen, an- und abwählen. Bei manchen Bausteinen könnt ihr euch für eine von mehreren Varianten entscheiden. Einige Bausteine haben wir euch vorgegeben, weil sie Aspekte enthalten, die rechtlich verpflichtend sind oder die wir euch dringend empfehlen. Am Ende erhaltet ihr euren Entwurf für eine Leitlinie als PDF oder Word-Dokument.
 
     Werft auch gerne einen Blick auf die weiterführenden Links am Ende. Dort seht ihr, welche KI-Leitlinien es schon gibt, die uns auch teilweise zu den Textbausteinen inspiriert haben.
 

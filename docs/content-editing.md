@@ -6,11 +6,11 @@ Request anlegen. Die automatischen Prüfungen (CI) melden Fehler, bevor etwas li
 
 ## Dateien
 
-| Datei                                            | Inhalt                                                                  |
-| ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `content/de/_meta.yaml`                          | Version, Titel, Hinweise, Fragen vorab (`variables`), Links, Startseite |
-| `content/de/01-praeambel.yaml` … `07-ethik.yaml` | je ein Abschnitt; die Reihenfolge ergibt sich aus dem Dateinamen        |
-| `content/changelog.yaml`                         | Änderungsliste, ein Eintrag pro Version                                 |
+| Datei                                            | Inhalt                                                                        |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `content/de/_meta.yaml`                          | Version, Titel, Hinweise, Basisinformationen (`variables`), Links, Startseite |
+| `content/de/01-praeambel.yaml` … `07-ethik.yaml` | je ein Abschnitt; die Reihenfolge ergibt sich aus dem Dateinamen              |
+| `content/changelog.yaml`                         | Änderungsliste, ein Eintrag pro Version                                       |
 
 Ein Abschnitt hat `id`, `title`, optional `navTitle` (kurzer Name im Fortschrittsbalken), `intro`
 (Text unter der Überschrift), `help` und entweder `blocks` oder `subsections` (jeweils mit `id`,
@@ -87,7 +87,7 @@ Texte können **fett** (`**…**`), _kursiv_ (`*…*`), Links (`[Text](https://�
 
 | Schreibweise                                           | Bedeutung                                                                            |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `[Name der Organisation]`, `[Rolle/Stelle]`, `[Datum]` | Antwort aus den Fragen vorab (`placeholder:` der Variable in `_meta.yaml`)           |
+| `[Name der Organisation]`, `[Rolle/Stelle]`, `[Datum]` | Antwort aus den Basisinformationen (`placeholder:` der Variable in `_meta.yaml`)     |
 | `[Version]`                                            | Versionsnummer der Inhalte                                                           |
 | `[Häufigkeit]` (jeder andere Name)                     | Eingabefeld im Baustein; der Name ist die Beschriftung und die Lücke im Entwurf      |
 | `[+Weitere vertrauliche Daten (z. B. Spendenlisten)]`  | optionale Ergänzung („Ergänzen“), wird mit „, “ angehängt; höchstens einmal pro Text |
@@ -133,7 +133,7 @@ ausgegraut, mit automatischer Begründung, und erscheint nicht in der Leitlinie.
 - `hiddenIf: <Verweis>` oder `hiddenIf: [A, B]` – nicht relevant, sobald eines davon gewählt ist
   („Nicht relevant, weil „…“ gewählt ist.“).
 - Für alles andere: `when:` mit [JSON Logic](https://jsonlogic.com). `{ var: … }` ist ein Verweis
-  (wahr, wenn gewählt) oder eine Variable aus den Fragen vorab:
+  (wahr, wenn gewählt) oder eine Variable aus den Basisinformationen:
 
 ```yaml
 when:
