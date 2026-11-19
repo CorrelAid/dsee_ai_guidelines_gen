@@ -1,0 +1,35 @@
+# Served by Railpack's Caddy on Coolify (replaces Railpack's default Caddyfile).
+# Differences to the default: no try_files, so file_server's canonical-URI redirect sends
+# /design → /design/ (the app's pages are build/<route>/index.html), and unknown paths get a
+# real 404 with the prerendered 404 page instead of the start page.
+{
+	admin off
+	persist_config off
+	auto_https off
+	log {
+		format json
+	}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT:80} {
+	log {
+		format json
+	}
+	respond /health 200
+	header {
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	root * /app/build
+	encode zstd gzip
+	file_server {
+		hide .git .env*
+	}
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}
