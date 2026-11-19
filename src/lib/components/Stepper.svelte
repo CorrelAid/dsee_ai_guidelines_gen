@@ -1,5 +1,6 @@
 <!-- Free navigation between steps: <ol> of links with current / done / open-issue state. -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { useApp } from '#lib/state/context.ts';
 	import { samePath, steps } from '#lib/state/nav.ts';
@@ -7,10 +8,26 @@
 
 	const app = useApp();
 	const list = $derived(steps(app.content.config));
+	const home = $derived(samePath(page.url.pathname, resolve('/')));
 </script>
 
 <nav class="stepper" aria-label={t('nav.label')}>
 	<ol>
+		<li class="start" class:current={home}>
+			<a href={resolve('/')} aria-current={home ? 'step' : undefined}>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<path
+						d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-6h4v6h4.5V10"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</svg>
+				<span class="label">{t('nav.intro')}</span>
+			</a>
+		</li>
 		{#each list as step, i (step.id)}
 			{@const current = samePath(page.url.pathname, step.href)}
 			{@const open = app.issueCount[step.id] ?? 0}
@@ -64,6 +81,11 @@
 	a:hover {
 		border-color: var(--color-primary);
 	}
+	.icon {
+		width: var(--spacing-lg);
+		height: var(--spacing-lg);
+		flex: none;
+	}
 	.num {
 		display: inline-grid;
 		place-items: center;
@@ -103,6 +125,15 @@
 	@media (max-width: 768px) {
 		ol {
 			flex-wrap: nowrap;
+		}
+		/* icon-only on narrow screens; the accessible name stays „Start“ */
+		.start .label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 	}
 </style>

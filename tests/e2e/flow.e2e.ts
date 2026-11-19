@@ -267,3 +267,16 @@ test.describe('flows (stream D UI)', () => {
 		expect(await pdfText(await downloadBytes(download))).toContain('Name der Organisation');
 	});
 });
+
+test.describe('Start entry in the stepper', () => {
+	test('„Start“ leads back to the intro page from a section', async ({ page }) => {
+		await page.goto(routes.section('praeambel'));
+		const stepper = page.getByRole('navigation', { name: ui['nav.label'] });
+		const start = stepper.getByRole('link', { name: ui['nav.intro'], exact: true });
+		await expect(start).toBeVisible();
+		await expect(start).not.toHaveAttribute('aria-current', 'step');
+		await start.click();
+		await expect(page).toHaveURL(/\/$/);
+		await expect(start).toHaveAttribute('aria-current', 'step');
+	});
+});

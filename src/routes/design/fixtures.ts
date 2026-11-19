@@ -7,9 +7,12 @@
  */
 import { content } from '#lib/content.ts';
 import { compileContent } from '#lib/engine/compile.ts';
+import type { Issue } from '#lib/model.ts';
 import type { Block, ContentConfig } from '#lib/schema/content.ts';
 import type { AppState } from '#lib/schema/state.ts';
 import { AppStore } from '#lib/state/app.svelte.ts';
+import { focus } from '#lib/state/focus.svelte.ts';
+import { blockKey } from '#lib/state/keys.ts';
 
 const [first, second] = content.config.sections;
 /** section id that holds the demo cards */
@@ -199,3 +202,39 @@ export function createDemoStore(): AppStore {
 	store.notify('Fehler: Die Datei konnte nicht gelesen werden.', 'error');
 	return store;
 }
+
+/** Block shown highlighted in the Preview demo. */
+export const PREVIEW_BLOCK = blockKey(DEMO_SECTION, 'toggle-on');
+
+/** Selects PREVIEW_BLOCK for the Preview demo (the preview follows the focused block per step). */
+export function selectPreviewBlock(): void {
+	focus.select(DEMO_SECTION, PREVIEW_BLOCK);
+}
+
+/**
+ * Issues for the IssueList demo. Their links must resolve on the prerendered real pages, so they
+ * point at the real setup variable and at the real first block of the first real section.
+ */
+const realFirstBlock = first.blocks![0];
+export const demoIssues: Issue[] = [
+	{
+		kind: 'gap',
+		label: 'Name der Organisation',
+		src: { step: 'setup', ref: 'orgName', field: 'orgName' }
+	},
+	{
+		kind: 'conflict',
+		a: blockKey(DEMO_SECTION, 'toggle-on'),
+		b: blockKey(DEMO_SECTION, 'toggle-off'),
+		message: 'Diese beiden Textbausteine widersprechen sich.',
+		src: { step: DEMO_SECTION, ref: blockKey(DEMO_SECTION, realFirstBlock.id) }
+	},
+	{
+		kind: 'minmax',
+		ref: blockKey(DEMO_SECTION, 'any-of'),
+		min: 2,
+		max: 3,
+		count: 1,
+		src: { step: DEMO_SECTION, ref: blockKey(DEMO_SECTION, realFirstBlock.id) }
+	}
+];

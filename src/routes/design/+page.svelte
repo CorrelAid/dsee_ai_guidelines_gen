@@ -9,17 +9,29 @@
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import DocView from '#lib/components/DocView.svelte';
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
+	import IssueList from '#lib/components/IssueList.svelte';
 	import Notices from '#lib/components/Notices.svelte';
+	import PrevNext from '#lib/components/PrevNext.svelte';
+	import Preview from '#lib/components/Preview.svelte';
+	import SettingsTransfer from '#lib/components/SettingsTransfer.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { theme } from '#lib/content.ts';
 	import { provideApp } from '#lib/state/context.ts';
 	import type { PageProps } from './$types';
-	import { cards, createDemoStore, DEMO_SECTION } from './fixtures.ts';
+	import { DEMO_KIND } from './demos.ts';
+	import {
+		cards,
+		createDemoStore,
+		DEMO_SECTION,
+		demoIssues,
+		selectPreviewBlock
+	} from './fixtures.ts';
 
 	let { data }: PageProps = $props();
 
 	const store = createDemoStore();
 	provideApp(store);
+	selectPreviewBlock();
 
 	type Used = PageProps['data']['used'][number];
 	const categories: { title: string; test: (t: Used) => boolean }[] = [
@@ -207,6 +219,18 @@
 			>
 				<p>Alle Eingaben werden gelöscht.</p>
 			</ConfirmDialog>
+		{:else if c.name === 'Preview'}
+			<div class="preview-demo">
+				<Preview step={DEMO_SECTION} linkGaps={false} />
+			</div>
+		{:else if c.name === 'PrevNext'}
+			<PrevNext current={DEMO_SECTION} />
+		{:else if c.name === 'SettingsTransfer'}
+			<SettingsTransfer />
+		{:else if c.name === 'IssueList'}
+			<IssueList issues={demoIssues} />
+		{:else if DEMO_KIND[c.name] === 'note'}
+			<p class="muted">Siehe Karten-Demos oben.</p>
 		{:else if c.name === 'DocView' && store.doc}
 			<div class="paper">
 				<DocView
@@ -315,6 +339,9 @@
 		color: inherit;
 		padding: 0 var(--spacing-xs);
 		border-radius: var(--radius-sm);
+	}
+	.preview-demo {
+		max-width: var(--layout-dialog-max);
 	}
 	.paper {
 		background: var(--color-surface);
