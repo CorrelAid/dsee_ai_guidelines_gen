@@ -145,9 +145,8 @@ test.describe('flows (stream D UI)', () => {
 
 		await page.goto(routes.download);
 		const exportPromise = page.waitForEvent('download');
-		await page
-			.getByRole('button', { name: /Einstellungen.*(speichern|exportieren|herunterladen)/i })
-			.click();
+		await page.getByRole('button', { name: ui['menu.progress'] }).click();
+		await page.getByRole('menuitem', { name: ui['settings.export'] }).click();
 		const exported = await exportPromise;
 		expect(exported.suggestedFilename()).toMatch(/\.json$/);
 		const file = await exported.path();
@@ -159,12 +158,9 @@ test.describe('flows (stream D UI)', () => {
 		expect(json.configVersion).toBe(content.meta.version);
 
 		// „Neu beginnen“ may ask for confirmation (native confirm() or a <dialog>).
-		page.once('dialog', (d) => d.accept());
-		await page.getByRole('button', { name: ui['action.restart'] }).first().click();
-		const confirm = page.getByRole('dialog');
-		if (await confirm.isVisible().catch(() => false)) {
-			await confirm.getByRole('button', { name: ui['action.restart'] }).click();
-		}
+		await page.getByRole('button', { name: ui['menu.progress'] }).click();
+		await page.getByRole('menuitem', { name: ui['action.restart'] }).click();
+		await page.getByRole('dialog').getByRole('button', { name: ui['action.restart'] }).click();
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
 

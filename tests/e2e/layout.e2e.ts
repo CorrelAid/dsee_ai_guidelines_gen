@@ -29,3 +29,20 @@ test('an empty field is only marked as missing when its option is chosen', async
 	await field.fill('Wir kennzeichnen mit dem Hinweis „mit KI erstellt“.');
 	await expect(field).not.toHaveClass(/\bempty\b/);
 });
+
+test('„Fortschritt“ menu: save, load and restart, restart separated', async ({ page }) => {
+	await page.goto(routes.setup);
+	const trigger = page.getByRole('button', { name: 'Fortschritt' });
+	await trigger.click();
+	const items = page.getByRole('menuitem');
+	await expect(items).toHaveText([
+		/Einstellungen speichern/,
+		/Einstellungen laden/,
+		/Neu beginnen/
+	]);
+	await expect(page.getByRole('separator')).toBeVisible();
+	// keyboard: Escape closes, focus returns to the trigger
+	await page.keyboard.press('Escape');
+	await expect(items).toHaveCount(0);
+	await expect(trigger).toBeFocused();
+});

@@ -9,7 +9,7 @@
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
-	import SettingsTransfer from '#lib/components/SettingsTransfer.svelte';
+	import ProgressMenu from '#lib/components/ProgressMenu.svelte';
 	import Preview from '#lib/components/Preview.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { content, theme } from '#lib/content.ts';
@@ -111,12 +111,7 @@
 				<!-- plain text: the stepper's „Start“ entry is the way back to the start page -->
 				<span class="brand">{t('app.title')}</span>
 				{#if app.ready}
-					<div class="header-actions">
-						<SettingsTransfer compact />
-						<button type="button" class="secondary small" onclick={() => (confirmRestart = true)}>
-							{t('action.restart')}
-						</button>
-					</div>
+					<ProgressMenu onrestart={() => (confirmRestart = true)} />
 				{/if}
 			</div>
 			{#if app.ready}
@@ -190,7 +185,7 @@
 	.site-header {
 		background: var(--color-surface);
 		border-bottom: var(--control-border-width) solid var(--color-border);
-		padding: var(--spacing-md) 0;
+		padding: var(--spacing-lg) 0 var(--spacing-md);
 		margin-bottom: var(--spacing-base);
 	}
 	.header-row {
@@ -198,27 +193,12 @@
 		justify-content: space-between;
 		align-items: center;
 		gap: var(--spacing-base);
-		margin-bottom: var(--spacing-sm);
+		margin-bottom: var(--spacing-md);
 	}
 	.brand {
 		font-weight: 700;
 		font-size: var(--font-size-lg);
 		color: var(--color-text);
-	}
-	.header-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-sm);
-		align-items: center;
-		justify-content: flex-end;
-	}
-	.header-actions :global(.transfer .secondary) {
-		padding: var(--spacing-xs) var(--spacing-md);
-		font-size: var(--font-size-sm);
-	}
-	.small {
-		padding: var(--spacing-xs) var(--spacing-md);
-		font-size: var(--font-size-sm);
 	}
 	.layout {
 		display: grid;
@@ -282,10 +262,6 @@
 		.header-row {
 			flex-wrap: wrap;
 			row-gap: var(--spacing-sm);
-		}
-		.header-actions {
-			width: 100%;
-			justify-content: flex-start;
 		}
 		.layout.with-preview {
 			grid-template-columns: minmax(0, 1fr);

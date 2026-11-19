@@ -14,7 +14,7 @@
 	import Notices from '#lib/components/Notices.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import Preview from '#lib/components/Preview.svelte';
-	import SettingsTransfer from '#lib/components/SettingsTransfer.svelte';
+	import ProgressMenu from '#lib/components/ProgressMenu.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { theme } from '#lib/content.ts';
 	import { provideApp } from '#lib/state/context.ts';
@@ -79,7 +79,8 @@
 		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
 		PrevNext: 'Zurück- und Weiter-Schaltflächen am Seitenende.',
 		IssueList: 'Liste offener Punkte (Lücken) auf der Prüfen-Seite.',
-		SettingsTransfer: 'Einstellungen exportieren und importieren.'
+		ProgressMenu:
+			'Menü „Fortschritt“ im Kopfbereich: Einstellungen speichern und laden, neu beginnen.'
 	};
 
 	const cardsFor: Record<string, CardKind[]> = {
@@ -247,8 +248,8 @@
 			</div>
 		{:else if c.name === 'PrevNext'}
 			<PrevNext current={DEMO_SECTION} />
-		{:else if c.name === 'SettingsTransfer'}
-			<SettingsTransfer />
+		{:else if c.name === 'ProgressMenu'}
+			<ProgressMenu onrestart={() => {}} />
 		{:else if c.name === 'IssueList'}
 			<IssueList issues={demoIssues} />
 		{:else if DEMO_KIND[c.name] === 'note'}
