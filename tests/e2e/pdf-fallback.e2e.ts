@@ -5,6 +5,11 @@
 import { expect, test } from './fixtures.ts';
 import { docxText, downloadBytes, fillSetup, ORG_NAME, routes, ui } from './helpers.ts';
 
+// The wasm request is made through the offline service worker's runtime cache, and Playwright
+// can't intercept service-worker requests in every browser (WebKit), so the simulated failure
+// would be bypassed. Without a service worker, page.route() sees the request everywhere.
+test.use({ serviceWorkers: 'block' });
+
 test('PDF failure offers the Word download instead', async ({ page }) => {
 	await page.route('**/*.wasm', (route) => route.fulfill({ status: 503, body: '' }));
 	await fillSetup(page);
