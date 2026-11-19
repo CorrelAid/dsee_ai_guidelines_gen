@@ -5,7 +5,7 @@
  * Any schema / validation / tokenize error fails the build (and shows the Vite overlay in dev).
  * The loaders are plain functions so scripts/check-content.ts and tests can use them without Vite.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parse } from 'yaml';
 import type { Plugin } from 'vite';
@@ -18,7 +18,8 @@ import {
 import { ThemeSchema } from '../src/lib/schema/theme.ts';
 import { compileContent } from '../src/lib/engine/compile.ts';
 import { TokenizeError } from '../src/lib/engine/tokenize.ts';
-import { validateContent } from '../src/lib/engine/validate.ts';
+import { validateChangelog, validateContent } from '../src/lib/engine/validate.ts';
+import { ChangelogSchema } from '../src/lib/schema/changelog.ts';
 import { z } from 'zod';
 
 export const ROOT = resolve(import.meta.dirname, '..');
@@ -79,6 +80,24 @@ function schemaProblems(raw: unknown, error: z.ZodError, prefix = ''): string[] 
 	return flattenIssues(raw, error.issues).map(
 		(i) => `${prefix}${issuePath(raw, i.path)}: ${i.message}`
 	);
+}
+
+/**
+ * content/changelog.yaml (shared by all locales, one level above the locale directory). Optional:
+ * a directory without a sibling changelog compiles without one. Returns problems as a list.
+ */
+function loadChangelog(dir: string, config: ContentConfig) {
+	const file = join(dir, '..', 'changelog.yaml');
+	if (!existsSync(file)) return { changelog: undefined, problems: [] as string[] };
+	const name = relative(ROOT, file);
+	const raw = parseYaml(file, name);
+	const parsed = ChangelogSchema.safeParse(raw);
+	if (!parsed.success)
+		return { changelog: undefined, problems: schemaProblems(raw, parsed.error, `${name}: `) };
+	const problems = validateChangelog(parsed.data, config).map(
+		(e) => `${name}: ${e.path}: ${e.message}`
+	);
+	return { changelog: parsed.data, problems };
 }
 
 /** Schema + cross-ref validation + tokenize of an assembled config. */
@@ -145,10 +164,14 @@ export function loadContentDir(dir: string) {
 	if (!sections.length && !problems.length) problems.push('no section files (01-….yaml) found');
 	if (problems.length || !meta.success) throw new ContentLoadError(label, problems);
 	const config = { ...meta.data, sections } as ContentConfig;
-	return finish(label, dir, config, (path) => {
+	const result = finish(label, dir, config, (path) => {
 		const section = fileOf.get(path.split(/[./[]/)[0]);
 		return `${section ?? '_meta.yaml'}: `;
 	});
+	const { changelog, problems: changelogProblems } = loadChangelog(dir, config);
+	if (changelogProblems.length) throw new ContentLoadError(label, changelogProblems);
+	if (changelog) result.compiled.changelog = changelog;
+	return result;
 }
 
 export function loadContent(locale: string) {
@@ -180,6 +203,7 @@ export function contentPlugin(): Plugin {
 			const dir = resolve(ROOT, 'content', name.slice('content/'.length));
 			// watch before loading so a broken file still triggers a rebuild once fixed
 			for (const f of readdirSync(dir)) if (f.endsWith('.yaml')) this.addWatchFile(join(dir, f));
+			this.addWatchFile(join(dir, '..', 'changelog.yaml'));
 			const { compiled } = loadContentDir(dir);
 			return `export default ${JSON.stringify(compiled)};`;
 		}

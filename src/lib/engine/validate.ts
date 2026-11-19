@@ -16,6 +16,8 @@ import {
 	type Field,
 	type Section
 } from '#lib/schema/content.ts';
+import type { Changelog } from '#lib/schema/changelog.ts';
+import { compareSemver } from '#lib/engine/changelog.ts';
 import { compileCondition, walkBlocks } from '#lib/engine/compile.ts';
 import { checkOperators, conditionRefs } from '#lib/engine/conditions.ts';
 import { findConditionCycle } from '#lib/engine/resolve.ts';
@@ -353,5 +355,30 @@ export function validateContent(config: ContentConfig): ContentError[] {
 		}
 	}
 
+	return errors;
+}
+
+/** Cross-checks of content/changelog.yaml against the config (the schema is checked separately). */
+export function validateChangelog(changelog: Changelog, config: ContentConfig): ContentError[] {
+	const errors: ContentError[] = [];
+	const err = (path: string, message: string) => errors.push({ path, message });
+	const steps = new Set(['setup', ...config.sections.map((s) => s.id)]);
+	changelog.forEach((e, i) => {
+		const at = `[${e.version}]`;
+		for (const id of e.sections ?? [])
+			if (!steps.has(id)) err(`${at}.sections`, `unknown section id "${id}"`);
+		const next = changelog[i + 1];
+		if (next && (compareSemver(e.version, next.version) ?? 0) <= 0)
+			err(
+				at,
+				`versions must be sorted newest first without duplicates ("${e.version}" is followed by "${next.version}")`
+			);
+	});
+	if (!changelog.length) err('(root)', 'changelog is empty');
+	else if (changelog[0].version !== config.meta.version)
+		err(
+			`[${changelog[0].version}]`,
+			`newest entry (${changelog[0].version}) must match meta.version (${config.meta.version})`
+		);
 	return errors;
 }

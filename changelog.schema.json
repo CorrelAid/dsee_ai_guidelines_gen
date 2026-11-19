@@ -1,0 +1,40 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"properties": {
+			"version": {
+				"type": "string",
+				"pattern": "^\\d+\\.\\d+\\.\\d+$"
+			},
+			"date": {
+				"type": "string",
+				"pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+			},
+			"changes": {
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"type": "string",
+					"minLength": 1
+				},
+				"description": "what changed, one sentence per item"
+			},
+			"sections": {
+				"description": "ids of the affected sections (or \"setup\"); the app links to these steps",
+				"minItems": 1,
+				"type": "array",
+				"items": {
+					"type": "string"
+				}
+			}
+		},
+		"required": [
+			"version",
+			"date",
+			"changes"
+		],
+		"additionalProperties": false
+	}
+}

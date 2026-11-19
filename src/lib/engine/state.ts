@@ -8,6 +8,7 @@ import {
 	type Input
 } from '#lib/schema/content.ts';
 import { GenderStyleSchema, type AppState } from '#lib/schema/state.ts';
+import { compareSemver } from '#lib/engine/changelog.ts';
 import { walkBlocks } from '#lib/engine/compile.ts';
 import { scanPlaceholders, toInput, variablePlaceholders } from '#lib/engine/placeholders.ts';
 
@@ -183,18 +184,6 @@ export interface MigrationResult {
 	outdated: boolean;
 }
 
-/** -1 / 0 / 1, or null if either side isn't x.y.z */
-function compareSemver(a: string, b: string): number | null {
-	const re = /^(\d+)\.(\d+)\.(\d+)$/;
-	const ma = re.exec(a);
-	const mb = re.exec(b);
-	if (!ma || !mb) return null;
-	for (let i = 1; i <= 3; i++) {
-		const d = Number(ma[i]) - Number(mb[i]);
-		if (d !== 0) return Math.sign(d);
-	}
-	return 0;
-}
 
 const isRecord = (x: unknown): x is Record<string, unknown> =>
 	typeof x === 'object' && x !== null && !Array.isArray(x);
