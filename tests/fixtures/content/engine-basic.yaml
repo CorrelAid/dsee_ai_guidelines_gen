@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../../../content.schema.json
-# Engine fixture (Stream B). Covers both block shapes, option children, lead texts, own entries,
+# Engine fixture. Covers both block shapes, option children, lead texts, own entries,
 # [+Label] additions, inputs ([Label] + fields), variable placeholders, onlyIf / hiddenIf / when
 # (JSON Logic) with cascading, conflicts, renames.
 meta:

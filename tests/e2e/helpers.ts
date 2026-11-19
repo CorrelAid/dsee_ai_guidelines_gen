@@ -1,4 +1,4 @@
-/** Owner: Stream F. Shared helpers for the Playwright e2e tests. */
+/** Shared helpers for the Playwright e2e tests. */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { expect, type Download, type Page } from '@playwright/test';
@@ -86,7 +86,7 @@ export async function waitForHydration(page: Page): Promise<void> {
 
 // ---------- planned UI (stream D) ----------
 
-/** Planned routes (PLAN.md §4 Stream D), relative to the base URL. */
+/** App routes, relative to the base URL. */
 export const routes = {
 	intro: '',
 	setup: 'setup/',

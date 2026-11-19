@@ -1,5 +1,5 @@
 /**
- * User flows against the UI (PLAN.md §4).
+ * User flows against the UI.
  *
  * Locators use roles and accessible names: UI strings from ui/de.json, content strings from
  * content/de/ (praeambel, grundregeln, datenschutz, …).

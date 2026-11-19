@@ -1,13 +1,13 @@
 # ADR 001 – PDF renderer: typst.ts instead of pdfmake
 
-- Status: accepted (Stream E, 2026-11-17)
-- Deciders: Stream E agent; to be confirmed by the supervisor
+- Status: accepted (2026-11-17)
+- Deciders: project lead, after the spike; with two safeguards: a download/progress status on the first PDF export and a one-click Word fallback if the PDF can't be created
 
 ## Context
 
 The guideline is exported as PDF fully in the browser (static site, no server), from the `DocModel`
 and styled only by `theme/theme.yaml`. The renderer is lazy-loaded with `import()` when the user
-clicks "Download", so it does not count against the initial bundle budget (PLAN §5, Stream F).
+clicks "Download", so it does not count against the initial bundle budget.
 
 What matters for the output:
 
@@ -58,9 +58,9 @@ from our own origin and cached by the browser; it never affects the initial page
 - `src/lib/pdf/render.ts` loads the wasm and the fonts via Vite `?url` + `fetch`; the template is
   `src/lib/pdf/template.typ` (`?raw`), data is passed as `/data.json`. Assets are injectable
   (`renderPdfWith(…, { fonts, wasm })`) so node tests pass bytes from disk.
-- UI (Stream D): show a "PDF wird vorbereitet …" state; the first export can take several seconds on
+- UI: show a "PDF wird vorbereitet …" state; the first export can take several seconds on
   slow connections. Word export stays light (docx, ~72 KB gzip).
-- PWA (Stream F): don't precache the 28 MB wasm by default (Workbox `maximumFileSizeToCacheInBytes`);
+- PWA: don't precache the 28 MB wasm by default (Workbox `maximumFileSizeToCacheInBytes`);
   use a runtime cache-first rule for `*.wasm` so PDF works offline after the first export.
 - Hosting: serve `.wasm` as `application/wasm` (streaming compile; otherwise wasm-bindgen falls back
   to `arrayBuffer()` with a console warning). Single-file limits (e.g. GitHub Pages 100 MB) are fine.

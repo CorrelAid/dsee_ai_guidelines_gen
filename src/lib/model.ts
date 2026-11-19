@@ -1,6 +1,5 @@
 /**
  * CONTRACT — intermediate trees shared by engine, UI and renderers.
- * Owner: supervisor. Changes go through the supervisor (see PLAN.md).
  *
  * Two trees:
  *  1. RichText: the parsed form of a config `text` string (tokenizer output).

@@ -1,4 +1,4 @@
-/** Owner: Stream E (export/theme). Signature is CONTRACT; Stream D consumes the variable names. */
+/** Theme → CSS custom properties (--doc-*) for the preview, so it matches the PDF. */
 import type { Branding, Theme } from '#lib/schema/theme.ts';
 import { palette, resolveColor } from '#lib/export/theme-values.ts';
 import { fontFaces } from './fonts.ts';

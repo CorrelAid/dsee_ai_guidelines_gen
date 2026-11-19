@@ -1,4 +1,4 @@
-/** Owner: Stream B (engine). Signatures are CONTRACT. Pure functions, no browser APIs. */
+/** State defaults, migration and section reset. Pure functions, no browser APIs. */
 import {
 	isChoice,
 	type Block,

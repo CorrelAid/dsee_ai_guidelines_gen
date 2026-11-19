@@ -1,5 +1,5 @@
 /**
- * Owner: Stream E. Signature is CONTRACT. Loaded via dynamic import() only.
+ * PDF export. Loaded via dynamic import() only.
  *
  * PDF via typst.ts (Typst 0.14 compiled to wasm), see docs/adr/001-pdf-renderer.md.
  * The wasm (~28 MB, ~11 MB gzip) and the fonts are fetched from our own origin on first use.

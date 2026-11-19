@@ -1,8 +1,7 @@
 /**
- * Owner: Stream B (engine). Signature is CONTRACT.
  * (CompiledContent, AppState) → DocModel. Pure, deterministic, no browser APIs.
  *
- * Rules (see PLAN.md §Rendering rules):
+ * Rules:
  *  1. evaluate conditions in config order; inactive blocks drop with all children
  *  2. collect active blocks/options in CONFIG order (never click order)
  *  3. replace tokens: var/input → text node (plain, never re-parsed) or gap node; gender → text;

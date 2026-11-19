@@ -1,5 +1,5 @@
 /**
- * Owner: Stream F. Bundle budget: gzipped JS + CSS that the start page loads initially
+ * Bundle budget: gzipped JS + CSS that the start page loads initially
  * (build/index.html), excluding fonts, wasm (typst PDF compiler, fetched on first PDF export)
  * and dynamically imported chunks (PDF/DOCX renderers). Only .js/.css files are counted.
  *

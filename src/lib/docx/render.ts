@@ -1,4 +1,4 @@
-/** Owner: Stream E. Signature is CONTRACT. Loaded via dynamic import() only. */
+/** Word export. Loaded via dynamic import() only. */
 import {
 	AlignmentType,
 	Document,

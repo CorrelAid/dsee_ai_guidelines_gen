@@ -1,4 +1,4 @@
-// Owner: Stream E. Typst template for the PDF export (compiled in the browser by typst.ts).
+// Typst template for the PDF export (compiled in the browser by typst.ts).
 // All content and resolved theme values come from /data.json (built in render.ts). User text is
 // only ever passed as JSON strings, so it is never interpreted as Typst markup.
 #let d = json("/data.json")

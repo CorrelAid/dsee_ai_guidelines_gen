@@ -1,6 +1,5 @@
 /**
  * CONTRACT — theme/theme.yaml. Used by preview CSS, PDF and DOCX renderers.
- * Owner: Stream E (export). Changes that affect theme/css.ts must be announced to Stream D.
  * Lengths are strings with units: "10.5pt", "22mm".
  */
 import { z } from 'zod';

@@ -1,5 +1,3 @@
-/** Owner: Stream E. Signature is CONTRACT. */
-
 const UMLAUTS: Record<string, string> = {
 	ä: 'ae',
 	ö: 'oe',

@@ -1,6 +1,5 @@
 /**
  * CONTRACT — content config schema (content/<locale>/*.yaml).
- * Changes to this file must go through the supervisor (see PLAN.md).
  *
  * File layout (see docs/content-editing.md):
  *   content/de/_meta.yaml        → MetaFileSchema    (meta, variables, links, ui)

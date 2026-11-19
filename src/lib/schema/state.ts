@@ -1,6 +1,5 @@
 /**
  * CONTRACT — app state = settings-file format.
- * Owner: supervisor. Changes go through the supervisor (see PLAN.md).
  *
  * Key formats:
  *  selections   "section.block" -> toggle: boolean | oneOf: variantId | anyOf: variantId[] | list: itemId[]

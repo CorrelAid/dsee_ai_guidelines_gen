@@ -1,5 +1,5 @@
 /**
- * CONTRACT IMPL — config text → RichText. Owner: supervisor (Stream A may extend error reporting).
+ * Config text → RichText.
  *
  * Runs at BUILD time (vite-plugins/content.ts), so `marked` never ships to the browser.
  * Only config text is parsed here. User input is never passed through this function (G1).

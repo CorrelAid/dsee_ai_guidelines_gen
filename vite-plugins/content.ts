@@ -1,5 +1,4 @@
 /**
- * Owner: Stream A.
  * Provides virtual modules:
  *   virtual:content/de → CompiledContent from content/de/ (validated + pre-tokenized)
  *   virtual:theme      → Theme

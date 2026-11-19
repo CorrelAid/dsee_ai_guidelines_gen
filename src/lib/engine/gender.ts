@@ -1,4 +1,3 @@
-/** Owner: Stream B (engine). Signature is CONTRACT. */
 import type { GenderStyle } from '#lib/schema/state.ts';
 
 /** star → star form; colon → star form with "*" replaced by ":"; binary → binary form. */

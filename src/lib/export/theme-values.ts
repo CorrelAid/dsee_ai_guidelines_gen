@@ -1,4 +1,4 @@
-/** Owner: Stream E. Helpers shared by themeToCss, renderPdf and renderDocx. */
+/** Helpers shared by themeToCss, renderPdf and renderDocx. */
 import type { DocBlock, DocFrame, DocInline } from '#lib/model.ts';
 import type { Branding, Theme } from '#lib/schema/theme.ts';
 

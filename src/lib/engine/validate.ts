@@ -1,5 +1,4 @@
 /**
- * Owner: Stream A (schema/validation). Signature is CONTRACT.
  * Cross-reference checks Zod can't express. Used by the Vite plugin (fails build) and scripts/check-content.ts (CI).
  *
  * Runs on the schema-validated config BEFORE tokenizing, so the gender lint sees the raw strings.
