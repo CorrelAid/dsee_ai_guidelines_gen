@@ -16,7 +16,7 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 - **Subpath hosting** (e.g. GitHub Pages project site `https://<org>.github.io/<repo>/`):
   `BASE_PATH=/<repo> pnpm build`
 - **Local check of the build:** `pnpm preview`
-- **Coolify (Railpack):** build pack **Railpack**, base directory `/`, site type **Static**, publish directory `/build` (Coolify serves it with Nginx on port 80). Node and pnpm versions come from `railpack.json` and `package.json`; don't use Nixpacks (its base image ships Node 22.11, too old for SvelteKit 3). Alternative: site type SPA/Dynamic with build variable `RAILPACK_SPA_OUTPUT_DIR=build` (Railpack serves it with Caddy).
+- **Coolify (Railpack):** build pack **Railpack**, base directory `/`, site type **not** „Static“ (Railpack's own Caddy image serves the site, port 80), build variable `RAILPACK_SPA_OUTPUT_DIR=build`. Node and pnpm versions come from `railpack.json` and `package.json`. Server config lives in the repo's [`Caddyfile`](Caddyfile), which replaces Railpack's default: paths without a trailing slash redirect (`/design` → `/design/`), unknown paths return 404 with `build/404.html`. Traefik in front only routes and does TLS.
 - Content (`content/de/`) and theme (`theme/theme.yaml`) are validated at build time; the build fails on invalid content.
 
 ## Design showcase

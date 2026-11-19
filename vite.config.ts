@@ -18,7 +18,7 @@ export default defineConfig({
 					runes: ({ filename }) =>
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
-				adapter: adapter(),
+				adapter: adapter({ fallback: '404.html' }),
 				// Set BASE_PATH=/repo-name when serving from a subpath (e.g. GitHub Pages project sites).
 				paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}` }
 			},
