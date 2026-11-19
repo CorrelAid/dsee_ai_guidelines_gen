@@ -2,6 +2,7 @@
 # Wird beim Import älterer Einstellungsdateien angezeigt.
 - version: 0.10.0
   date: 2026-11-17
+  sections: [setup, grundregeln]
   changes:
     - >-
       Neues, einfacheres Inhaltsformat: eine Datei pro Abschnitt, zwei Bausteinarten (Text und

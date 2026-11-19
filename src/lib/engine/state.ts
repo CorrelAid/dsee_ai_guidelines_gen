@@ -184,7 +184,6 @@ export interface MigrationResult {
 	outdated: boolean;
 }
 
-
 const isRecord = (x: unknown): x is Record<string, unknown> =>
 	typeof x === 'object' && x !== null && !Array.isArray(x);
 
