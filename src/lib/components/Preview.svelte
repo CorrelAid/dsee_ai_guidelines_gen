@@ -23,7 +23,7 @@
 	import DocView from './DocView.svelte';
 
 	/** 'setup' or a section id */
-	let { step }: { step: string } = $props();
+	let { step, linkGaps = true }: { step: string; linkGaps?: boolean } = $props();
 
 	const app = useApp();
 	let open = $state(false);
@@ -101,6 +101,7 @@
 				titleLevel={2}
 				frame={view.frame}
 				showEmpty={false}
+				{linkGaps}
 			/>
 		</div>
 		<p class="full"><a href={resolve('pruefen/')}>{t('preview.full')}</a></p>
