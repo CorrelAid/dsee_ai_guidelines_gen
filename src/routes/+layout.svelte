@@ -103,7 +103,8 @@
 	<a class="skip" href="#main">{t('app.skip')}</a>
 	<header class="site-header">
 		<div class="wrap header-row">
-			<a class="brand" href={resolve('/')}>{t('app.title')}</a>
+			<!-- plain text: the stepper's „Start“ entry is the way back to the start page -->
+			<span class="brand">{t('app.title')}</span>
 			{#if app.ready}
 				<button type="button" class="secondary small" onclick={() => (confirmRestart = true)}>
 					{t('action.restart')}
@@ -193,7 +194,6 @@
 		font-weight: 700;
 		font-size: var(--font-size-lg);
 		color: var(--color-text);
-		text-decoration: none;
 	}
 	.small {
 		padding: var(--spacing-xs) var(--spacing-md);
