@@ -146,8 +146,8 @@ test.describe('flows (stream D UI)', () => {
 
 		await page.goto(routes.download);
 		const exportPromise = page.waitForEvent('download');
-		await page.getByRole('button', { name: ui['menu.progress'] }).click();
-		await page.getByRole('menuitem', { name: ui['settings.export'] }).click();
+		const progress = page.getByRole('group', { name: ui['progress.label'] });
+		await progress.getByRole('button', { name: ui['progress.save'] }).click();
 		const exported = await exportPromise;
 		expect(exported.suggestedFilename()).toMatch(/\.json$/);
 		const file = await exported.path();
@@ -159,14 +159,13 @@ test.describe('flows (stream D UI)', () => {
 		expect(json.configVersion).toBe(content.meta.version);
 
 		// „Neu beginnen“ may ask for confirmation (native confirm() or a <dialog>).
-		await page.getByRole('button', { name: ui['menu.progress'] }).click();
-		await page.getByRole('menuitem', { name: ui['action.restart'] }).click();
+		await progress.getByRole('button', { name: ui['action.restart'] }).click();
 		await page.getByRole('dialog').getByRole('button', { name: ui['action.restart'] }).click();
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
 
 		await page.goto(routes.download);
-		await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(file);
+		await page.getByLabel(ui['progress.file']).setInputFiles(file);
 		// the file is read asynchronously; wait for the success notice before reloading the page
 		await expect(page.getByText(ui['settings.imported'])).toBeVisible();
 		await page.goto(routes.setup);

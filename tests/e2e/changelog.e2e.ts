@@ -9,7 +9,7 @@ test('import from 0.9.0 lists all newer changes and links to the affected steps'
 	page
 }) => {
 	await page.goto(routes.download);
-	await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(OLD_SETTINGS);
+	await page.getByLabel(ui['progress.file']).setInputFiles(OLD_SETTINGS);
 
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await expect(dialog).toBeVisible();
@@ -34,7 +34,7 @@ test('import from 0.9.0 lists all newer changes and links to the affected steps'
 
 test('a link in the dialog goes to the step and closes it', async ({ page }) => {
 	await page.goto(routes.download);
-	await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(OLD_SETTINGS);
+	await page.getByLabel(ui['progress.file']).setInputFiles(OLD_SETTINGS);
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await dialog.getByRole('link', { name: ui['nav.setup'] }).click();
 	await expect(page).toHaveURL(/\/setup\/?$/);

@@ -17,7 +17,7 @@ export const DEMO_KIND: Record<string, DemoKind> = {
 	DocView: 'demo',
 	Preview: 'demo',
 	PrevNext: 'demo',
-	ProgressMenu: 'demo',
+	ProgressActions: 'demo',
 	CopyMenu: 'demo',
 	MenuButton: 'note',
 	IssueSummary: 'note',

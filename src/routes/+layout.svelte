@@ -9,7 +9,7 @@
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
-	import ProgressMenu from '#lib/components/ProgressMenu.svelte';
+	import ProgressActions from '#lib/components/ProgressActions.svelte';
 	import Preview from '#lib/components/Preview.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { content, theme } from '#lib/content.ts';
@@ -111,7 +111,7 @@
 				<!-- plain text: the stepper's „Start“ entry is the way back to the start page -->
 				<span class="brand">{t('app.title')}</span>
 				{#if app.ready}
-					<ProgressMenu onrestart={() => (confirmRestart = true)} />
+					<ProgressActions onrestart={() => (confirmRestart = true)} />
 				{/if}
 			</div>
 			{#if app.ready}
@@ -191,7 +191,8 @@
 	.header-row {
 		display: flex;
 		justify-content: space-between;
-		align-items: center;
+		/* first baseline: the title lines up with the progress buttons, not with their help text */
+		align-items: baseline;
 		gap: var(--spacing-base);
 		margin-bottom: var(--spacing-lg);
 	}

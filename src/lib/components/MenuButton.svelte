@@ -68,6 +68,29 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
+	:global(.menu) {
+		min-width: 14rem;
+		padding: var(--spacing-xs);
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		box-shadow: var(--shadow-md);
+		z-index: 40;
+	}
+	:global(.menu-item) {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--radius-base);
+		font-size: var(--font-size-sm);
+		cursor: pointer;
+		outline: none;
+	}
+	:global(.menu-item[data-highlighted]) {
+		background: var(--color-bg-blue);
+		color: var(--color-primary);
+	}
 	:global(.menu-button-list) {
 		max-width: min(22rem, calc(100vw - 2 * var(--spacing-base)));
 	}

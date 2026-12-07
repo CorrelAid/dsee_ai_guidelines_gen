@@ -30,21 +30,40 @@ test('an empty field is only marked as missing when its option is chosen', async
 	await expect(field).not.toHaveClass(/\bempty\b/);
 });
 
-test('„Fortschritt“ menu: save, load and restart, restart separated', async ({ page }) => {
+test('„Fortschritt“: save, load and restart are visible buttons, explained (#25, #26)', async ({
+	page
+}) => {
 	await page.goto(routes.setup);
-	const trigger = page.getByRole('button', { name: 'Fortschritt' });
-	await trigger.click();
-	const items = page.getByRole('menuitem');
-	await expect(items).toHaveText([
-		/Einstellungen speichern/,
-		/Einstellungen laden/,
-		/Neu beginnen/
+	const progress = page.getByRole('group', { name: ui['progress.label'] });
+	await expect(progress.getByRole('button')).toHaveText([
+		ui['progress.save'],
+		ui['progress.load'],
+		ui['action.restart']
 	]);
-	await expect(page.getByRole('separator')).toBeVisible();
-	// keyboard: Escape closes, focus returns to the trigger
+	// „Laden“ opens the file picker
+	const chooser = page.waitForEvent('filechooser');
+	await progress.getByRole('button', { name: ui['progress.load'] }).click();
+	await chooser;
+	// „Neu beginnen“ still asks first
+	await progress.getByRole('button', { name: ui['action.restart'] }).click();
+	await expect(page.getByRole('dialog')).toBeVisible();
 	await page.keyboard.press('Escape');
-	await expect(items).toHaveCount(0);
-	await expect(trigger).toBeFocused();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	// short explanation, collapsed by default
+	await page.getByText(ui['progress.helpSummary']).click();
+	await expect(page.getByText(/nichts wird an einen Server geschickt/)).toBeVisible();
+});
+
+test('„Fortschritt“ buttons fit on a narrow screen', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto(routes.setup);
+	const buttons = page.getByRole('group', { name: ui['progress.label'] }).getByRole('button');
+	await expect(buttons).toHaveCount(3);
+	const rights = await buttons.evaluateAll((els) =>
+		els.map((e) => e.getBoundingClientRect().right)
+	);
+	// they may wrap, but never run past the edge
+	for (const right of rights) expect(right).toBeLessThanOrEqual(320);
 });
 
 test('step count badges do not change pill widths (no reflow, #32)', async ({ page }) => {
@@ -53,12 +72,13 @@ test('step count badges do not change pill widths (no reflow, #32)', async ({ pa
 	const nav = page.getByRole('navigation', { name: ui['nav.label'] });
 	const pill = nav.getByRole('link', { name: new RegExp(ui['nav.setup']) });
 	await expect(pill).toContainText(/offen/);
+	// page coordinates: filling the form may scroll the window
 	const before = await nav
 		.locator('li')
 		.evaluateAll((els) =>
 			els.map((e) => [
 				Math.round(e.getBoundingClientRect().left),
-				Math.round(e.getBoundingClientRect().top)
+				Math.round(e.getBoundingClientRect().top + window.scrollY)
 			])
 		);
 	const widthBefore = (await pill.boundingBox())!.width;
@@ -70,7 +90,7 @@ test('step count badges do not change pill widths (no reflow, #32)', async ({ pa
 		.evaluateAll((els) =>
 			els.map((e) => [
 				Math.round(e.getBoundingClientRect().left),
-				Math.round(e.getBoundingClientRect().top)
+				Math.round(e.getBoundingClientRect().top + window.scrollY)
 			])
 		);
 	expect(after).toEqual(before);
