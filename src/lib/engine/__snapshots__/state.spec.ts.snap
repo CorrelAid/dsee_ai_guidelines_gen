@@ -2,7 +2,6 @@
 
 exports[`migrateState > migrates an old settings file: renames, drops unknown, resets invalid values 1`] = `
 [
-  "Die Einstellungen stammen aus Version 1.0.0. Aktuell ist Version 1.2.0; bitte prüft die Änderungen.",
   "Unbekannter Eintrag „extra“ wurde ignoriert.",
   "Ungültiger Wert für „genderStyle“ wurde auf den Standard zurückgesetzt.",
   "Ungültiger Wert für „date“ wurde auf den Standard zurückgesetzt.",
