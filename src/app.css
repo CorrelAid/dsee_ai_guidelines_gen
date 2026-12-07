@@ -216,6 +216,7 @@ button {
 }
 
 .icon-button {
+	flex-shrink: 0;
 	justify-content: center;
 	min-width: var(--control-min-height-compact);
 	min-height: var(--control-min-height-compact);
@@ -238,8 +239,7 @@ button {
 
 /* Filled controls: the focus ring has the fill's colour, so a white line inside the control
    marks focus as well (contrast.spec.ts) */
-.primary:focus-visible,
-.preview-toggle:focus-visible {
+.primary:focus-visible {
 	box-shadow: inset 0 0 0 var(--control-focus-offset) var(--color-focus-inner);
 }
 
@@ -376,10 +376,17 @@ button:disabled {
 	right: var(--spacing-base);
 	bottom: var(--spacing-base);
 	z-index: 30;
-	background: var(--color-primary);
-	color: var(--color-on-primary);
+	/* secondary tier (outlined), so it doesn't compete with the filled „Weiter“; the shadow lifts
+	   it off the content it floats over */
+	background: var(--color-surface);
+	border: var(--control-border-width) solid var(--color-border-strong);
+	color: var(--color-text);
 	box-shadow: var(--shadow-lg);
 	border-radius: var(--radius-full);
 	min-height: var(--control-min-height);
 	padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.preview-toggle:hover {
+	border-color: var(--color-primary);
 }

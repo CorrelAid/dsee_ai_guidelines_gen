@@ -60,7 +60,7 @@ test.describe('desktop states', () => {
 		await expect(field).toHaveAccessibleDescription('');
 	});
 
-	test('icon buttons are at least 24 × 24 px', async ({ page }) => {
+	test('icon buttons are at least 32 × 32 px', async ({ page }) => {
 		await recordClipboard(page);
 		await page.goto(routes.section('grundregeln'));
 		const boxes: Record<string, { width: number; height: number } | null> = {};
@@ -82,7 +82,8 @@ test.describe('desktop states', () => {
 		boxes.reviewCopy = await page.getByRole('button', { name: ui['review.copy'] }).boundingBox();
 		for (const [name, box] of Object.entries(boxes)) {
 			expect(box, name).not.toBeNull();
-			expect(Math.min(box!.width, box!.height), name).toBeGreaterThanOrEqual(24);
+			// the shared .icon-button is 32 px (#70), above the 24 px of WCAG 2.5.8
+			expect(Math.min(box!.width, box!.height), name).toBeGreaterThanOrEqual(32);
 		}
 	});
 });
@@ -97,6 +98,34 @@ test.describe('mobile', () => {
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toBeVisible();
 		await expectNoAxeViolations(page);
+		await page.keyboard.press('Escape');
+		await expect(dialog).toHaveCount(0);
+		await expect(toggle).toBeFocused();
+	});
+
+	test('preview dialog closes with the same ✕ as the other dialogs (#70)', async ({ page }) => {
+		await page.goto(routes.section('grundregeln'));
+		const toggle = page.getByRole('button', { name: ui['preview.toggle'], exact: true });
+		// secondary tier: outlined on white, not filled blue
+		await expect(toggle).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+		await toggle.click();
+		const dialog = page.getByRole('dialog');
+		const close = dialog.getByRole('button', { name: ui['preview.close'] });
+		await expect(close).toHaveClass(/\bicon-button\b/);
+		const box = (await close.boundingBox())!;
+		expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(32);
+		await close.click();
+		await expect(dialog).toHaveCount(0);
+		await expect(toggle).toBeFocused();
+
+		// keyboard: a tooltip on the focused ✕ doesn't swallow Escape, one press closes the dialog
+		await toggle.press('Enter');
+		await expect(dialog).toBeVisible();
+		await close.focus();
+		await page.keyboard.press('Shift+Tab');
+		await page.keyboard.press('Tab');
+		await expect(close).toBeFocused();
+		await expect(page.locator('.tooltip', { hasText: ui['preview.close'] })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(dialog).toHaveCount(0);
 		await expect(toggle).toBeFocused();

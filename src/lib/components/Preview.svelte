@@ -23,7 +23,9 @@
 	import DocView from './DocView.svelte';
 	import { theme } from '#lib/content.ts';
 	import { bodyHtml, bodyPlainText } from '#lib/export/text.ts';
+	import CloseIcon from './CloseIcon.svelte';
 	import CopyIconButton from './CopyIconButton.svelte';
+	import IconButton from './IconButton.svelte';
 
 	/** 'setup' or a section id */
 	let { step, linkGaps = true }: { step: string; linkGaps?: boolean } = $props();
@@ -148,7 +150,10 @@
 				<div class="dialog-head">
 					<Dialog.Title class="dialog-title">{t('preview.title')}</Dialog.Title>
 					<span class="head-actions">{@render copyButton()}</span>
-					<Dialog.Close class="secondary">{t('preview.close')}</Dialog.Close>
+					<!-- the same ✕ as every other closable dialog (ConfirmDialog, notices) -->
+					<IconButton label={t('preview.close')} onclick={() => (open = false)}
+						><CloseIcon /></IconButton
+					>
 				</div>
 				{@render live()}
 				{@render body()}

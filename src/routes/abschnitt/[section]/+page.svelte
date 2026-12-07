@@ -4,6 +4,7 @@
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
+	import RestartIcon from '#lib/components/RestartIcon.svelte';
 	import { useApp } from '#lib/state/context.ts';
 	import { richKey } from '#lib/engine/compile.ts';
 	import { trackSelection } from '#lib/state/focus.svelte.ts';
@@ -57,8 +58,8 @@
 	{/each}
 
 	<p class="reset">
-		<button type="button" class="quiet" onclick={() => (confirmReset = true)}>
-			{t('action.resetSection')}
+		<button type="button" class="quiet danger" onclick={() => (confirmReset = true)}>
+			<RestartIcon />{t('action.resetSection')}
 		</button>
 	</p>
 
@@ -69,6 +70,7 @@
 	bind:open={confirmReset}
 	title={t('action.resetSection')}
 	confirmLabel={t('action.resetSection')}
+	danger
 	onconfirm={() => app.resetSection(section.id)}
 >
 	<p>{t('reset.confirm')}</p>
@@ -90,5 +92,9 @@
 	}
 	.reset {
 		margin-top: var(--spacing-lg);
+	}
+	/* quiet button: line its icon up with the content edge, not its hover padding */
+	.reset button {
+		margin-left: calc(-1 * var(--spacing-md));
 	}
 </style>

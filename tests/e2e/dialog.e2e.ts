@@ -89,3 +89,72 @@ test('narrow screen: dialog buttons stack at full width', async ({ page }) => {
 	const box = (await dialog.boundingBox())!;
 	expect(box.x + box.width).toBeLessThanOrEqual(320);
 });
+
+test('destructive dialogs confirm in red, the others in the primary colour (#70)', async ({
+	page
+}) => {
+	const confirm = (name: string) =>
+		page.getByRole('dialog').getByRole('button', { name, exact: true });
+
+	await fillSetup(page);
+	await page
+		.locator('header.site-header')
+		.getByRole('button', { name: ui['action.restart'] })
+		.click();
+	await expect(confirm(ui['action.restart'])).toHaveClass(/\bprimary\b.*\bdanger\b/);
+	await page.keyboard.press('Escape');
+
+	await page.goto(routes.section('grundregeln'));
+	const reset = page.getByRole('button', { name: ui['action.resetSection'] });
+	// the trigger is red too (quiet danger), with the same icon as „Neu beginnen“
+	await expect(reset).toHaveClass(/\bquiet\b.*\bdanger\b/);
+	await expect(reset.locator('svg')).toHaveCount(1);
+	await reset.click();
+	await expect(confirm(ui['action.resetSection'])).toHaveClass(/\bprimary\b.*\bdanger\b/);
+	await page.keyboard.press('Escape');
+
+	await page.goto(routes.download);
+	await startDownload(page, 'Word');
+	await expect(confirm(ui['download.anyway'])).toHaveClass(/\bprimary\b/);
+	await expect(confirm(ui['download.anyway'])).not.toHaveClass(/\bdanger\b/);
+});
+
+test('the ✕ names itself in a tooltip on hover and keyboard focus; Escape still closes', async ({
+	page
+}) => {
+	await fillSetup(page);
+	const restart = page.locator('header.site-header').getByRole('button', {
+		name: ui['action.restart']
+	});
+	await restart.click();
+	const dialog = page.getByRole('dialog');
+	const close = dialog.getByRole('button', { name: ui['action.close'] });
+	await expect(close).not.toHaveAttribute('title');
+	const tooltip = page.locator('.tooltip', { hasText: ui['action.close'] });
+
+	await close.hover();
+	await expect(tooltip).toBeVisible();
+	// rendered inside the modal (top layer), so the backdrop doesn't cover it
+	expect(await tooltip.evaluate((el) => !!el.closest('dialog'))).toBe(true);
+	// … and the dialog box doesn't clip it (it sits above the ✕, outside the box)
+	expect(
+		await tooltip.evaluate((el) => {
+			const r = el.getBoundingClientRect();
+			const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 2);
+			return !!hit && el.contains(hit);
+		})
+	).toBe(true);
+	await page.mouse.move(0, 0);
+	await expect(tooltip).toHaveCount(0);
+
+	// keyboard: Abbrechen (initial focus) → confirm → ✕
+	await expect(dialog.getByRole('button', { name: ui['action.cancel'] })).toBeFocused();
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Tab');
+	await expect(close).toBeFocused();
+	await expect(tooltip).toBeVisible();
+
+	await page.keyboard.press('Escape');
+	await expect(dialog).toHaveCount(0);
+	await expect(restart).toBeFocused();
+});
