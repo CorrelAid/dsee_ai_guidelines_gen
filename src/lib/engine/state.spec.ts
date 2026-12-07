@@ -198,7 +198,9 @@ describe('migrateState', () => {
 		expect(s.options.footerNote).toBe(true);
 		expect(s.branding.logo).toBeNull();
 		expect(r.notices).toMatchSnapshot();
-		expect(r.notices[0]).toMatch(/Version 1\.0\.0.*1\.2\.0/);
+		// outdated is flagged; the app shows the version notice itself (settings.outdated)
+		expect(r.outdated).toBe(true);
+		expect(r.notices.join('\n')).not.toMatch(/Version 1\.0\.0/);
 	});
 	it('reports invalid and newer versions', () => {
 		const bad = migrateState({ configId: 'engine-test', configVersion: 'x' }, config);

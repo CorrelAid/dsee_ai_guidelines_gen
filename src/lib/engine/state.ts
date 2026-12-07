@@ -241,10 +241,8 @@ export function migrateState(raw: unknown, config: ContentConfig): MigrationResu
 			`Die Versionsangabe „${version}“ ist ungültig; die Einstellungen wurden für Version ${config.meta.version} übernommen.`
 		);
 	} else if (cmp < 0) {
+		// the app shows the notice for this (`settings.outdated`) plus the changelog
 		outdated = true;
-		notices.push(
-			`Die Einstellungen stammen aus Version ${version}. Aktuell ist Version ${config.meta.version}; bitte prüft die Änderungen.`
-		);
 	} else if (cmp > 0) {
 		notices.push(
 			`Die Einstellungen stammen aus einer neueren Version (${version}) als dieser Generator (${config.meta.version}).`
