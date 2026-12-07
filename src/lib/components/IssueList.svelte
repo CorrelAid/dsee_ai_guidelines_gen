@@ -1,6 +1,6 @@
 <!--
   Gaps and conflicts, each linking to where it can be fixed. All gaps of one step share a row: the
-  step name, the gap labels (each linking to its field) and one link to the step.
+  step name (linking to the step) and the gap labels (each linking to its field).
 -->
 <script lang="ts">
 	import type { Issue } from '#lib/model.ts';
@@ -22,7 +22,7 @@
 	);
 	const stepTitle = (id: string) => stepById.get(id)?.title ?? id;
 	const stepHref = (id: string) => stepById.get(id)?.href;
-	const editLabel = (id: string) => t('issue.editStep', { step: stepTitle(id) });
+	const stepLabel = (id: string) => t('issue.openStep', { step: stepTitle(id) });
 
 	/** Readable name for "section.block[.option]". */
 	function refName(ref: string): string {
@@ -47,9 +47,17 @@
 <ul class="issues">
 	{#each rows as row, i (i)}
 		{#if row.kind === 'gaps'}
+			{@const href = stepHref(row.step)}
 			<li class="gap">
 				<div class="what">
-					<span class="step">{stepTitle(row.step)}:</span>
+					<span class="step">
+						{#if href}
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Step.href uses resolve() -->
+							<a {href} aria-label={stepLabel(row.step)}>{stepTitle(row.step)}</a>:
+						{:else}
+							{stepTitle(row.step)}:
+						{/if}
+					</span>
 					<ul class="labels">
 						{#each row.gaps as gap (`${gap.src.ref}|${gap.src.field ?? ''}`)}
 							<li>
@@ -61,10 +69,6 @@
 						{/each}
 					</ul>
 				</div>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Step.href uses resolve() -->
-				<a href={stepHref(row.step)} class="edit" aria-label={editLabel(row.step)}
-					>{t('issue.edit')}</a
-				>
 			</li>
 		{:else}
 			{@const issue = row.issue}
