@@ -20,7 +20,7 @@ subsections:
               # One tool per line; the document lists them as „Tool A, Tool B“.
               Geprüfte Tools:
                 type: list
-                example: "z. B.\nTool A (für Texte)\nTool B (für Übersetzungen)"
+                example: "Tool A (für Texte)\nTool B (für Übersetzungen)"
           - id: extern
             label: Liste an anderer Stelle
             text: >-
