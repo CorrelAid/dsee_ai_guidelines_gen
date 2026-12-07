@@ -54,20 +54,27 @@
 	.stepper {
 		/* positioned, so .sr-only children don't widen the page */
 		position: relative;
+		/* room around the number circle (between the xs and sm steps) */
+		--step-inset: calc((var(--spacing-xs) + var(--spacing-sm)) / 2);
 	}
 	ol {
 		list-style: none;
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--spacing-xs);
+		/* rows a little further apart than pills, for the count badges */
+		gap: var(--spacing-md) var(--step-inset);
 		margin: 0;
-		padding: var(--spacing-xs) 0;
+		/* room above the first row for the count badges */
+		padding: var(--spacing-md) 0 var(--spacing-xs);
 	}
 	a {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-sm);
-		padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) var(--spacing-sm);
+		/* same inset on top, bottom and left, so the number circle sits concentric in the pill's end */
+		padding: var(--step-inset) calc(var(--step-inset) + var(--spacing-xs)) var(--step-inset)
+			var(--step-inset);
 		border-radius: var(--radius-full);
 		border: var(--control-border-width) solid var(--color-border);
 		background: var(--color-surface);
@@ -107,7 +114,13 @@
 		background: #fff;
 		color: var(--color-primary);
 	}
+	/* open-issue count sits on the pill's top-right corner, so it never changes the pill's width:
+	   rows don't reflow when counts appear or disappear */
 	.count {
+		position: absolute;
+		top: calc(-1 * (var(--spacing-sm) + var(--spacing-xs) / 2));
+		right: calc(-1 * var(--spacing-xs));
+		z-index: 1;
 		display: inline-grid;
 		place-items: center;
 		min-width: var(--control-check-size);

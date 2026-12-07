@@ -1,6 +1,6 @@
 /** Page layout and "missing" highlighting. */
 import { expect, test } from './fixtures.ts';
-import { routes } from './helpers.ts';
+import { fillSetup, routes, ui } from './helpers.ts';
 
 test.use({ viewport: { width: 1366, height: 900 } });
 
@@ -45,4 +45,33 @@ test('„Fortschritt“ menu: save, load and restart, restart separated', async 
 	await page.keyboard.press('Escape');
 	await expect(items).toHaveCount(0);
 	await expect(trigger).toBeFocused();
+});
+
+test('step count badges do not change pill widths (no reflow, #32)', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.goto(routes.setup);
+	const nav = page.getByRole('navigation', { name: ui['nav.label'] });
+	const pill = nav.getByRole('link', { name: new RegExp(ui['nav.setup']) });
+	await expect(pill).toContainText(/offen/);
+	const before = await nav
+		.locator('li')
+		.evaluateAll((els) =>
+			els.map((e) => [
+				Math.round(e.getBoundingClientRect().left),
+				Math.round(e.getBoundingClientRect().top)
+			])
+		);
+	const widthBefore = (await pill.boundingBox())!.width;
+	await fillSetup(page);
+	await expect(pill).not.toContainText(/offen/);
+	expect((await pill.boundingBox())!.width).toBe(widthBefore);
+	const after = await nav
+		.locator('li')
+		.evaluateAll((els) =>
+			els.map((e) => [
+				Math.round(e.getBoundingClientRect().left),
+				Math.round(e.getBoundingClientRect().top)
+			])
+		);
+	expect(after).toEqual(before);
 });
