@@ -87,8 +87,16 @@
 	.card.disabled > .plain {
 		opacity: 0.7;
 	}
+	/* nested cards (children, option children): no second outline; the .children rule on the
+	   left already shows the nesting */
 	.card :global(.card) {
 		margin-bottom: var(--spacing-sm);
+		border: 0;
+		padding: var(--spacing-sm) 0;
+		background: none;
+	}
+	.card :global(.card.disabled) {
+		background: none;
 	}
 	.plain {
 		border: 0;

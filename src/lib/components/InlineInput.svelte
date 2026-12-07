@@ -79,15 +79,19 @@
 		max-width: 100%;
 		padding: var(--spacing-xs) var(--spacing-xs);
 		margin: 0;
-		border: var(--control-border-width) solid var(--color-border-strong);
+		border: var(--control-border-width) solid var(--color-border-control);
 		border-radius: var(--radius-base);
-		background: var(--color-surface);
+		background: var(--color-control-bg);
 		color: inherit;
 		vertical-align: baseline;
 	}
+	.inline-field:focus {
+		background: var(--color-surface);
+	}
+	/* gap: the amber fill alone marks the empty field (no extra border); focus ring stays global */
 	.inline-field.empty {
 		background: var(--color-gap);
-		border-color: var(--color-warning-border);
+		border-color: transparent;
 		color: var(--color-warning);
 	}
 	.inline-field.block {

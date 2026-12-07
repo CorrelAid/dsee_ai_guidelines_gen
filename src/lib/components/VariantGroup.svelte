@@ -123,15 +123,32 @@
 		font-size: var(--font-size-sm);
 		color: var(--color-muted);
 	}
+	/* Options have no own border (the block card is the one outline): a hairline divider between
+	   them, the chosen one gets a soft tint + the left bar. Keyboard focus: the global ring on the
+	   radio/checkbox. */
 	.option {
-		border: var(--control-border-width) solid var(--color-border);
+		position: relative;
 		border-radius: var(--radius-md);
 		padding: var(--spacing-sm) var(--spacing-md);
-		margin-bottom: var(--spacing-sm);
-		background: var(--color-surface);
+	}
+	.option + .option {
+		margin-top: var(--spacing-sm);
+	}
+	/* divider halfway into the gap; not next to the tinted (chosen) option */
+	.option + .option::before {
+		content: '';
+		position: absolute;
+		left: var(--spacing-md);
+		right: var(--spacing-md);
+		top: calc(-1 * var(--spacing-sm) / 2);
+		border-top: var(--control-border-width) solid var(--color-border);
+	}
+	.option.on::before,
+	.option.on + .option::before {
+		display: none;
 	}
 	.option.on {
-		border-color: var(--color-primary);
+		background: var(--color-surface-muted);
 		box-shadow: inset var(--border-accent-width-md) 0 0 var(--color-primary);
 	}
 	.row {
@@ -158,5 +175,7 @@
 	}
 	.children {
 		margin: var(--spacing-sm) 0 0 var(--spacing-lg);
+		padding-left: var(--spacing-md);
+		border-left: var(--control-focus-width) solid var(--color-border);
 	}
 </style>

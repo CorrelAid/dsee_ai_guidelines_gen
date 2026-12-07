@@ -167,7 +167,7 @@
 	}
 	.chip.empty {
 		background: var(--color-gap);
-		border-color: var(--color-warning-border);
+		border-color: transparent;
 		color: var(--color-warning);
 	}
 	.append {

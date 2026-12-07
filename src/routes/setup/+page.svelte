@@ -101,9 +101,10 @@
 		width: 100%;
 		max-width: var(--layout-field-max);
 	}
+	/* gap: amber fill only, no extra border */
 	input.empty {
 		background: var(--color-gap);
-		border-color: var(--color-warning-border);
+		border-color: transparent;
 	}
 	.req {
 		font-weight: normal;
