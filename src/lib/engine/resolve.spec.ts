@@ -454,10 +454,10 @@ describe('list fields (one entry per line)', () => {
 	it('schema: `list` as shorthand and as type', () => {
 		expect(FieldSchema.parse('list')).toBe('list');
 		expect(toInput('Tools', 'list')).toEqual({ type: 'list', label: 'Tools' });
-		expect(toInput('Tools', FieldSchema.parse({ type: 'list', example: 'z. B.\nA\nB' }))).toEqual({
+		expect(toInput('Tools', FieldSchema.parse({ type: 'list', example: 'A\nB' }))).toEqual({
 			type: 'list',
 			label: 'Tools',
-			example: 'z. B.\nA\nB'
+			example: 'A\nB'
 		});
 		expect(FieldSchema.safeParse({ type: 'liste' }).success).toBe(false);
 	});

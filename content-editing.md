@@ -119,8 +119,12 @@ Zeilenumbruch):
 fields:
   Geprüfte Tools:
     type: list
-    example: "z. B.\nTool A (für Texte)\nTool B (für Übersetzungen)"
+    example: "Tool A (für Texte)\nTool B (für Übersetzungen)"
 ```
+
+Ein „z. B.“ in einer eigenen Zeile gehört nicht in den Beispieltext einer Aufzählung: Jede Zeile
+sieht wie ein Eintrag aus. Der Beispieltext ist ohnehin kursiv und grau, also als Beispiel
+erkennbar.
 
 Achtung: Ein Text, der mit `[` beginnt, muss in Anführungszeichen stehen:
 `text: '[Eigene Regelung zur Kennzeichnung]'`.
