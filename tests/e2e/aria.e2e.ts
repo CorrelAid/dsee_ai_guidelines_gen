@@ -132,7 +132,9 @@ test.describe('variable chips (links to „Basisinformationen“)', () => {
 	});
 });
 
-test('review: gap list grouped by step, with gap and „bearbeiten“ links', async ({ page }) => {
+test('review: gap list grouped by step; step name links to the step, gap labels to their fields', async ({
+	page
+}) => {
 	await fillSetup(page);
 	await page.goto(routes.review);
 	await expect(page.getByRole('region', { name: ui['review.issues'] })).toMatchAriaSnapshot(`
@@ -140,15 +142,15 @@ test('review: gap list grouped by step, with gap and „bearbeiten“ links', as
 		  - paragraph: /^\\d+ offene[r]? Punkte?$/
 		  - list:
 		    - listitem:
-		      - text: "Grundregeln:"
+		      - link "${ui['issue.openStep'].replace('{step}', 'Grundregeln')}":
+		        - /url: /abschnitt\\/grundregeln\\/$/
+		        - text: Grundregeln
+		      - text: ":"
 		      - list:
 		        - listitem:
 		          - link "Lücke „Geprüfte Tools“ ausfüllen":
 		            - /url: /#f-grundregeln\\.liste\\.im-dokument\\.gepruefte-tools$/
 		            - text: Geprüfte Tools
-		      - link "Schritt „Grundregeln“ bearbeiten":
-		        - /url: /abschnitt\\/grundregeln\\/$/
-		        - text: ${ui['issue.edit']}
 	`);
 	// the document heading carries the org name; the date line is dynamic
 	await expect(page.getByRole('region', { name: ui['review.document'] })).toMatchAriaSnapshot(`
