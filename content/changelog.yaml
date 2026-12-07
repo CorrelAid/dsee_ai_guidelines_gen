@@ -1,5 +1,12 @@
 # Änderungen an den Leitlinien-Inhalten (content/de/), neueste zuerst.
 # Wird beim Import älterer Einstellungsdateien angezeigt.
+- version: 0.12.1
+  date: 2026-12-07
+  sections: [grundregeln]
+  changes:
+    - >-
+      Geprüfte KI-Tools werden jetzt ein Tool pro Zeile eingetragen und in der Leitlinie mit
+      Kommas getrennt aufgezählt („Tool A, Tool B“).
 - version: 0.12.0
   date: 2026-11-19
   sections: [grundregeln]

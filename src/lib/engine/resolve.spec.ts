@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { ContentConfigSchema, type ContentConfig } from '#lib/schema/content.ts';
+import { ContentConfigSchema, FieldSchema, type ContentConfig } from '#lib/schema/content.ts';
 import type { AppState } from '#lib/schema/state.ts';
 import type { DocBlock, DocInline, DocModel } from '#lib/model.ts';
 import { compileContent, type CompiledContent } from './compile.ts';
 import { defaultState, migrateState } from './state.ts';
 import { findConditionCycle, formatDate, resolve } from './resolve.ts';
 import { conditionReason, createSelection } from './activity.ts';
+import { joinLines, toInput } from './placeholders.ts';
 
 const FIX = resolvePath(import.meta.dirname, '../../../tests/fixtures');
 const TODAY = '2026-11-17';
@@ -438,5 +439,57 @@ describe('formatDate', () => {
 		expect(formatDate('2026-01-05')).toBe('05.01.2026');
 		expect(formatDate('')).toBe('');
 		expect(formatDate('kaputt')).toBe('kaputt');
+	});
+});
+
+describe('list fields (one entry per line)', () => {
+	it('joinLines: trims, drops empty lines, joins with ", "', () => {
+		expect(joinLines('Tool A\nTool B')).toBe('Tool A, Tool B');
+		expect(joinLines('  Tool A  \r\n\n   \nTool B\n')).toBe('Tool A, Tool B');
+		// commas inside a line stay; a separator typed at the line end isn't doubled
+		expect(joinLines('Tool A (Texte, Bilder),\nTool B;\nTool C')).toBe(
+			'Tool A (Texte, Bilder), Tool B, Tool C'
+		);
+		expect(joinLines('Tool A, Tool B')).toBe('Tool A, Tool B');
+		expect(joinLines(' \n \n')).toBe('');
+	});
+
+	it('schema: `list` as shorthand and as type', () => {
+		expect(FieldSchema.parse('list')).toBe('list');
+		expect(toInput('Tools', 'list')).toEqual({ type: 'list', label: 'Tools' });
+		expect(toInput('Tools', FieldSchema.parse({ type: 'list', example: 'z. B.\nA\nB' }))).toEqual({
+			type: 'list',
+			label: 'Tools',
+			example: 'z. B.\nA\nB'
+		});
+		expect(FieldSchema.safeParse({ type: 'liste' }).success).toBe(false);
+	});
+
+	it('renders lines comma-separated; long fields keep the raw value; blank is a gap', () => {
+		const c = mini([
+			{
+				id: 's',
+				title: 'S',
+				blocks: [
+					{
+						id: 'a',
+						label: 'A',
+						required: 'legal',
+						text: 'Geprüft: [Tools]. Sonst: [Notiz]',
+						fields: { Tools: 'list', Notiz: 'long' }
+					}
+				]
+			}
+		]);
+		const s = defaultState(c.config, TODAY);
+		s.inputs['s.a.tools'] = 'Tool A\n\nTool B\n';
+		s.inputs['s.a.notiz'] = 'x\ny';
+		expect(text(resolve(c, s).body)).toBe('## S\n- Geprüft: Tool A, Tool B. Sonst: x\ny');
+		s.inputs['s.a.tools'] = 'Nur eins';
+		expect(text(resolve(c, s).body)).toContain('Geprüft: Nur eins.');
+		s.inputs['s.a.tools'] = ' \n\n ';
+		const doc = resolve(c, s);
+		expect(text(doc.body)).toContain('Geprüft: [Tools].');
+		expect(doc.issues.map((i) => i.src)).toContainEqual({ step: 's', ref: 's.a', field: 'tools' });
 	});
 });

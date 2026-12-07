@@ -17,8 +17,10 @@ subsections:
             text: >-
               Wir haben folgende KI-Tools als Organisation geprüft: [Geprüfte Tools]
             fields:
+              # One tool per line; the document lists them as „Tool A, Tool B“.
               Geprüfte Tools:
-                { type: long, example: 'z. B. Tool A (für Texte), Tool B (für Übersetzungen)' }
+                type: list
+                example: "z. B.\nTool A (für Texte)\nTool B (für Übersetzungen)"
           - id: extern
             label: Liste an anderer Stelle
             text: >-

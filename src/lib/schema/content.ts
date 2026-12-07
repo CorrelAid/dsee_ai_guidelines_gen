@@ -46,15 +46,16 @@ const Text = z.string({
 /**
  * Settings for a local input `[Label]`. Only needed for non-text inputs or a default value:
  *   Label: long                      multi-line text field
+ *   Label: list                      one entry per line; the document joins the lines with ", "
  *   Label: url                       link field
  *   Label: [Option A, Option B]      dropdown
  *   Label: { type?, options?, default?, example? }
  */
 export const FieldSchema = z.union([
-	z.enum(['text', 'long', 'url']),
+	z.enum(['text', 'long', 'list', 'url']),
 	z.array(z.string()).min(1),
 	z.strictObject({
-		type: z.enum(['text', 'long', 'url', 'select']).optional(),
+		type: z.enum(['text', 'long', 'list', 'url', 'select']).optional(),
 		options: z.array(z.string()).min(1).optional(),
 		/** pre-filled value (counts as filled in the document) */
 		default: z.string().optional(),
@@ -69,7 +70,8 @@ export const FieldsSchema = z
 
 /** Normalised input, derived from a `[Label]` in a text plus its optional `fields` entry. */
 export interface Input {
-	type: 'text' | 'long' | 'url' | 'select';
+	/** list: multi-line field, one entry per line; rendered as „A, B, C“ (see joinLines). */
+	type: 'text' | 'long' | 'list' | 'url' | 'select';
 	/** Shown in the form and used as the gap label in the output, e.g. "Häufigkeit". */
 	label: string;
 	options?: string[];

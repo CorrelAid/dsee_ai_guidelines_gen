@@ -44,17 +44,19 @@
 			<option value={opt}>{opt}</option>
 		{/each}
 	</select>
-{:else if def.type === 'long'}
+{:else if def.type === 'long' || def.type === 'list'}
 	<textarea
 		{id}
 		class="inline-field block"
 		class:empty
 		aria-label={def.label}
+		aria-describedby={def.type === 'list' ? `${id}-hint` : undefined}
 		placeholder={def.example ?? def.label}
 		rows="3"
 		{disabled}
 		{value}
 		oninput={(e) => set(e.currentTarget.value)}></textarea>
+	{#if def.type === 'list'}<span class="hint" id="{id}-hint">{t('input.listHint')}</span>{/if}
 {:else}
 	<input
 		{id}
@@ -92,6 +94,14 @@
 		display: block;
 		width: 100%;
 		margin: var(--spacing-sm) 0;
+	}
+	/* list fields: the textarea's bottom margin already separates it from the following text */
+	.hint {
+		display: block;
+		margin-top: calc(-1 * var(--spacing-xs));
+		margin-bottom: var(--spacing-sm);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
 	}
 	.inline-field:disabled {
 		opacity: 0.6;

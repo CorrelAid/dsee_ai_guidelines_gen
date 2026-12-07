@@ -38,6 +38,17 @@ test.describe('block preview', () => {
 	});
 });
 
+test('list field: one tool per line, the preview lists them comma-separated (#54)', async ({
+	page
+}) => {
+	await page.goto('/abschnitt/grundregeln/');
+	const field = page.getByRole('textbox', { name: 'Geprüfte Tools' });
+	await expect(field).toHaveAccessibleDescription(ui['input.listHint']);
+	await field.fill('Tool A\n\nTool B\n');
+	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool A, Tool B`);
+});
+
 test('clicking a card text selects it for the preview but does not toggle it', async ({ page }) => {
 	await page.goto('/abschnitt/datenschutz/');
 	const box = page.getByRole('checkbox', { name: 'Kategorien bilden', exact: true });
