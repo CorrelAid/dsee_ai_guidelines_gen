@@ -72,9 +72,9 @@
 		// hydrated + saved state restored: inputs are live from here on (e2e tests wait for this)
 		document.documentElement.dataset.ready = 'true';
 		registerServiceWorker();
-		void openShareLink();
+		openShareLink();
 		// a link pasted into a tab that is already on the same page only changes the fragment
-		const onHash = () => void openShareLink();
+		const onHash = () => openShareLink();
 		window.addEventListener('hashchange', onHash);
 		return () => window.removeEventListener('hashchange', onHash);
 	});
@@ -83,11 +83,11 @@
 	 * A share link (`#s=v1.…`, #23): load its settings (after confirmation if they would replace own
 	 * work), then drop the fragment so a reload doesn't load them again.
 	 */
-	async function openShareLink() {
+	function openShareLink() {
 		const hash = location.hash;
 		if (!isShareHash(hash) || !app.ready) return;
 		try {
-			app.openShared(await decodeState(hash));
+			app.openShared(decodeState(hash, content.config));
 		} catch (e) {
 			app.notify(
 				t('share.invalid', { error: e instanceof Error ? e.message : String(e) }),

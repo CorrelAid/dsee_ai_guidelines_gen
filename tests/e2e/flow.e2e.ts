@@ -6,8 +6,6 @@
  */
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { AppStateSchema, type AppState } from '#lib/schema/state.ts';
-import { decodeState, encodeState } from '#lib/state/share.ts';
 import {
 	content,
 	copied,
@@ -46,14 +44,8 @@ async function tabTo(page: Page, target: Locator, max = 60): Promise<void> {
 	throw new Error(`could not reach ${target} with Tab`);
 }
 
-/**
- * `#s=v1.…` with some setup answers. Loading fills every missing key from the defaults
- * (migrateState), so a partial state is enough.
- */
-async function shareLink(variables: Record<string, string>): Promise<string> {
-	const partial = { configId: content.meta.id, configVersion: content.meta.version, variables };
-	return '#' + (await encodeState(partial as unknown as AppState));
-}
+/** A share link written by hand: readable parameters, everything else stays at the default. */
+const shareLink = (params: string) => `#v=${content.meta.version}&${params}`;
 
 async function savedState(page: Page): Promise<string> {
 	return (await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)) ?? '';
@@ -162,14 +154,11 @@ test.describe('flows (stream D UI)', () => {
 		// the button confirms, like „Text kopieren“ (no notice)
 		await expect(page.getByRole('button', { name: ui['share.copied'] })).toBeVisible();
 		const link = (await copied(page)).at(-1)?.['text/plain'] ?? '';
-		expect(link).toMatch(/\/#s=v1\.[\w-]+$/);
-		expect(link.length).toBeLessThan(2000);
-		// the link carries the settings themselves
-		const raw = (await decodeState(new URL(link).hash)) as Record<string, unknown>;
-		expect(AppStateSchema.safeParse(raw).success, 'shared settings match AppStateSchema').toBe(
-			true
+		// readable: only what differs from the defaults
+		expect(new URL(link).hash).toBe(
+			`#v=${content.meta.version}&orgName=${ORG_NAME.replace(/ /g, '+')}` +
+				`&responsibleRole=${encodeURIComponent(ROLE)}&grundregeln.weitere-tools=nur-liste`
 		);
-		expect(raw.configVersion).toBe(content.meta.version);
 
 		await page.getByRole('button', { name: ui['action.restart'] }).click();
 		await page.getByRole('dialog').getByRole('button', { name: ui['action.restart'] }).click();
@@ -187,7 +176,7 @@ test.describe('flows (stream D UI)', () => {
 	});
 
 	test('a link over own work asks first; cancel keeps the own work (#23)', async ({ page }) => {
-		const shared = await shareLink({ orgName: 'Verein aus dem Link' });
+		const shared = shareLink('orgName=Verein+aus+dem+Link');
 		await fillSetup(page);
 		await expect.poll(() => savedState(page)).toContain(ORG_NAME);
 
@@ -208,7 +197,7 @@ test.describe('flows (stream D UI)', () => {
 	});
 
 	test('a damaged link shows a notice and changes nothing', async ({ page }) => {
-		await page.goto(routes.setup + '#s=v1.kaputt');
+		await page.goto(routes.setup + shareLink('orgName=%E0%A4%A'));
 		await expect(page.getByText(/Der Link konnte nicht geladen werden/)).toBeVisible();
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
 		await expect(page).toHaveURL((url) => url.hash === '');

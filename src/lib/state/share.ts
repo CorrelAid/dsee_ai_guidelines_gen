@@ -1,66 +1,153 @@
 /**
- * Share links: the settings packed into the URL fragment, `#s=v1.<data>` (#23).
+ * Share links (#23): the settings as readable parameters in the URL fragment, only where they
+ * differ from the defaults of the content version they were made with.
  *
- * <data> = base64url(deflate-raw(JSON)). The fragment never reaches the server or the offline
- * cache, so every link serves the same prerendered page. The full state is encoded (not only the
- * changes from the defaults), so a link keeps its meaning when content defaults change later;
- * migrateState() handles links from older content versions like any saved state.
- * The logo is left out: as a data URL it is far too big for a link.
+ *   …/#v=0.12.1&orgName=Testverein+e.V.&praeambel.zweck=0&grundregeln.weitere-tools=nur-liste
  *
- * Pure apart from the Compression Streams API (browsers and Node ≥ 18).
+ * | key                                   | value                                              |
+ * | ------------------------------------- | -------------------------------------------------- |
+ * | `v`                                   | content version; marks the fragment as a share link |
+ * | variable id (`orgName`, …)            | text; `date` only if it isn't the sender's today   |
+ * | `section.block`                       | on/off block `1`/`0`; choose one: option id;       |
+ * |                                       | choose many: option ids separated by `,`           |
+ * | `section.block.input`,                | text of an input field                             |
+ * | `section.block.option.input`          |                                                    |
+ * | `section.block[]` (repeated)          | one own entry of a list                            |
+ * | `section.block~`                      | text of the [+Label] addition                      |
+ * | `footerNote`                          | `0` = without the „Erstellt mit …“ note            |
+ * | `primary`                             | accent colour                                      |
+ *
+ * Values are percent-encoded with `+` for spaces (as in forms). The logo is never included (a
+ * data URL is far too big). The fragment never reaches the server or the offline cache.
+ *
+ * Missing keys mean "default": decodeState() returns a partial state, and migrateState() fills
+ * the rest from the current content and handles renamed or removed ids, unknown keys and links
+ * from older content versions (notices, changelog) like any saved state.
  */
+import { defaultState, indexConfig } from '#lib/engine/state.ts';
+import { isChoice, type ContentConfig } from '#lib/schema/content.ts';
 import type { AppState } from '#lib/schema/state.ts';
 
-/** Fragment prefix (without '#'); the version lets the encoding change later. */
-export const SHARE_PREFIX = 's=v1.';
+const LIST = '[]';
+const APPEND = '~';
 
-/** Longer fragments are refused before decompressing (a real link is ~1–2k characters). */
-const MAX_LENGTH = 20_000;
-
-async function transform(
-	bytes: Uint8Array<ArrayBuffer>,
-	stream: CompressionStream | DecompressionStream
-): Promise<Uint8Array<ArrayBuffer>> {
-	const out = new Blob([bytes]).stream().pipeThrough(stream);
-	return new Uint8Array(await new Response(out).arrayBuffer());
+/** Percent-encoding that keeps commas, colons and slashes readable; spaces become `+`. */
+function enc(s: string): string {
+	return encodeURIComponent(s)
+		.replace(/%20/g, '+')
+		.replace(/%2C/g, ',')
+		.replace(/%3A/g, ':')
+		.replace(/%2F/g, '/')
+		.replace(/%40/g, '@');
 }
 
-function toBase64Url(bytes: Uint8Array): string {
-	let bin = '';
-	for (const b of bytes) bin += String.fromCharCode(b);
-	return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function fromBase64Url(s: string): Uint8Array<ArrayBuffer> {
-	const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
-	return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-}
-
-/** The fragment for a state, without '#': `s=v1.<data>`. */
-export async function encodeState(state: AppState): Promise<string> {
-	const shared: AppState = { ...state, branding: { ...state.branding, logo: null } };
-	const json = new TextEncoder().encode(JSON.stringify(shared));
-	return SHARE_PREFIX + toBase64Url(await transform(json, new CompressionStream('deflate-raw')));
-}
-
-/** true if a URL fragment (with or without '#') is a share link. */
-export function isShareHash(hash: string): boolean {
-	return hash.replace(/^#/, '').startsWith(SHARE_PREFIX);
-}
-
-/**
- * The raw settings from a share fragment (with or without '#'), for migrateState().
- * Throws with a German message if the fragment is damaged.
- */
-export async function decodeState(hash: string): Promise<unknown> {
-	const frag = hash.replace(/^#/, '');
-	if (!frag.startsWith(SHARE_PREFIX)) throw new Error('Das ist kein Link mit Einstellungen.');
-	const data = frag.slice(SHARE_PREFIX.length);
-	if (data.length > MAX_LENGTH) throw new Error('Der Link ist zu lang.');
+function dec(s: string): string {
 	try {
-		const bytes = await transform(fromBase64Url(data), new DecompressionStream('deflate-raw'));
-		return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+		return decodeURIComponent(s.replace(/\+/g, ' '));
 	} catch {
 		throw new Error('Der Link ist unvollständig oder beschädigt.');
 	}
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The fragment for a state, without '#'. `today` is the sender's date (ISO), so `date` is left out when unchanged. */
+export function encodeState(state: AppState, config: ContentConfig, today: string): string {
+	const d = defaultState(config, today);
+	const out: string[] = [`v=${enc(state.configVersion)}`];
+	const put = (key: string, value: string) => out.push(`${key}=${enc(value)}`);
+
+	for (const [id, value] of Object.entries(state.variables))
+		if (value !== (d.variables as Record<string, string>)[id]) put(id, value);
+	for (const [ref, value] of Object.entries(state.selections)) {
+		if (same(value, d.selections[ref])) continue;
+		put(
+			ref,
+			value === true ? '1' : value === false ? '0' : Array.isArray(value) ? value.join(',') : value
+		);
+	}
+	for (const [path, value] of Object.entries(state.inputs))
+		if (value !== (d.inputs[path] ?? '')) put(path, value);
+	for (const [ref, items] of Object.entries(state.customItems))
+		for (const item of items) put(ref + LIST, item);
+	for (const [ref, text] of Object.entries(state.appends)) if (text) put(ref + APPEND, text);
+	if (!state.options.footerNote) put('footerNote', '0');
+	if (state.branding.primary) put('primary', state.branding.primary);
+	return out.join('&');
+}
+
+/** Key/value pairs of a fragment (with or without '#'), in order. */
+function pairs(hash: string): [string, string][] {
+	return hash
+		.replace(/^#/, '')
+		.split('&')
+		.filter(Boolean)
+		.map((p) => {
+			const i = p.indexOf('=');
+			return i < 0 ? [dec(p), ''] : [dec(p.slice(0, i)), dec(p.slice(i + 1))];
+		});
+}
+
+/** true if a URL fragment (with or without '#') is a share link: it has a `v=` parameter. */
+export function isShareHash(hash: string): boolean {
+	return /^#?(?:[^&]*&)*v=/.test(hash);
+}
+
+/** Current ref for a ref from an older content version (meta.migrations.renamed, longest match). */
+function currentRef(config: ContentConfig, ref: string): string {
+	const renamed = Object.entries(config.meta.migrations?.renamed ?? {}).sort(
+		(a, b) => b[0].length - a[0].length
+	);
+	for (const [from, to] of renamed)
+		if (ref === from || ref.startsWith(`${from}.`)) return to + ref.slice(from.length);
+	return ref;
+}
+
+/**
+ * The raw (partial) settings of a share fragment, for migrateState(). Keys are sorted by their
+ * shape; the block's kind (looked up through renames) decides how a selection value is read.
+ * Throws with a German message if the fragment is not a share link or is damaged.
+ */
+export function decodeState(hash: string, config: ContentConfig): unknown {
+	if (!isShareHash(hash)) throw new Error('Das ist kein Link mit Einstellungen.');
+	const { blocks } = indexConfig(config);
+	const variableIds = new Set([
+		...config.variables.map((v) => v.id),
+		'orgName',
+		'responsibleRole',
+		'genderStyle',
+		'date'
+	]);
+	const variables: Record<string, string> = {};
+	const selections: Record<string, unknown> = {};
+	const inputs: Record<string, string> = {};
+	const customItems: Record<string, string[]> = {};
+	const appends: Record<string, string> = {};
+	const raw: Record<string, unknown> = {
+		configId: config.meta.id,
+		variables,
+		selections,
+		inputs,
+		customItems,
+		appends
+	};
+
+	for (const [key, value] of pairs(hash)) {
+		if (key === 'v') raw.configVersion = value;
+		else if (key === 'footerNote') raw.options = { footerNote: value !== '0' };
+		else if (key === 'primary') raw.branding = { primary: value, logo: null };
+		else if (key.endsWith(LIST)) (customItems[key.slice(0, -LIST.length)] ??= []).push(value);
+		else if (key.endsWith(APPEND)) appends[key.slice(0, -APPEND.length)] = value;
+		else if (!key.includes('.') || variableIds.has(key)) variables[key] = value;
+		else if (key.split('.').length > 2) inputs[key] = value;
+		else {
+			const block = blocks.get(currentRef(config, key))?.block;
+			if (block && isChoice(block) && block.choose === 'many')
+				selections[key] = value ? value.split(',').map((s) => s.trim()) : [];
+			else if (block && !isChoice(block))
+				selections[key] = value === '1' ? true : value === '0' ? false : value;
+			else selections[key] = value;
+		}
+	}
+	return raw;
 }

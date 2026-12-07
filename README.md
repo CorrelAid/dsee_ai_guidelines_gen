@@ -25,6 +25,29 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 
 Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + app layer, compiled with Terrazzo).
 
+## Share links
+
+„Teilen“ puts the settings into the URL fragment as readable parameters, only where they differ
+from the defaults. Links can also be written by hand, e.g. a preset for member organisations:
+
+```
+https://<host>/#v=0.12.1&grundregeln.weitere-tools=nur-liste&praeambel.zweck=0
+```
+
+| Key                        | Value                                                                  |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `v`                        | content version (required; marks the link)                             |
+| variable id (`orgName`, …) | text                                                                   |
+| `section.block`            | on/off block `1`/`0`; choose one: option id; choose many: ids with `,` |
+| `section.block.input`      | input field (`section.block.option.input` inside an option)            |
+| `section.block[]`          | own list entry (repeat the key for more)                               |
+| `section.block~`           | text of the [+Label] addition                                          |
+| `footerNote`, `primary`    | `0` = without footer note; accent colour                               |
+
+Spaces as `+`, other special characters percent-encoded. Anything missing gets the current
+default; renamed ids, removed ids and older versions are handled like saved settings (notices,
+changelog). Details: [src/lib/state/share.ts](src/lib/state/share.ts).
+
 ## Editing the content
 
 All guideline text and selection logic is YAML in `content/de/`: `_meta.yaml` (version, title,

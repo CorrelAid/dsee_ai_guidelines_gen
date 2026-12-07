@@ -1,20 +1,14 @@
 /** Opening a share link from an older content version shows what changed (content/changelog.yaml). */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import type { AppState } from '#lib/schema/state.ts';
-import { encodeState } from '#lib/state/share.ts';
 import { expect, test } from './fixtures.ts';
-import { content, ROOT, routes, ui } from './helpers.ts';
+import { content, routes, ui } from './helpers.ts';
 
-const OLD_SETTINGS = resolve(ROOT, 'tests/fixtures/settings/content-0.9.0.json');
-/** share link fragment for the 0.9.0 settings */
-const oldLink = async () =>
-	'#' + (await encodeState(JSON.parse(readFileSync(OLD_SETTINGS, 'utf8')) as AppState));
+/** a share link made with content 0.9.0 */
+const OLD_LINK = '#v=0.9.0&orgName=Alter+Verein';
 
 test('a link from 0.9.0 lists all newer changes and links to the affected steps', async ({
 	page
 }) => {
-	await page.goto(routes.download + (await oldLink()));
+	await page.goto(routes.download + OLD_LINK);
 
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await expect(dialog).toBeVisible();
@@ -38,7 +32,7 @@ test('a link from 0.9.0 lists all newer changes and links to the affected steps'
 });
 
 test('a link in the dialog goes to the step and closes it', async ({ page }) => {
-	await page.goto(routes.download + (await oldLink()));
+	await page.goto(routes.download + OLD_LINK);
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await dialog.getByRole('link', { name: ui['nav.setup'] }).click();
 	await expect(page).toHaveURL(/\/setup\/?$/);

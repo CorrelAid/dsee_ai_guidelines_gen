@@ -2,8 +2,8 @@
   Header buttons: „Teilen“ and „Neu beginnen“ (#23).
   „Teilen“ gives a link with the current state in the URL fragment (state/share.ts): on touch
   devices through the system share sheet, otherwise copied to the clipboard; like „Text kopieren“
-  the button itself confirms („Link kopiert“), no notice. The link is built ahead of time, so
-  share/copy run right in the click (Safari refuses them after an await).
+  the button itself confirms („Link kopiert“), no notice. The link is built synchronously in the
+  click, so share/copy still count as a user action (Safari refuses them after an await).
   „Neu beginnen“ is styled as destructive; it asks for confirmation (onrestart).
   Both are quiet (no border, #36): the stepper pills below are the header's only outlines.
 -->
@@ -16,34 +16,16 @@
 	let { onrestart }: { onrestart: () => void } = $props();
 	const app = useApp();
 
-	let link = $state<string | null>(null);
 	/** briefly true after copying: the button itself confirms (no notice) */
 	let done = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
-
-	$effect(() => {
-		let stale = false;
-		app.shareHash().then(
-			(hash) => {
-				if (stale) return;
-				link = `${location.origin}${resolve('/')}#${hash}`;
-			},
-			() => {
-				if (!stale) link = null;
-			}
-		);
-		return () => {
-			stale = true;
-		};
-	});
 
 	/** The system share sheet only where it is the usual way to pass a link on (phones, tablets). */
 	const useShareSheet = () =>
 		typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
 
 	async function share() {
-		const url = link;
-		if (!url) return;
+		const url = `${location.origin}${resolve('/')}#${app.shareHash()}`;
 		// the one thing the link leaves out is worth a notice
 		const noLogo = () => {
 			if (app.state.branding.logo) app.notify(t('share.noLogo'));
@@ -97,7 +79,7 @@
 {/snippet}
 
 <div class="actions">
-	<button type="button" class="quiet" onclick={share} disabled={!link}>
+	<button type="button" class="quiet" onclick={share}>
 		{@render icon(done ? 'check' : 'share')}{done ? t('share.copied') : t('share.button')}
 	</button>
 	<button type="button" class="quiet danger" onclick={onrestart}>

@@ -306,8 +306,8 @@ export class AppStore {
 	}
 
 	/** Fragment of the share link for the current state, without '#' (see state/share.ts). */
-	shareHash(): Promise<string> {
-		return encodeState($state.snapshot(this.state) as AppState);
+	shareHash(): string {
+		return encodeState($state.snapshot(this.state) as AppState, this.content.config, todayIso());
 	}
 
 	/**
