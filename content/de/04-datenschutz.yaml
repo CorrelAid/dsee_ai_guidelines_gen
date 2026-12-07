@@ -139,7 +139,6 @@ subsections:
         default: bearbeitung
         options:
           # fix: „in der Regel nicht geschützt“
-          # legal-review: Schutzfähigkeit KI-generierter Inhalte
           - id: bearbeitung
             label: Nur nach redaktioneller Bearbeitung verwenden
             text: >-
@@ -147,7 +146,6 @@ subsections:
               urheberrechtlich in der Regel nicht geschützt. Daher verwenden wir sie nur nach
               eigener redaktioneller Bearbeitung.
           # fix: „in der Regel nicht geschützt“
-          # legal-review: Schutzfähigkeit KI-generierter Inhalte
           - id: hinweis
             label: Nur Hinweis
             text: >-

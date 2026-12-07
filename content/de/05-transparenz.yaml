@@ -48,7 +48,6 @@ blocks:
         fields:
           Eigene Regelung zur Kennzeichnung: long
   # TODO default
-  # legal-review: Pflichten nach Art. 50 Abs. 4 EU AI Act
   - id: deepfakes
     choose: one
     label: DeepFakes
@@ -65,7 +64,6 @@ blocks:
         label: Keine DeepFakes erstellen
         text: Wir erstellen keine DeepFakes (fotorealistische Bilder, Videos, Audios).
   # fix: Art. 50 Abs. 1 statt Abs. 4, abgebrochener Satz repariert, „zur Verfügung“
-  # legal-review: Transparenzpflicht bei Chatbots nach Art. 50 Abs. 1 EU AI Act
   - id: chatbots
     label: KI-Einsatz bei Chatbots offenlegen
     text: >-
