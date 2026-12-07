@@ -5,7 +5,7 @@ import type { ContentConfig } from '#lib/schema/content.ts';
 import type { AppState } from '#lib/schema/state.ts';
 import { AppStore } from '#lib/state/app.svelte.ts';
 import { APP_CONTEXT } from '#lib/state/context.ts';
-import { focus } from '#lib/state/focus.svelte.ts';
+import { previewTarget } from '#lib/state/preview-target.svelte.ts';
 import Preview from './Preview.svelte';
 
 const config: ContentConfig = {
@@ -68,7 +68,7 @@ const selectedText = (root: Element) =>
 	[...root.querySelectorAll('.is-selected')].map((e) => e.textContent ?? '').join(' ');
 
 describe('Preview', () => {
-	beforeEach(() => focus.clear());
+	beforeEach(() => previewTarget.clear());
 
 	it('shows the whole current section, not other sections', async () => {
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
@@ -84,39 +84,53 @@ describe('Preview', () => {
 		expect(screen.container.querySelectorAll('.is-selected')).toHaveLength(0);
 	});
 
-	it('highlights the selected block', async () => {
-		focus.select('s', 's.zwei');
+	it('highlights the block a card asked to show', async () => {
+		previewTarget.show('s', 's.zwei');
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
 		await expect.poll(() => selectedText(screen.container)).toContain('Text des zweiten Bausteins');
 		expect(selectedText(screen.container)).not.toContain('Text des ersten');
 	});
 
 	it('highlights the chosen variant of an option block', async () => {
-		focus.select('s', 's.pick');
+		previewTarget.show('s', 's.pick');
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
 		await expect.poll(() => selectedText(screen.container)).toContain('Variante B');
 	});
 
-	it('shows the section unhighlighted for a switched-off block, announcing it only to screen readers', async () => {
+	it('marks where a switched-off block would be and announces it politely', async () => {
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
-		// the announcement is debounced and follows selection changes
-		focus.select('s', 's.aus');
-		await expect.element(screen.getByText('Text des ersten Bausteins').first()).toBeInTheDocument();
+		previewTarget.show('s', 's.aus');
+		// a dashed marker between „Zwei“ and the choice, not the block's text
+		const marker = () => screen.container.querySelector<HTMLElement>('.paper li.excluded');
+		await expect.poll(() => marker()?.textContent?.trim()).toBe('Nicht enthalten: Aus');
+		expect(marker()?.dataset.src).toBe('s.aus');
+		const items = [...screen.container.querySelectorAll('.paper li')].map((e) => e.textContent);
+		const at = items.findIndex((x) => x?.includes('Nicht enthalten'));
+		expect(items[at - 1]).toContain('Text des zweiten Bausteins');
+		expect(items[at + 1]).toContain('Variante B');
 		expect(screen.container.textContent).not.toContain('Ausgeschalteter Text');
-		// screen readers still hear that the block is not included …
 		const live = screen.container.querySelector('p[aria-live]');
 		await expect
 			.poll(() => live?.textContent)
 			.toBe('Dieser Baustein ist nicht in eurer Leitlinie enthalten.');
-		// … but there is no visible note above the section (no layout shift) and no highlight
-		const visible = [...screen.container.querySelectorAll('p:not(.sr-only)')].map(
-			(e) => e.textContent ?? ''
-		);
-		expect(visible.join(' ')).not.toContain('nicht in eurer Leitlinie');
-		expect(screen.container.querySelector('.muted')).toBeNull();
-		expect(
-			screen.container.querySelector('.paper')?.previousElementSibling?.matches('.sr-only')
-		).toBe(true);
+	});
+
+	it('shows no marker for an included block, and none without a request', async () => {
+		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
+		await expect.element(screen.getByText('Text des ersten Bausteins').first()).toBeInTheDocument();
+		expect(screen.container.querySelector('.excluded')).toBeNull();
+		expect(screen.container.querySelector('p[aria-live]')?.textContent).toBe('');
+		previewTarget.show('s', 's.eins');
+		await expect.poll(() => selectedText(screen.container)).toContain('Text des ersten');
+		expect(screen.container.querySelector('.excluded')).toBeNull();
+		const live = screen.container.querySelector('p[aria-live]');
+		await expect.poll(() => live?.textContent).toContain('Text des ersten Bausteins');
+	});
+
+	it('ignores a request made on another step', async () => {
+		previewTarget.show('z', 'z.x');
+		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
+		await expect.element(screen.getByText('Text des ersten Bausteins').first()).toBeInTheDocument();
 		expect(screen.container.querySelectorAll('.is-selected')).toHaveLength(0);
 	});
 

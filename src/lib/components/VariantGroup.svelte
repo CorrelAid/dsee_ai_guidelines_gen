@@ -77,7 +77,7 @@
 							/>
 						</div>
 					{:else if o.label}
-						<!-- text only describes the option; clicking it selects the card for the preview -->
+						<!-- text only describes the option; clicking it doesn't choose it -->
 						<div id={tid} class="text">
 							<CardText {rich} owner={okey} appendKey={okey} phrasing />
 						</div>

@@ -67,7 +67,8 @@
 	const chainText = (t: Used) => (t.chain.length ? ` → ${t.chain.join(' → ')}` : '');
 
 	const descriptions: Record<string, string> = {
-		BlockCard: 'Wählt je Block-Typ die passende Karte (rekursiv für Unterpunkte).',
+		BlockCard:
+			'Wählt je Block-Typ die passende Karte (rekursiv für Unterpunkte). Oben rechts an jeder Karte: „In der Vorschau zeigen“ (IconButton).',
 		FixedCard: 'Fester Textbaustein, rechtlich verpflichtend oder empfohlen, mit Badge.',
 		ToggleCard: 'Schalter für einen Textbaustein, optional mit Unterpunkten oder Bedingung.',
 		VariantGroup: 'Auswahl aus Varianten: eine (Radio) oder mehrere (Checkbox).',
@@ -83,11 +84,13 @@
 		ChangelogDialog: 'Dialog „Was sich geändert hat“ nach dem Laden älterer Einstellungen.',
 		ConfirmDialog:
 			'Bestätigungsdialog (Abbrechen, Bestätigen, ✕). Mit danger für destruktive Aktionen: rot gefüllte Bestätigung.',
-		IconButton: 'Nur-Symbol-Button mit Tooltip bei Hover und Fokus (siehe Buttons und Links).',
+		IconButton:
+			'Nur-Symbol-Button mit Tooltip bei Hover und Fokus (siehe Buttons und Links), z. B. „In der Vorschau zeigen“ oben rechts an jeder Karte.',
 		CloseIcon: '✕-Symbol für IconButton in Dialogen und Hinweisen.',
 		RestartIcon: 'Symbol der destruktiven Rücksetzer „Neu beginnen“ und „Abschnitt zurücksetzen“.',
 		DocView: 'Dokumentvorschau mit Theme-Variablen wie im PDF.',
-		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
+		Preview:
+			'Vorschau-Seitenleiste mit mobilem Vorschau-Button. Markiert nur den Baustein, dessen Karte „In der Vorschau zeigen“ gedrückt wurde; ist er nicht enthalten, steht an seiner Stelle eine gestrichelte Linie „Nicht enthalten: …“ (z. B. Karte „Textbaustein aus“).',
 		PrevNext: 'Zurück- und Weiter-Schaltflächen am Seitenende.',
 		IssueList:
 			'Liste offener Punkte auf Prüfen und Fertigstellen: Lücken je Schritt in einer Zeile (Schrittname führt zum Schritt, jede Lücke zu ihrem Feld), Widersprüche einzeln.',

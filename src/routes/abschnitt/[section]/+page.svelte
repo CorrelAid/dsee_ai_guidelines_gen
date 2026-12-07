@@ -7,8 +7,6 @@
 	import RestartIcon from '#lib/components/RestartIcon.svelte';
 	import { useApp } from '#lib/state/context.ts';
 	import { richKey } from '#lib/engine/compile.ts';
-	import { trackSelection } from '#lib/state/focus.svelte.ts';
-	import { indexBlocks } from '#lib/state/keys.ts';
 	import { t } from '#lib/ui.ts';
 	import type { PageProps } from './$types';
 
@@ -16,20 +14,13 @@
 	const app = useApp();
 	const section = $derived(app.content.config.sections.find((s) => s.id === data.sectionId)!);
 	let confirmReset = $state(false);
-	const known = $derived(indexBlocks(app.content.config));
 </script>
 
 <svelte:head>
 	<title>{section.title} – {t('app.title')}</title>
 </svelte:head>
 
-<div
-	class="form"
-	{@attach trackSelection(
-		() => section.id,
-		(ref) => known.has(ref)
-	)}
->
+<div class="form">
 	<h1>{section.title}</h1>
 	{#if section.help}<HelpDetails text={section.help} />{/if}
 	{#if app.content.rich[richKey.sectionIntro(section.id)]}

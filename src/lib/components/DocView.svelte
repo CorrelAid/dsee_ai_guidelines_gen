@@ -81,7 +81,14 @@
 		{:else}
 			<ul>
 				{#each b.items as item, j (j)}
-					<li data-src={item.src}>{@render blocks(item.c, false)}</li>
+					{#if item.excluded !== undefined}
+						<!-- preview only (#83): where a block that isn't in the guideline would be -->
+						<li class="excluded" data-src={item.src}>
+							<span>{t('preview.notIncluded', { label: item.excluded })}</span>
+						</li>
+					{:else}
+						<li data-src={item.src}>{@render blocks(item.c, false)}</li>
+					{/if}
 				{/each}
 			</ul>
 		{/if}
@@ -182,5 +189,20 @@
 	}
 	.empty {
 		color: var(--doc-color-muted);
+	}
+	/* marker of a left-out block: a thin dashed line with a small muted label */
+	.excluded {
+		list-style: none;
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		font-family: var(--font-family-main);
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+	}
+	.excluded::after {
+		content: '';
+		flex: 1;
+		border-top: var(--control-border-width) dashed var(--color-border-strong);
 	}
 </style>

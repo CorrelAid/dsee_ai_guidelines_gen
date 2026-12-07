@@ -117,17 +117,43 @@ interface Owner {
 const nonEmpty = (s: string | undefined): string | undefined =>
 	s !== undefined && s.trim() !== '' ? s : undefined;
 
+export interface ResolveOptions {
+	/**
+	 * PREVIEW ONLY. Ref of a block ("section.block") that the preview was asked to show. When it is
+	 * not part of the document (switched off, option not chosen, condition false, parent off), a
+	 * marker item (`DocListItem.excluded`) is put where it would be. Never set for PDF, Word or text
+	 * output.
+	 */
+	marker?: string;
+}
+
 /** `today` (ISO yyyy-mm-dd) fills a date that follows the day (see followsToday). */
 export function resolve(
 	content: CompiledContent,
 	stored: AppState,
-	today: string = todayIso()
+	today: string = todayIso(),
+	opts: ResolveOptions = {}
 ): DocModel {
 	const { config, rich } = content;
 	const state = withToday(stored, config, today);
 	const { blocks, inputs } = indexConfig(config);
 	const varDefs = new Map(config.variables.map((v) => [v.id, v]));
 	const sel = createSelection(content, state);
+
+	// ---------- preview marker ----------
+
+	const markerInfo = opts.marker ? blocks.get(opts.marker) : undefined;
+	/** the marked block and everything it sits in (parent blocks, and options as "s.b.o") */
+	const markerPath = new Set<string>();
+	for (let i = markerInfo; i; i = i.parentBlock ? blocks.get(i.parentBlock) : undefined) {
+		markerPath.add(i.ref);
+		if (i.parentBlock && i.parentOption) markerPath.add(`${i.parentBlock}.${i.parentOption}`);
+	}
+	/** Marker at the place of an element on the path that is left out: there it would be. */
+	const markerAt = (ref: string): DocListItem[] =>
+		markerInfo && markerPath.has(ref)
+			? [{ src: markerInfo.ref, c: [], excluded: markerInfo.block.label }]
+			: [];
 
 	const inputValue = (path: string): string | undefined =>
 		nonEmpty(state.inputs[path] ?? inputs.get(path)?.default);
@@ -210,7 +236,10 @@ export function resolve(
 	const blockItems = (sectionId: string, list: Block[] | undefined): DocListItem[] =>
 		(list ?? []).flatMap((c) => {
 			const info = blocks.get(`${sectionId}.${c.id}`)!;
-			return sel.isOn(info.ref) ? itemsOf(info) : [];
+			if (!sel.isOn(info.ref)) return markerAt(info.ref);
+			const items = itemsOf(info);
+			// on, but renders nothing (choice without a chosen option): mark the block itself
+			return items.length || info.ref !== markerInfo?.ref ? items : markerAt(info.ref);
 		});
 
 	const itemsOf = (info: BlockInfo): DocListItem[] => {
@@ -219,8 +248,10 @@ export function resolve(
 		const children = () => blockItems(step, b.children);
 		if (!isChoice(b)) return item(ref, own(ref), children());
 
-		const optionItems = sel.selectedOptions(info).flatMap((o: ChoiceOption) => {
+		const chosen = new Set(sel.selectedOptions(info).map((o: ChoiceOption) => o.id));
+		const optionItems = b.options.flatMap((o) => {
 			const oref = richKey.option(step, b.id, o.id);
+			if (!chosen.has(o.id)) return markerAt(oref);
 			return item(oref, own(oref), blockItems(step, o.children));
 		});
 		const custom: DocListItem[] =

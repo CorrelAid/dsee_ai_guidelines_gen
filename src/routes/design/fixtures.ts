@@ -11,7 +11,7 @@ import type { Issue } from '#lib/model.ts';
 import type { Block, ContentConfig } from '#lib/schema/content.ts';
 import type { AppState } from '#lib/schema/state.ts';
 import { AppStore } from '#lib/state/app.svelte.ts';
-import { focus } from '#lib/state/focus.svelte.ts';
+import { previewTarget } from '#lib/state/preview-target.svelte.ts';
 import { blockKey } from '#lib/state/keys.ts';
 
 const [first, second] = content.config.sections;
@@ -208,9 +208,9 @@ export function createDemoStore(): AppStore {
 /** Block shown highlighted in the Preview demo. */
 export const PREVIEW_BLOCK = blockKey(DEMO_SECTION, 'toggle-on');
 
-/** Selects PREVIEW_BLOCK for the Preview demo (the preview follows the focused block per step). */
+/** Shows PREVIEW_BLOCK in the Preview demo, as its card's „In der Vorschau zeigen“ would. */
 export function selectPreviewBlock(): void {
-	focus.select(DEMO_SECTION, PREVIEW_BLOCK);
+	previewTarget.show(DEMO_SECTION, PREVIEW_BLOCK);
 }
 
 /**
