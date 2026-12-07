@@ -6,7 +6,15 @@
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { fillSetup, ORG_NAME, recordClipboard, ROLE, routes, ui } from './helpers.ts';
+import {
+	fillSetup,
+	ORG_NAME,
+	recordClipboard,
+	ROLE,
+	routes,
+	ui,
+	variableLabel
+} from './helpers.ts';
 
 const stepper = (page: Page) => page.getByRole('navigation', { name: ui['nav.label'] });
 const header = (page: Page) => page.locator('header.site-header');
@@ -137,6 +145,19 @@ test.describe('section „Datenschutz“', () => {
 			main.getByRole('textbox', { name: 'Weitere vertrauliche Daten (z. B. Spendenlisten)' })
 		).toBeVisible();
 	});
+});
+
+test('setup: required fields show a „Pflichtfeld“ tag, announced once via aria-required', async ({
+	page
+}) => {
+	await page.goto(routes.setup);
+	const label = variableLabel('orgName');
+	const field = page.getByRole('textbox', { name: label, exact: true });
+	await expect(field).toHaveAttribute('aria-required', 'true');
+	const tag = page.locator('label .tag', { hasText: ui['setup.required'] }).first();
+	await expect(tag).toBeVisible();
+	await expect(tag).toHaveAttribute('aria-hidden', 'true');
+	await expect(page.getByText(`(${ui['setup.required']})`)).toHaveCount(0);
 });
 
 test.describe('variable chips (links to „Basisinformationen“)', () => {
