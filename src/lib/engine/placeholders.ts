@@ -83,3 +83,21 @@ export function toInput(label: string, field: Field | undefined): Input {
 		...(field.example !== undefined ? { example: field.example } : {})
 	};
 }
+
+/**
+ * Value of a `list` field: one entry per line → „A, B, C“. Lines are trimmed, empty lines dropped
+ * and a separator the user typed at the end of a line („Tool A,“) is not doubled. Commas inside a
+ * line stay as they are; a single line is only trimmed.
+ */
+export function joinLines(value: string): string {
+	return value
+		.split(/\r?\n/)
+		.map((line) =>
+			line
+				.trim()
+				.replace(/\s*[,;]$/, '')
+				.trim()
+		)
+		.filter((line) => line !== '')
+		.join(', ');
+}

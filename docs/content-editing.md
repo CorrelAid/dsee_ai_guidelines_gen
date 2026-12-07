@@ -105,8 +105,22 @@ fields:
 ```
 
 Weitere Formen: `Link zur Tool-Liste: url` (Link), `Eigene Regelung zur Kennzeichnung: long`
-(mehrzeilig), `Häufigkeit: { default: einmal pro Jahr, example: einmal pro Jahr }` (vorausgefüllt /
-grauer Beispieltext).
+(mehrzeilig), `Geprüfte Tools: list` (Aufzählung, siehe unten),
+`Häufigkeit: { default: einmal pro Jahr, example: einmal pro Jahr }` (vorausgefüllt / grauer
+Beispieltext).
+
+**Aufzählung (`list`):** mehrzeiliges Feld mit dem Hinweis „Ein Eintrag pro Zeile“. Im Dokument
+werden die Zeilen mit „, “ verbunden: aus „Tool A“ und „Tool B“ in zwei Zeilen wird
+„Tool A, Tool B“. Leere Zeilen fallen weg, Kommas innerhalb einer Zeile bleiben stehen. Ein
+mehrzeiliger Beispieltext zeigt die Form am besten (`\n` in doppelten Anführungszeichen ist ein
+Zeilenumbruch):
+
+```yaml
+fields:
+  Geprüfte Tools:
+    type: list
+    example: "z. B.\nTool A (für Texte)\nTool B (für Übersetzungen)"
+```
 
 Achtung: Ein Text, der mit `[` beginnt, muss in Anführungszeichen stehen:
 `text: '[Eigene Regelung zur Kennzeichnung]'`.

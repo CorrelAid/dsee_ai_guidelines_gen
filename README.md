@@ -45,7 +45,7 @@ setup questions, links, start page) plus one file per section, `01-praeambel.yam
 | `default`                      | text block: `false` = starts off; choice: option id(s)       | `default: [empfohlen]`                  |
 | `choose`, `options`            | choice block: pick `one` or `many` options                   | `choose: one`                           |
 | `allowCustom`                  | users may add own entries (label of the field)               | `allowCustom: Weiteres Beispiel, …`     |
-| `fields`                       | input type for a `[Label]` placeholder                       | `Geltungsbereich: [Option A, Option B]` |
+| `fields`                       | input for `[Label]`: `long`, `list`, `url`, dropdown         | `Geltungsbereich: [Option A, Option B]` |
 | `children`                     | blocks that apply only while the parent block/option is on   | `children: [ … ]`                       |
 | `onlyIf` / `hiddenIf` / `when` | conditions (see below)                                       | `onlyIf: bildung.pflichtfortbildung`    |
 | `conflictsWith`                | warn when both are selected                                  | `conflictsWith: [datenschutz.avv]`      |
