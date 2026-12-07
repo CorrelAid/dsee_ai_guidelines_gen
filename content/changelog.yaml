@@ -2,10 +2,14 @@
 # Wird angezeigt, wenn ein Stand aus einer älteren Version geladen wird (Link oder gespeicherter Stand).
 - version: 0.12.1
   date: 2026-12-07
+  sections: [grundregeln]
   changes:
     - >-
       Startseite: Hinweis auf „Teilen“. Euer Stand lässt sich jetzt als Link weitergeben; die
       Einstellungsdatei zum Speichern und Laden gibt es nicht mehr.
+    - >-
+      Auswahl von KI-Tools: „Nur Tools von der Liste“ heißt im Text jetzt „Erlaubt ist die Nutzung
+      der Tools von der Liste …“ (ohne „nur“).
 - version: 0.12.0
   date: 2026-11-19
   sections: [grundregeln]

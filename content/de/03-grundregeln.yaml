@@ -36,7 +36,7 @@ subsections:
         options:
           - id: nur-liste
             label: Nur Tools von der Liste
-            text: Erlaubt ist nur die Nutzung der Tools von der Liste [Geltungsbereich].
+            text: Erlaubt ist die Nutzung der Tools von der Liste [Geltungsbereich].
             fields:
               Geltungsbereich:
                 - für den dienstlichen Gebrauch
