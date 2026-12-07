@@ -4,6 +4,7 @@
 	import { useApp } from '#lib/state/context.ts';
 	import { blockKey, richHas } from '#lib/state/keys.ts';
 	import { toggleOn } from '#lib/state/selection.ts';
+	import { stripLeadLabel } from './card-lead.ts';
 	import CardText from './CardText.svelte';
 
 	let {
@@ -14,7 +15,7 @@
 	const app = useApp();
 	const key = $derived(blockKey(section, block.id));
 	const on = $derived(toggleOn(app.state, key, block));
-	const rich = $derived(app.content.rich[key]);
+	const rich = $derived(stripLeadLabel(app.content.rich[key], block.label));
 	const hasInputs = $derived(richHas(rich, 'input'));
 	const cid = $derived(`c-${key}`);
 	const tid = $derived(`t-${key}`);

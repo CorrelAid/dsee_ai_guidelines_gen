@@ -9,6 +9,7 @@
 	import { chosenIds, inConfigOrder } from '#lib/state/selection.ts';
 	import { t } from '#lib/ui.ts';
 	import BlockCard from './BlockCard.svelte';
+	import { stripLeadLabel } from './card-lead.ts';
 	import CardText from './CardText.svelte';
 
 	let {
@@ -63,7 +64,11 @@
 				/>
 				<label for="c-{okey}"
 					>{#if option.label}<strong>{option.label}:</strong>
-					{/if}<CardText rich={app.content.rich[okey]} owner={okey} phrasing /></label
+					{/if}<CardText
+						rich={stripLeadLabel(app.content.rich[okey], option.label)}
+						owner={okey}
+						phrasing
+					/></label
 				>
 			</li>
 			{#each option.children ?? [] as child (child.id)}

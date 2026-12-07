@@ -56,3 +56,17 @@ test('clicking a card text selects it for the preview but does not toggle it', a
 	await box.click();
 	await expect(box).toBeChecked({ checked: !before });
 });
+
+test('card does not repeat its title as bold lead-in; the preview keeps it (#39)', async ({
+	page
+}) => {
+	await page.goto('/abschnitt/praeambel/');
+	const card = page.locator('[id="b-praeambel.umsicht"]');
+	await expect(card.getByRole('checkbox', { name: 'Umsicht', exact: true })).toBeVisible();
+	await expect(card).toContainText('Wir achten darauf');
+	await expect(card.getByText('Umsicht')).toHaveCount(1);
+	await expect(card.locator('strong')).toHaveCount(0);
+
+	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+	await expect(preview.locator('strong', { hasText: 'Umsicht:' })).toHaveCount(1);
+});

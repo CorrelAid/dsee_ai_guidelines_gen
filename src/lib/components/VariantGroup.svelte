@@ -10,6 +10,7 @@
 	import { t } from '#lib/ui.ts';
 	import AppendField from './AppendField.svelte';
 	import BlockCard from './BlockCard.svelte';
+	import { stripLeadLabel } from './card-lead.ts';
 	import CardText from './CardText.svelte';
 	import HelpDetails from './HelpDetails.svelte';
 
@@ -22,7 +23,7 @@
 	const key = $derived(blockKey(section, block.id));
 	const multi = $derived(block.choose === 'many');
 	const selected = $derived(chosenIds(app.state, key, block));
-	const lead = $derived(app.content.rich[key]);
+	const lead = $derived(stripLeadLabel(app.content.rich[key], block.label));
 
 	function choose(o: ChoiceOption, on: boolean) {
 		if (!multi) {
@@ -45,7 +46,7 @@
 
 	{#each block.options as o (o.id)}
 		{@const okey = optionKey(section, block.id, o.id)}
-		{@const rich = app.content.rich[okey]}
+		{@const rich = stripLeadLabel(app.content.rich[okey], o.label)}
 		{@const isOn = selected.includes(o.id)}
 		{@const cid = `c-${okey}`}
 		{@const tid = `t-${okey}`}
