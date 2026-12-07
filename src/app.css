@@ -32,6 +32,18 @@ h4 {
 	font-family: var(--font-family-accent);
 	font-weight: var(--font-weight-bold);
 	line-height: var(--line-height-tight);
+	/* long German words (Basisinformationen, Verantwortlichkeiten) must not push the page wider
+	   than 320 px (1.4.10 reflow): break them, with a hyphen where the browser can */
+	overflow-wrap: break-word;
+}
+
+@media (max-width: 30rem) {
+	h1,
+	h2,
+	h3,
+	h4 {
+		hyphens: auto;
+	}
 }
 
 a {
@@ -66,6 +78,14 @@ textarea {
 	min-height: var(--control-min-height);
 	padding: var(--spacing-xs) var(--spacing-sm);
 	background: var(--color-control-bg);
+}
+
+/* Placeholders: the browser default grey (#757575) is only ~4.2:1 on the field fill and ~3.9:1 on
+   the gap fill (1.4.3, #37); muted text passes on both (contrast.spec.ts). Gap fields override it
+   with the warning colour (InlineInput, setup). */
+::placeholder {
+	color: var(--color-muted);
+	opacity: 1;
 }
 
 /* Fields: muted fill + light border (still 3:1, see contrast.spec.ts); white while editing.
@@ -219,6 +239,14 @@ button:disabled {
 .dialog-title {
 	margin: 0;
 	font-size: var(--font-size-lg);
+}
+
+/* the fixed toggle covers the bottom right corner: keyboard focus scrolls elements clear of it
+   (2.4.11 focus not obscured, #37) */
+@media (max-width: 768px) {
+	html:has(.preview-toggle) {
+		scroll-padding-bottom: calc(var(--control-min-height) + 2 * var(--spacing-base));
+	}
 }
 
 .preview-toggle {

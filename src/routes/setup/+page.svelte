@@ -26,6 +26,7 @@
 		{@const value = app.state.variables[v.id] ?? ''}
 		{@const auto = followsToday(app.content.config, v.id)}
 		{@const hintId = v.help || auto ? `${id}-hint` : undefined}
+		{@const empty = !auto && value.trim() === ''}
 		<div class="field">
 			{#if v.type === 'radio'}
 				<fieldset {id} tabindex="-1">
@@ -52,12 +53,14 @@
 					{id}
 					type={v.type === 'date' ? 'date' : 'text'}
 					placeholder={v.example}
-					aria-describedby={hintId}
+					aria-describedby={[hintId, empty ? `${id}-gap` : ''].filter(Boolean).join(' ') ||
+						undefined}
 					aria-required={v.required ? 'true' : undefined}
-					class:empty={!auto && value.trim() === ''}
+					class:empty
 					value={app.variable(v.id)}
 					oninput={(e) => set(v.id, e.currentTarget.value)}
 				/>
+				{#if empty}<span class="sr-only" id="{id}-gap">{t('input.empty')}</span>{/if}
 			{/if}
 			{#if v.help || auto}
 				<p class="hint" id={hintId}>
@@ -113,10 +116,13 @@
 		width: 100%;
 		max-width: var(--layout-field-max);
 	}
-	/* gap: amber fill only, no extra border */
+	/* gap: amber fill + warning border (≥ 3:1, identifies the field; see InlineInput) */
 	input.empty {
 		background: var(--color-gap);
-		border-color: transparent;
+		border-color: var(--color-warning-border);
+	}
+	input.empty::placeholder {
+		color: var(--color-warning);
 	}
 	.req {
 		font-weight: normal;

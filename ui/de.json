@@ -39,7 +39,7 @@
 	"list.remove": "Entfernen",
 	"list.removeLabel": "Eintrag „{text}“ entfernen",
 	"input.choose": "– bitte wählen –",
-	"input.empty": "noch leer",
+	"input.empty": "noch offen",
 	"input.listHint": "Ein Eintrag pro Zeile",
 	"chip.edit": "In „Basisinformationen“ ändern",
 	"when.disabled": "Nicht verfügbar",

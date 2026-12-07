@@ -210,7 +210,7 @@
 		{:else if c.name === 'HelpDetails'}
 			<HelpDetails text={helpText} />
 		{:else if c.name === 'Stepper'}
-			<Stepper />
+			<Stepper label="Schritte (Beispiel)" />
 		{:else if c.name === 'Notices'}
 			<Notices />
 		{:else if c.name === 'ChangelogDialog'}
@@ -355,7 +355,7 @@
 	}
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
 		gap: var(--spacing-md);
 		align-items: start;
 	}
