@@ -249,7 +249,7 @@ test.describe('flows (stream D UI)', () => {
 		await page.goto(routes.review);
 		const main = page.getByRole('main');
 		await expect(
-			main.getByText(/Erlaubt ist nur die Nutzung der Tools von der Liste/).first()
+			main.getByText(/Erlaubt ist die Nutzung der Tools von der Liste/).first()
 		).toBeVisible();
 		await expect(
 			main.getByText(/Weitere KI-Tools, die nicht in der Liste genannt werden/)

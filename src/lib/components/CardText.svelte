@@ -2,6 +2,8 @@
   Full text of a config block/variant/item (RichText from content.rich) for the form cards.
   Inputs appear inline at their token, global variables as chips linking to /setup,
   gender tokens follow the chosen style, [+Label] shows the user's addition if filled.
+  A lone full stop (or other closing punctuation) right after an input at the end of a paragraph
+  or list item is left out: next to a field it reads as stray. The document keeps it.
 -->
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve -- external links from the config; internal hrefs ("/…") come from resolve() */
@@ -44,6 +46,17 @@
 		return resolve(href.slice(1) as Path);
 	}
 
+	/** closing punctuation alone after an input, at the end of the line (see header) */
+	function strayAfterInput(nodes: RtInline[], i: number): boolean {
+		const n = nodes[i];
+		return (
+			n.t === 'text' &&
+			i === nodes.length - 1 &&
+			nodes[i - 1]?.t === 'input' &&
+			/^\s*[.,;:!?]\s*$/.test(n.v)
+		);
+	}
+
 	function varText(name: string): { text: string; empty: boolean } {
 		if (name === 'version') return { text: app.content.config.meta.version, empty: false };
 		const raw = app.state.variables[name] ?? '';
@@ -56,7 +69,8 @@
 
 {#snippet inlines(nodes: RtInline[])}
 	{#each nodes as n, i (i)}
-		{#if n.t === 'text'}{n.v}{:else if n.t === 'bold'}<strong>{@render inlines(n.c)}</strong
+		{#if n.t === 'text'}{#if !strayAfterInput(nodes, i)}{n.v}{/if}{:else if n.t === 'bold'}<strong
+				>{@render inlines(n.c)}</strong
 			>{:else if n.t === 'italic'}<em>{@render inlines(n.c)}</em
 			>{:else if n.t === 'link' && n.href.startsWith('/')}<a href={internalHref(n.href)}
 				>{@render inlines(n.c)}</a
