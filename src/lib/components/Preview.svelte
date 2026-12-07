@@ -21,6 +21,9 @@
 	import { indexBlocks } from '#lib/state/keys.ts';
 	import { t } from '#lib/ui.ts';
 	import DocView from './DocView.svelte';
+	import { theme } from '#lib/content.ts';
+	import { bodyHtml, bodyPlainText } from '#lib/export/text.ts';
+	import CopyIconButton from './CopyIconButton.svelte';
 
 	/** 'setup' or a section id */
 	let { step, linkGaps = true }: { step: string; linkGaps?: boolean } = $props();
@@ -110,12 +113,27 @@
 	{/if}
 {/snippet}
 
+{#snippet copyButton()}
+	{#if view && !view.frame && view.doc.body.length}
+		{@const body = view.doc.body}
+		<CopyIconButton
+			html={() => bodyHtml(body, theme, $state.snapshot(app.state.branding))}
+			plain={() => bodyPlainText(body)}
+			label={t('preview.copy')}
+			doneLabel={t('preview.copied')}
+		/>
+	{/if}
+{/snippet}
+
 {#snippet live()}
 	<p class="sr-only" aria-live="polite" aria-atomic="true">{announcement.current}</p>
 {/snippet}
 
 <aside class="preview" aria-labelledby="preview-title">
-	<h2 id="preview-title" class="preview-title">{t('preview.title')}</h2>
+	<div class="preview-head">
+		<h2 id="preview-title" class="preview-title">{t('preview.title')}</h2>
+		{@render copyButton()}
+	</div>
 	<p class="sr-only">{t('preview.region')}</p>
 	{@render live()}
 	{@render body()}
@@ -129,6 +147,7 @@
 			<Dialog.Content class="dialog-content preview-dialog">
 				<div class="dialog-head">
 					<Dialog.Title class="dialog-title">{t('preview.title')}</Dialog.Title>
+					<span class="head-actions">{@render copyButton()}</span>
 					<Dialog.Close class="secondary">{t('preview.close')}</Dialog.Close>
 				</div>
 				{@render live()}
@@ -150,12 +169,22 @@
 		padding: var(--spacing-base) var(--spacing-base) var(--spacing-lg);
 		font-size: var(--font-size-sm);
 	}
+	.preview-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-sm);
+		margin: 0 0 var(--spacing-md);
+	}
+	.head-actions {
+		margin-left: auto;
+	}
 	.preview-title {
 		font-size: var(--font-size-xs);
 		text-transform: uppercase;
 		letter-spacing: var(--letter-spacing-lg);
 		color: var(--color-muted);
-		margin: 0 0 var(--spacing-md);
+		margin: 0;
 	}
 	.mobile {
 		display: none;

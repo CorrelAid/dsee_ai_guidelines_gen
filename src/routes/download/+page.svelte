@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import CopyMenu from '#lib/components/CopyMenu.svelte';
+	import IssueSummary from '#lib/components/IssueSummary.svelte';
+	import MenuButton from '#lib/components/MenuButton.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import { theme } from '#lib/content.ts';
 	import { exportFileName } from '#lib/export/filename.ts';
@@ -26,7 +29,13 @@
 	]);
 	const color = $derived(app.state.branding.primary ?? theme.colors.primary);
 
-	function start() {
+	const formats = [
+		{ id: 'pdf', label: t('download.pdf'), hint: t('download.pdfHint') },
+		{ id: 'docx', label: t('download.docx'), hint: t('download.docxHint') }
+	];
+
+	function start(f: 'pdf' | 'docx') {
+		format = f;
 		if (issueCount > 0) warnGaps = true;
 		else void download();
 	}
@@ -90,40 +99,25 @@
 </svelte:head>
 
 <h1>{t('download.title')}</h1>
+<p class="intro">{t('download.intro')}</p>
 
-<form
-	class="panel"
-	onsubmit={(e) => {
-		e.preventDefault();
-		start();
-	}}
->
-	<fieldset>
-		<legend>{t('download.format')}</legend>
-		<label class="option">
-			<input type="radio" name="format" value="pdf" bind:group={format} />
-			<span><strong>{t('download.pdf')}</strong> – {t('download.pdfHint')}</span>
-		</label>
-		<label class="option">
-			<input type="radio" name="format" value="docx" bind:group={format} />
-			<span><strong>{t('download.docx')}</strong> – {t('download.docxHint')}</span>
-		</label>
-	</fieldset>
+<div class="issues"><IssueSummary /></div>
 
-	<fieldset>
-		<legend>{t('download.options')}</legend>
-		<label class="option">
-			<input type="checkbox" bind:checked={app.state.options.footerNote} />
-			<span>{t('download.footerNote')}</span>
-		</label>
+<section class="panel" aria-labelledby="design-title">
+	<h2 id="design-title">
+		{t('download.options')} <span class="tag">{t('download.optional')}</span>
+	</h2>
+	<p class="lead">{t('download.optionsIntro')}</p>
 
-		<div class="row">
-			<label for="logo">{t('download.logo')}</label>
+	<div class="fields">
+		<div class="field">
+			<label class="field-label" for="logo">{t('download.logo')}</label>
+			<p class="hint" id="logo-hint">{t('download.logoHint')}</p>
 			<input
 				id="logo"
 				type="file"
 				accept="image/png,image/jpeg,image/svg+xml"
-				aria-describedby={logoError ? 'logo-error' : undefined}
+				aria-describedby={logoError ? 'logo-hint logo-error' : 'logo-hint'}
 				onchange={onLogo}
 			/>
 			{#if logoError}<p id="logo-error" class="error" role="alert">{logoError}</p>{/if}
@@ -137,27 +131,50 @@
 			{/if}
 		</div>
 
-		<div class="row inline">
-			<label for="color">{t('download.color')}</label>
-			<input
-				id="color"
-				type="color"
-				value={color}
-				oninput={(e) => (app.state.branding.primary = e.currentTarget.value)}
-			/>
-			{#if app.state.branding.primary}
-				<button type="button" class="link" onclick={() => (app.state.branding.primary = null)}>
-					{t('download.colorReset')}
-				</button>
-			{/if}
+		<div class="field">
+			<label class="field-label" for="color">{t('download.color')}</label>
+			<p class="hint" id="color-hint">{t('download.colorHint')}</p>
+			<div class="inline">
+				<input
+					id="color"
+					type="color"
+					value={color}
+					aria-describedby="color-hint"
+					oninput={(e) => (app.state.branding.primary = e.currentTarget.value)}
+				/>
+				{#if app.state.branding.primary}
+					<button type="button" class="link" onclick={() => (app.state.branding.primary = null)}>
+						{t('download.colorReset')}
+					</button>
+				{/if}
+			</div>
 		</div>
-	</fieldset>
 
-	<p>
-		<button type="submit" class="primary big" disabled={busy || !app.doc}>
+		<fieldset class="field">
+			<legend class="field-label">{t('download.footerNoteLabel')}</legend>
+			<label class="option">
+				<input type="checkbox" bind:checked={app.state.options.footerNote} />
+				<span>{t('download.footerNote')}</span>
+			</label>
+		</fieldset>
+	</div>
+</section>
+
+<section class="panel" aria-labelledby="export-title">
+	<h2 id="export-title">{t('download.export')}</h2>
+	<p class="lead">{t('download.exportIntro')}</p>
+	<div class="actions">
+		<MenuButton
+			variant="primary"
+			class="big"
+			options={formats}
+			disabled={busy || !app.doc}
+			onselect={(id) => start(id as 'pdf' | 'docx')}
+		>
 			{busy ? t('download.working') : t('download.button')}
-		</button>
-	</p>
+		</MenuButton>
+		<CopyMenu />
+	</div>
 	<div aria-live="polite">
 		{#if progress}
 			<p class="status">
@@ -166,7 +183,10 @@
 				{:else if progress.loaded === 0}
 					{t('download.pdfPreparing')}
 				{:else if progress.total}
-					{t('download.pdfDownloading', { loaded: mb(progress.loaded), total: mb(progress.total) })}
+					{t('download.pdfDownloading', {
+						loaded: mb(progress.loaded),
+						total: mb(progress.total)
+					})}
 				{:else}
 					{t('download.pdfDownloadingUnknown', { loaded: mb(progress.loaded) })}
 				{/if}
@@ -193,13 +213,7 @@
 			</button>
 		</div>
 	{/if}
-	{#if issueCount > 0}
-		<p class="gaps">
-			{tn('download.gapsText', issueCount)}
-			<a href={resolve('pruefen/')}>{t('download.gapsReview')}</a>
-		</p>
-	{/if}
-</form>
+</section>
 
 <PrevNext current="download" />
 
@@ -236,45 +250,84 @@
 		padding: var(--spacing-base) var(--spacing-base);
 		margin-bottom: var(--spacing-lg);
 	}
-	fieldset {
-		border: 0;
-		padding: 0;
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-md);
+	}
+	.intro {
 		margin: 0 0 var(--spacing-base);
 	}
-	legend {
-		font-weight: 700;
-		margin-bottom: var(--spacing-sm);
+	.panel h2 {
+		display: flex;
+		align-items: baseline;
+		gap: var(--spacing-sm);
+		font-size: var(--font-size-lg);
+		margin: 0 0 var(--spacing-xs);
+	}
+	.tag {
+		font-size: var(--font-size-sm);
+		font-weight: 400;
+		color: var(--color-muted);
+	}
+	.lead {
+		margin: 0 0 var(--spacing-md);
+		color: var(--color-muted);
+	}
+	.fields {
+		display: grid;
+		gap: var(--spacing-base);
+	}
+	.field {
+		margin: 0;
 		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+	.field-label {
+		display: block;
+		font-weight: 600;
+		margin-bottom: var(--spacing-xs);
+		padding: 0;
+	}
+	.hint {
+		margin: 0 0 var(--spacing-sm);
+		color: var(--color-muted);
+		font-size: var(--font-size-sm);
+	}
+	.inline {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-md);
+		flex-wrap: wrap;
 	}
 	.option {
 		display: flex;
 		gap: var(--spacing-sm);
 		align-items: flex-start;
-		margin: var(--spacing-sm) 0;
 		cursor: pointer;
 	}
 	.option input {
 		margin-top: var(--spacing-xs);
 		flex: none;
 	}
-	.row {
-		margin-top: var(--spacing-md);
-	}
-	.row > label {
-		display: block;
-		margin-bottom: var(--spacing-xs);
-	}
-	.row.inline {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-md);
-		flex-wrap: wrap;
-	}
-	.row.inline > label {
-		margin: 0;
-	}
 	input[type='file'] {
 		max-width: 100%;
+	}
+	/* the picker's button looks like the app's secondary buttons */
+	input[type='file']::file-selector-button {
+		margin-right: var(--spacing-md);
+		padding: var(--spacing-xs) var(--spacing-md);
+		border: var(--control-border-width) solid var(--color-border-strong);
+		border-radius: var(--radius-base);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+		cursor: pointer;
+	}
+	input[type='file']::file-selector-button:hover {
+		border-color: var(--color-primary);
 	}
 	input[type='color'] {
 		width: var(--spacing-2xl);
@@ -293,12 +346,12 @@
 		max-height: var(--spacing-2xl);
 		max-width: var(--layout-logo-max);
 	}
-	.big {
+	.actions :global(.big) {
 		font-size: var(--font-size-lg);
 		padding: var(--spacing-md) var(--spacing-lg);
 	}
-	.gaps {
-		color: var(--color-muted);
+	.issues {
+		margin-bottom: var(--spacing-lg);
 	}
 	.error {
 		color: var(--color-danger);
