@@ -276,7 +276,7 @@ button:disabled {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--spacing-xs);
-	min-height: var(--spacing-lg);
+	min-height: var(--control-min-height-compact);
 	list-style: none;
 	cursor: pointer;
 	color: var(--color-link);
@@ -321,37 +321,7 @@ button:disabled {
 	border: 0;
 }
 
-/* Badges + tooltip (Bits UI parts are rendered outside component scope) */
-.badge {
-	/* CorrelAid website tag pill (website: primitives/Tag.svelte, variant „primary“).
-	   It's a <button> (tooltip trigger), so reset the button sizing. */
-	display: inline-flex;
-	align-items: center;
-	min-height: 0;
-	margin: 0;
-	padding: 0.2rem 0.75rem;
-	border-radius: var(--radius-full);
-	border: var(--control-border-width) solid transparent;
-	font: inherit;
-	font-size: var(--font-size-xs);
-	font-weight: var(--font-weight-medium);
-	line-height: 1.4;
-	cursor: help;
-}
-
-.badge-recommended {
-	background: var(--color-bg-blue);
-	color: var(--color-primary);
-	border-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
-}
-
-/* „Pflicht“: same pill, filled, so it reads as stronger than „Empfohlen“ */
-.badge-legal {
-	background: var(--color-primary);
-	color: var(--color-white);
-	border-color: var(--color-primary);
-}
-
+/* Bits UI tooltip (rendered outside component scope) */
 .tooltip {
 	max-width: var(--layout-field-max);
 	padding: var(--spacing-sm) var(--spacing-md);

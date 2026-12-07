@@ -12,7 +12,7 @@
 	const value = $derived(app.state.appends[appendKey] ?? '');
 </script>
 
-<details class="append" open={value.trim() !== ''}>
+<details class="disclosure append" open={value.trim() !== ''}>
 	<summary>{t('action.append')}</summary>
 	<label for={id}>{label ?? t('append.label')}</label>
 	<textarea
@@ -25,16 +25,12 @@
 
 <style>
 	.append {
-		margin-top: var(--spacing-sm);
-	}
-	summary {
-		cursor: pointer;
-		color: var(--color-link);
-		width: fit-content;
+		/* the 32px summary row brings its own space above and below */
+		margin-top: var(--spacing-xs);
 	}
 	label {
 		display: block;
-		margin: var(--spacing-sm) 0 var(--spacing-xs);
+		margin: var(--spacing-xs) 0;
 		font-size: var(--font-size-sm);
 	}
 	textarea {

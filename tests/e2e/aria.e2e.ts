@@ -105,6 +105,40 @@ test.describe('section „Grundregeln“', () => {
 	});
 });
 
+test.describe('section „Datenschutz“', () => {
+	test('fixed cards: „Pflicht“/„Empfohlen“ are text tags, not buttons or tab stops', async ({
+		page
+	}) => {
+		await page.goto(routes.section('datenschutz'));
+		const main = page.getByRole('main');
+		const tags = main.locator('.tag');
+		await expect(tags.first()).toBeVisible();
+		for (const name of [ui['badge.legal'], ui['badge.recommended']]) {
+			await expect(main.getByRole('button', { name, exact: true })).toHaveCount(0);
+			await expect(tags.filter({ hasText: name }).first()).not.toHaveAttribute('tabindex');
+		}
+		await expect(main.getByText(ui['fixed.legal']).first()).toBeVisible();
+	});
+
+	test('disclosures: named, expandable by keyboard, at least 24 px tall', async ({ page }) => {
+		await page.goto(routes.section('datenschutz'));
+		const main = page.getByRole('main');
+		for (const name of [ui['help.summary'], ui['action.append']]) {
+			const summary = main.locator('details > summary', { hasText: name }).first();
+			const box = await summary.boundingBox();
+			expect(box!.height, name).toBeGreaterThanOrEqual(24);
+			const details = summary.locator('xpath=..');
+			await expect(details).not.toHaveAttribute('open');
+			await summary.focus();
+			await page.keyboard.press('Enter');
+			await expect(details).toHaveAttribute('open');
+		}
+		await expect(
+			main.getByRole('textbox', { name: 'Weitere vertrauliche Daten (z. B. Spendenlisten)' })
+		).toBeVisible();
+	});
+});
+
 test.describe('variable chips (links to „Basisinformationen“)', () => {
 	// name = visible text (voice control), description = „noch offen“ + where to change it
 	test('empty chip: placeholder as name, „noch offen“ and the place as description', async ({
