@@ -36,6 +36,8 @@ export interface Notice {
 	text: string;
 }
 
+export type NoticeInput = Pick<Notice, 'kind' | 'text'>;
+
 /** Changelog entries shown after loading settings from an older content version. */
 export interface ChangelogView {
 	/** old configVersion, or null if missing/invalid */
@@ -179,8 +181,14 @@ export class AppStore {
 		return migrateState(raw, config, today);
 	}
 
+	/** Shows one notice in place of the previous ones (each action's feedback replaces the last). */
 	notify(text: string, kind: Notice['kind'] = 'info') {
-		this.notices = [...this.notices.slice(-2), { id: ++noticeId, kind, text }];
+		this.notifyAll([{ text, kind }]);
+	}
+
+	/** Shows the notices of one action together, in place of the previous ones. */
+	notifyAll(items: NoticeInput[]) {
+		this.notices = items.map((n) => ({ ...n, id: ++noticeId }));
 	}
 
 	dismiss(id: number) {
@@ -191,26 +199,27 @@ export class AppStore {
 	 * `restored`: from localStorage; the changelog is then shown only once per content version.
 	 * An explicit import always shows it.
 	 */
-	#applyMigration(r: MigrationResult, oldVersion: unknown, restored = false) {
+	#applyMigration(r: MigrationResult, oldVersion: unknown, restored = false): NoticeInput[] {
 		this.#state = r.state;
-		for (const n of r.notices) this.notify(n, 'warning');
-		if (!r.outdated) return;
-		this.notify(
-			t('settings.outdated', {
+		const notices: NoticeInput[] = r.notices.map((text) => ({ text, kind: 'warning' }));
+		if (!r.outdated) return notices;
+		notices.push({
+			text: t('settings.outdated', {
 				old: typeof oldVersion === 'string' ? oldVersion : '?',
 				current: this.content.config.meta.version
 			}),
-			'warning'
-		);
+			kind: 'warning'
+		});
 		const current = this.content.config.meta.version;
-		if (restored && this.#seen?.current === current) return;
+		if (restored && this.#seen?.current === current) return notices;
 		const entries = changesSince(this.content.changelog, oldVersion);
-		if (!entries.length) return;
+		if (!entries.length) return notices;
 		this.changelog = {
 			from: typeof oldVersion === 'string' && oldVersion ? oldVersion : null,
 			entries
 		};
 		if (this.#seen) this.#seen.current = current;
+		return notices;
 	}
 
 	closeChangelog() {
@@ -231,11 +240,12 @@ export class AppStore {
 		const raw: unknown = stored.current ? JSON.parse(JSON.stringify(stored.current)) : null;
 		if (raw) {
 			try {
-				this.#applyMigration(
+				const notices = this.#applyMigration(
 					this.#migrate(raw),
 					(raw as { configVersion?: unknown }).configVersion,
 					true
 				);
+				if (notices.length) this.notifyAll(notices);
 			} catch (e) {
 				this.notify(t('settings.importFailed', { error: message(e) }), 'error');
 			}
@@ -290,8 +300,11 @@ export class AppStore {
 	importSettings(text: string): boolean {
 		try {
 			const raw: unknown = JSON.parse(text);
-			this.#applyMigration(this.#migrate(raw), (raw as { configVersion?: unknown }).configVersion);
-			this.notify(t('settings.imported'));
+			const notices = this.#applyMigration(
+				this.#migrate(raw),
+				(raw as { configVersion?: unknown }).configVersion
+			);
+			this.notifyAll([...notices, { text: t('settings.imported'), kind: 'info' }]);
 			return true;
 		} catch (e) {
 			this.notify(t('settings.importFailed', { error: message(e) }), 'error');
