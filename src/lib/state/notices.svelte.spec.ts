@@ -66,10 +66,12 @@ describe('share links', () => {
 		expect(store.state.selections['s.b']).toBe(false);
 	});
 
-	it('the date alone is not own work', () => {
+	it('a date that follows the day is not own work; one set by hand is', () => {
 		const store = new AppStore(compileContent(config));
-		store.state.variables.date = '2020-01-01';
+		expect(store.state.variables.date).toBe('');
 		expect(store.hasWork).toBe(false);
+		store.state.variables.date = '2020-01-01';
+		expect(store.hasWork).toBe(true);
 	});
 
 	it('asks before replacing own work; cancelling keeps it', () => {
@@ -95,13 +97,13 @@ describe('share links', () => {
 		expect(texts(store).at(-1)).toMatch(/aus dem Link wurde geladen/);
 	});
 
-	it('the own state in the URL (reload, bookmark) loads silently, logo and date aside', () => {
+	it('the own state in the URL (reload, bookmark) loads silently, logo aside', () => {
 		const store = new AppStore(compileContent(config));
 		store.state.variables.orgName = 'Eigener Verein';
 		store.state.branding.logo = 'data:image/png;base64,AAAA';
 		store.notify('vorher');
 		const own = { ...$state.snapshot(store.state), branding: { primary: null, logo: null } };
-		store.openShared({ ...own, variables: { ...own.variables, date: '2020-01-01' } });
+		store.openShared(own);
 		expect(store.pendingShare).toBeNull();
 		expect(store.state.branding.logo).not.toBeNull();
 		expect(texts(store)).toEqual(['vorher']);

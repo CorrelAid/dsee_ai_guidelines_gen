@@ -123,12 +123,28 @@ export function isIsoDate(s: string): boolean {
 	return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
-function defaultVariables(config: ContentConfig, today: string): AppState['variables'] {
+/**
+ * true for a date that follows the current day until it is set by hand (`default: today`, and the
+ * built-in `date` without a definition). Its stored value is '' while it follows the day.
+ */
+export function followsToday(config: ContentConfig, id: string): boolean {
+	const def = config.variables.find((v) => v.id === id);
+	return def ? def.type === 'date' && def.default === 'today' : id === 'date';
+}
+
+/** The state with every date that follows the day (stored as '') set to `today` (ISO yyyy-mm-dd). */
+export function withToday(state: AppState, config: ContentConfig, today: string): AppState {
+	const vars = state.variables as Record<string, string>;
+	const auto = Object.keys(vars).filter((id) => vars[id] === '' && followsToday(config, id));
+	if (!auto.length) return state;
+	const variables = { ...state.variables };
+	for (const id of auto) (variables as Record<string, string>)[id] = today;
+	return { ...state, variables };
+}
+
+function defaultVariables(config: ContentConfig): AppState['variables'] {
 	const vars: Record<string, string> = {};
-	for (const v of config.variables) {
-		if (v.default === 'today' && v.type === 'date') vars[v.id] = today;
-		else vars[v.id] = v.default ?? '';
-	}
+	for (const v of config.variables) vars[v.id] = v.default === 'today' ? '' : (v.default ?? '');
 	return {
 		...vars,
 		orgName: vars.orgName ?? '',
@@ -136,7 +152,7 @@ function defaultVariables(config: ContentConfig, today: string): AppState['varia
 		genderStyle: GenderStyleSchema.safeParse(vars.genderStyle).success
 			? (vars.genderStyle as AppState['variables']['genderStyle'])
 			: 'star',
-		date: vars.date || today
+		date: vars.date ?? ''
 	};
 }
 
@@ -160,12 +176,12 @@ function blockDefaults(
 	return { selections, inputs: inputVals };
 }
 
-/** Full state with every config default filled in. `today` is ISO yyyy-mm-dd (injected for testability). */
-export function defaultState(config: ContentConfig, today: string): AppState {
+/** Full state with every config default filled in. A date that follows the day is '' (see followsToday). */
+export function defaultState(config: ContentConfig): AppState {
 	return {
 		configId: config.meta.id,
 		configVersion: config.meta.version,
-		variables: defaultVariables(config, today),
+		variables: defaultVariables(config),
 		...blockDefaults(config),
 		customItems: {},
 		appends: {},
@@ -204,7 +220,7 @@ const KNOWN_TOP = new Set([
  * drops unknown keys/ids/invalid values with a notice, fills missing keys from defaults.
  * Throws only if `raw` is not an object or configId differs.
  */
-export function migrateState(raw: unknown, config: ContentConfig, today: string): MigrationResult {
+export function migrateState(raw: unknown, config: ContentConfig): MigrationResult {
 	if (!isRecord(raw)) throw new Error('Die Einstellungen sind kein gültiges Objekt.');
 	if (raw.configId !== config.meta.id)
 		throw new Error(
@@ -212,7 +228,7 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 		);
 
 	const notices: string[] = [];
-	const state = defaultState(config, today);
+	const state = defaultState(config);
 	const { blocks, inputs, appends } = indexConfig(config);
 
 	// version
@@ -283,7 +299,9 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 		if (ok && id === 'genderStyle') ok = GenderStyleSchema.safeParse(value).success;
 		else if (ok && def?.type === 'radio' && def.options)
 			ok = def.options.some((o) => o.value === value);
-		else if (ok && (def?.type === 'date' || id === 'date')) ok = isIsoDate(value as string);
+		// '' = no date yet (or, for a date that follows the day: today)
+		else if (ok && (def?.type === 'date' || id === 'date'))
+			ok = value === '' || isIsoDate(value as string);
 		if (ok) (state.variables as Record<string, string>)[id] = value as string;
 		else invalid(id);
 	}

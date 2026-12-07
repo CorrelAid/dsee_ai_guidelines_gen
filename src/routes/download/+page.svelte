@@ -64,7 +64,7 @@
 			} else {
 				blob = await (await import('#lib/docx/render.ts')).renderDocx(doc, theme, branding);
 			}
-			const name = exportFileName(app.state.variables.orgName, app.state.variables.date, format);
+			const name = exportFileName(app.state.variables.orgName, app.variable('date'), format);
 			saveBlob(blob, name);
 			result = { ok: true, text: t('download.done', { name }) };
 		} catch (e) {

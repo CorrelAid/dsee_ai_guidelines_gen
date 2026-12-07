@@ -248,7 +248,7 @@ export const VariableSchema = z.strictObject({
 	label: z.string(),
 	type: z.enum(['text', 'date', 'radio']),
 	required: z.boolean().optional(),
-	/** 'today' allowed for type date */
+	/** 'today' allowed for type date: the date follows the current day until it is set by hand */
 	default: z.string().optional(),
 	options: z.array(z.strictObject({ value: z.string(), label: z.string() })).optional(),
 	/**

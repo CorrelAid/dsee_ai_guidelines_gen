@@ -72,6 +72,8 @@
 	"setup.title": "Basisinformationen",
 	"setup.intro": "Diese Angaben werden an mehreren Stellen in die Leitlinie eingesetzt.",
 	"setup.required": "Pflichtangabe",
+	"setup.dateAuto": "Folgt automatisch dem heutigen Datum, bis ihr ein anderes wählt.",
+	"setup.dateToday": "Wieder automatisch das heutige Datum verwenden",
 	"restart.confirm": "Wirklich neu beginnen? Alle Eingaben in diesem Browser werden gelöscht. Teilt vorher euren Stand als Link, wenn ihr ihn behalten wollt.",
 	"restart.done": "Alle Eingaben wurden zurückgesetzt.",
 	"reset.confirm": "Diesen Abschnitt auf die Voreinstellungen zurücksetzen?",
