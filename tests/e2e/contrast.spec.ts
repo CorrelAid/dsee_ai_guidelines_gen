@@ -26,6 +26,16 @@ const warn = {
 	border: app['warning-border'].$value
 };
 const WHITE = '#ffffff';
+// brand tokens (tokens/correlaid.json) for the surfaces a control sits on
+const brand = JSON.parse(readFileSync(join(ROOT, 'tokens/correlaid.json'), 'utf8')).color as {
+	'bg-blue': { $value: string };
+	gray: { bg: { $value: string } };
+};
+const control = {
+	border: app['border-control'].$value,
+	pageBg: brand.gray.bg.$value,
+	surfaceMuted: brand['bg-blue'].$value
+};
 
 function luminance(hex: string): number {
 	const [r, g, b] = [1, 3, 5].map((i) => {
@@ -51,7 +61,12 @@ const pairs: [name: string, fg: string, bg: string, min: number][] = [
 	['warning text on warning background', warn.text, warn.bg, 4.5],
 	['warning text on white', warn.text, WHITE, 4.5],
 	['warning border on white (non-text 3:1)', warn.border, WHITE, 3],
-	['warning border on warning background (non-text 3:1)', warn.border, warn.bg, 3]
+	['warning border on warning background (non-text 3:1)', warn.border, warn.bg, 3],
+	// Inputs/selects: muted fill + light border; the border must still identify the field (1.4.11)
+	// on every surface a field sits on: card (white), page background, chosen option (surface-muted)
+	['control border on white (non-text 3:1)', control.border, WHITE, 3],
+	['control border on page background (non-text 3:1)', control.border, control.pageBg, 3],
+	['control border on surface-muted (non-text 3:1)', control.border, control.surfaceMuted, 3]
 ];
 // Headings are large text (≥ 14pt bold / 18pt): 3:1 is enough.
 for (const level of ['h1', 'h2', 'h3'] as const) {
