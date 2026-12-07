@@ -1,7 +1,7 @@
 /** „Text kopieren“: formatted (text/html + text/plain), Markdown and plain text reach the clipboard. */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { fillSetup, ORG_NAME, ui } from './helpers.ts';
+import { downloadAs, fillSetup, ORG_NAME, ui } from './helpers.ts';
 
 declare global {
 	interface Window {
@@ -33,7 +33,10 @@ const copied = (page: Page) => page.evaluate(() => window.__copied);
 
 /** Open the „Text kopieren“ menu and pick an entry. */
 async function copyAs(page: Page, label: string) {
-	await page.getByRole('button', { name: ui['copy.button'], exact: true }).click();
+	// the button reads „Kopiert“ for a moment after copying
+	await page
+		.getByRole('button', { name: new RegExp(`^(${ui['copy.button']}|${ui['copy.copied']})$`) })
+		.click();
 	await page.getByRole('menuitem', { name: new RegExp(label) }).click();
 }
 
@@ -45,7 +48,9 @@ test.beforeEach(async ({ page }) => {
 test('download page: copies formatted text', async ({ page }) => {
 	await page.goto('/download/');
 	await copyAs(page, ui['copy.html']);
-	await expect(page.getByText(ui['copy.done'])).toBeVisible();
+	// confirmed on the button itself, not as a notice
+	await expect(page.getByRole('button', { name: ui['copy.copied'], exact: true })).toBeVisible();
+	await expect(page.getByRole('status').filter({ hasText: ui['copy.done'] })).toHaveCount(0);
 	const [entry] = await copied(page);
 	expect(entry['text/html']).toMatch(
 		/<h1 style="color:#[0-9a-f]{6}">Leitlinie zur Nutzung generativer KI – /i
@@ -129,8 +134,21 @@ test('review page: copy icon copies the whole guideline', async ({ page }) => {
 });
 
 test('repeated actions show one notice, not a stack (#31)', async ({ page }) => {
+	await page.goto('/abschnitt/praeambel/');
+	for (let i = 0; i < 3; i++) {
+		await page.getByRole('button', { name: ui['action.resetSection'] }).click();
+		await page.getByRole('dialog').getByRole('button', { name: ui['action.resetSection'] }).click();
+	}
+	await expect(page.getByText(/wurde zurückgesetzt/)).toHaveCount(1);
+});
+
+test('download page: the finished file is confirmed under the buttons, not as a notice', async ({
+	page
+}) => {
 	await page.goto('/download/');
-	for (let i = 0; i < 3; i++) await copyAs(page, ui['copy.html']);
-	await expect.poll(async () => (await copied(page)).length).toBe(3);
-	await expect(page.getByText(ui['copy.done'])).toHaveCount(1);
+	const download = await downloadAs(page, 'Word');
+	const text = ui['download.done'].replace('{name}', download.suggestedFilename());
+	const main = page.getByRole('main');
+	await expect(main.getByText(text)).toBeVisible();
+	await expect(page.locator('.notices').getByText(text)).toHaveCount(0);
 });
