@@ -89,6 +89,25 @@ test('preview: copy button copies the shown section', async ({ page }) => {
 	expect(entry['text/plain']).toMatch(/^Präambel\n/);
 });
 
+test('preview: the copy icon names itself in a tooltip on hover and keyboard focus (#70)', async ({
+	page
+}) => {
+	await page.goto('/abschnitt/praeambel/');
+	const button = page
+		.getByRole('complementary', { name: ui['preview.title'] })
+		.getByRole('button', { name: ui['preview.copy'] });
+	await expect(button).not.toHaveAttribute('title');
+	const tooltip = page.locator('.tooltip', { hasText: ui['preview.copy'] });
+	await button.hover();
+	await expect(tooltip).toBeVisible();
+	await page.mouse.move(0, 0);
+	await expect(tooltip).toHaveCount(0);
+	await button.focus();
+	await expect(tooltip).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(tooltip).toHaveCount(0);
+});
+
 test('preview: no copy button on the setup step', async ({ page }) => {
 	await page.goto('/setup/');
 	const preview = page.getByRole('complementary', { name: ui['preview.title'] });

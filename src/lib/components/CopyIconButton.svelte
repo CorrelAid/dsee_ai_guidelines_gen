@@ -1,5 +1,5 @@
 <!--
-  Borderless copy icon (preview header, review document): copies `html` with `plain` as the text/plain
+  Copy icon button (IconButton) (preview header, review document): copies `html` with `plain` as the text/plain
   fallback. Success shows as a checkmark, not a toast; errors still use a toast.
 -->
 <script lang="ts">
@@ -7,6 +7,7 @@
 	import { Confirmation } from '#lib/state/confirm.svelte.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { t } from '#lib/ui.ts';
+	import IconButton from './IconButton.svelte';
 
 	interface Props {
 		/** HTML to copy; a promise is fine (the clipboard call still happens in the click) */
@@ -30,8 +31,16 @@
 	}
 </script>
 
-<button type="button" class="icon-button" aria-label={label} title={label} onclick={copy}>
-	<svg viewBox="0 0 24 24" aria-hidden="true">
+<IconButton {label} onclick={copy}>
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
 		{#if copied.done}
 			<path d="M20 6 9 17l-5-5" />
 		{:else}
@@ -40,30 +49,5 @@
 			/>
 		{/if}
 	</svg>
-</button>
+</IconButton>
 <span class="sr-only" aria-live="polite">{copied.message}</span>
-
-<style>
-	/* borderless icon button; keyboard focus keeps the global focus ring */
-	.icon-button {
-		min-height: 0;
-		padding: var(--spacing-xs);
-		line-height: 0;
-		border-color: transparent;
-		background: none;
-		color: var(--color-muted);
-	}
-	.icon-button:hover {
-		background: var(--color-bg-blue);
-		color: var(--color-primary);
-	}
-	svg {
-		width: 1.1em;
-		height: 1.1em;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-</style>

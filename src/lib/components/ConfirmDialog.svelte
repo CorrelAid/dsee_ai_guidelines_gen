@@ -5,6 +5,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t } from '#lib/ui.ts';
+	import CloseIcon from './CloseIcon.svelte';
+	import IconButton from './IconButton.svelte';
 
 	interface Props {
 		open: boolean;
@@ -15,6 +17,8 @@
 		children: Snippet;
 		/** extra action (e.g. a link), rendered left of the buttons */
 		extra?: Snippet;
+		/** destructive (restart, reset): the confirm button is red, like its trigger */
+		danger?: boolean;
 	}
 
 	let {
@@ -23,7 +27,8 @@
 		confirmLabel = t('action.confirm'),
 		onconfirm,
 		children,
-		extra
+		extra,
+		danger = false
 	}: Props = $props();
 
 	let dialog = $state<HTMLDialogElement>();
@@ -63,7 +68,7 @@
 				>
 				<button
 					type="button"
-					class="primary"
+					class={['primary', danger && 'danger']}
 					onclick={() => {
 						// confirm first: a bound `open` setter may treat closing as cancelling
 						onconfirm();
@@ -73,15 +78,10 @@
 			</div>
 		</div>
 		<!-- last in the DOM so the initial focus stays where it was; shown top right -->
-		<button
-			type="button"
-			class="close"
-			aria-label={t('action.close')}
-			title={t('action.close')}
-			onclick={() => (open = false)}
-		>
-			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-		</button>
+		<span class="close">
+			<IconButton label={t('action.close')} onclick={() => (open = false)}><CloseIcon /></IconButton
+			>
+		</span>
 	</div>
 </dialog>
 
@@ -135,29 +135,10 @@
 			justify-content: center;
 		}
 	}
-	/* borderless icon button, as in Notices; keyboard focus keeps the global focus ring */
+	/* the ✕ (IconButton) top right */
 	.close {
 		position: absolute;
 		top: var(--spacing-sm);
 		right: var(--spacing-sm);
-		min-height: 0;
-		padding: var(--spacing-xs);
-		line-height: 0;
-		border: var(--control-border-width) solid transparent;
-		border-radius: var(--radius-full);
-		background: none;
-		color: var(--color-muted);
-	}
-	.close:hover {
-		background: color-mix(in srgb, currentColor 12%, transparent);
-		color: var(--color-text);
-	}
-	.close svg {
-		width: 1.1em;
-		height: 1.1em;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
 	}
 </style>

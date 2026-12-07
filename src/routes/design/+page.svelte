@@ -7,14 +7,17 @@
 	import { cardKind, type CardKind } from '#lib/components/card-kind.ts';
 	import BlockCard from '#lib/components/BlockCard.svelte';
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
+	import CloseIcon from '#lib/components/CloseIcon.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import CopyMenu from '#lib/components/CopyMenu.svelte';
 	import DocView from '#lib/components/DocView.svelte';
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
+	import IconButton from '#lib/components/IconButton.svelte';
 	import IssueList from '#lib/components/IssueList.svelte';
 	import ItemList from '#lib/components/ItemList.svelte';
 	import Notices from '#lib/components/Notices.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
+	import RestartIcon from '#lib/components/RestartIcon.svelte';
 	import Preview from '#lib/components/Preview.svelte';
 	import HeaderActions from '#lib/components/HeaderActions.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
@@ -78,7 +81,11 @@
 		Notices: 'Hinweise (Info, Warnung, Fehler) als Live-Region.',
 		Stepper: 'Navigation durch die Abschnitte mit Status (erledigt, offene Punkte, offen).',
 		ChangelogDialog: 'Dialog „Was sich geändert hat“ nach dem Laden älterer Einstellungen.',
-		ConfirmDialog: 'Bestätigungsdialog für destruktive Aktionen.',
+		ConfirmDialog:
+			'Bestätigungsdialog (Abbrechen, Bestätigen, ✕). Mit danger für destruktive Aktionen: rot gefüllte Bestätigung.',
+		IconButton: 'Nur-Symbol-Button mit Tooltip bei Hover und Fokus (siehe Buttons und Links).',
+		CloseIcon: '✕-Symbol für IconButton in Dialogen und Hinweisen.',
+		RestartIcon: 'Symbol der destruktiven Rücksetzer „Neu beginnen“ und „Abschnitt zurücksetzen“.',
 		DocView: 'Dokumentvorschau mit Theme-Variablen wie im PDF.',
 		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
 		PrevNext: 'Zurück- und Weiter-Schaltflächen am Seitenende.',
@@ -219,7 +226,7 @@
 		</div>
 		<div>
 			<dt>
-				<button type="button" class="quiet danger">{@render restartIcon()}Neu beginnen</button>
+				<button type="button" class="quiet danger"><RestartIcon />Neu beginnen</button>
 				<button type="button" class="primary danger">Neu beginnen</button>
 				<code>.danger</code>
 			</dt>
@@ -230,16 +237,14 @@
 		</div>
 		<div>
 			<dt>
-				<button type="button" class="icon-button" aria-label="Schließen (Beispiel)">
-					<svg class="demo-icon" viewBox="0 0 24 24" aria-hidden="true"
-						><path d="M18 6 6 18M6 6l12 12" /></svg
-					>
-				</button>
+				<IconButton label="Schließen (Beispiel)" onclick={() => {}}><CloseIcon /></IconButton>
 				<code>.icon-button</code>
 			</dt>
 			<dd>
-				Nur Symbol, mindestens 32 × 32 px: Kopieren, Schließen. Immer mit <code>aria-label</code> und
-				Tooltip.
+				Nur Symbol, mindestens 32 × 32 px: Kopieren, Schließen. Als Komponente
+				<code>IconButton</code>: der Name ist <code>aria-label</code> und Tooltip bei Hover und
+				Tastaturfokus (nicht <code>title</code>). Jeder schließbare Dialog schließt mit dem ✕ oben
+				rechts.
 			</dd>
 		</div>
 		<div>
@@ -286,12 +291,6 @@
 			cy="19"
 			r="3"
 		/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg
-	>
-{/snippet}
-
-{#snippet restartIcon()}
-	<svg class="demo-icon" viewBox="0 0 24 24" aria-hidden="true"
-		><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg
 	>
 {/snippet}
 
@@ -377,6 +376,7 @@
 				bind:open={confirmOpen}
 				title="Neu starten?"
 				confirmLabel="Neu starten"
+				danger
 				onconfirm={() => (confirmed = true)}
 			>
 				<p>Alle Eingaben werden gelöscht.</p>

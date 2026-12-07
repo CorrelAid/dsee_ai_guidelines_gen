@@ -5,7 +5,8 @@
   the button itself confirms („Link kopiert“), no notice. The link is built synchronously in the
   click, so share/copy still count as a user action (Safari refuses them after an await).
   „Neu beginnen“ is styled as destructive; it asks for confirmation (onrestart).
-  Both are quiet (no border, #36): the stepper pills below are the header's only outlines.
+  Both use the global quiet tier (no border, #36; „Neu beginnen“ as .quiet.danger): the stepper
+  pills below are the header's only outlines.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
@@ -13,6 +14,7 @@
 	import { Confirmation } from '#lib/state/confirm.svelte.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { t } from '#lib/ui.ts';
+	import RestartIcon from './RestartIcon.svelte';
 
 	let { onrestart }: { onrestart: () => void } = $props();
 	const app = useApp();
@@ -51,7 +53,7 @@
 </script>
 
 <!-- line icons (Lucide shapes, ISC licence), inline so nothing is fetched -->
-{#snippet icon(name: 'share' | 'check' | 'restart')}
+{#snippet icon(name: 'share' | 'check')}
 	<svg
 		class="icon"
 		viewBox="0 0 24 24"
@@ -68,10 +70,8 @@
 				cy="19"
 				r="3"
 			/><path d="m8.59 13.51 6.83 3.98" /><path d="m15.41 6.51-6.82 3.98" />
-		{:else if name === 'check'}
-			<path d="M20 6 9 17l-5-5" />
 		{:else}
-			<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />
+			<path d="M20 6 9 17l-5-5" />
 		{/if}
 	</svg>
 {/snippet}
@@ -83,7 +83,7 @@
 			: t('share.button')}
 	</button>
 	<button type="button" class="quiet danger" onclick={onrestart}>
-		{@render icon('restart')}{t('action.restart')}
+		<RestartIcon />{t('action.restart')}
 	</button>
 </div>
 <span class="sr-only" aria-live="polite">{copied.message}</span>
@@ -95,25 +95,6 @@
 		align-items: center;
 		justify-content: flex-end;
 		gap: var(--spacing-xs);
-	}
-	/* quiet: text and icon only, a soft background on hover/focus; pill-shaped like the stepper */
-	.quiet {
-		gap: var(--spacing-xs);
-		min-height: 0;
-		padding: var(--spacing-xs) var(--spacing-md);
-		border-radius: var(--radius-full);
-		background: transparent;
-		color: var(--color-text);
-		font-size: var(--font-size-sm);
-	}
-	.quiet:hover:not(:disabled) {
-		background: var(--color-surface-muted);
-	}
-	.quiet.danger {
-		color: var(--color-danger);
-	}
-	.quiet.danger:hover {
-		background: var(--color-danger-bg);
 	}
 	/* narrow screens: the row wraps under the title; line the first label up with it */
 	@media (max-width: 768px) {

@@ -230,6 +230,7 @@
 		bind:open={confirmRestart}
 		title={t('action.restart')}
 		confirmLabel={t('action.restart')}
+		danger
 		onconfirm={() => app.restart()}
 	>
 		<p>{t('restart.confirm')}</p>
