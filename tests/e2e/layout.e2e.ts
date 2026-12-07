@@ -75,3 +75,25 @@ test('step count badges do not change pill widths (no reflow, #32)', async ({ pa
 		);
 	expect(after).toEqual(before);
 });
+
+test('stepper: numbers for fill-in steps, icons for the others, ✓ after leaving a done step (#29)', async ({
+	page
+}) => {
+	await page.goto(routes.setup);
+	const nav = page.getByRole('navigation', { name: ui['nav.label'] });
+	const num = (name: string) => nav.getByRole('link', { name: new RegExp(name) }).locator('.num');
+	await expect(num(ui['nav.setup'])).toHaveText('1');
+	for (const name of [ui['nav.review'], ui['nav.download']]) {
+		await expect(num(name)).toHaveText('');
+		await expect(num(name).locator('svg')).toHaveCount(1);
+	}
+	// done: ✓ instead of the number, but only after leaving the step; the count badge goes away
+	const setup = nav.getByRole('link', { name: new RegExp(ui['nav.setup']) });
+	await expect(setup.locator('.badge')).toContainText(/offen/);
+	await fillSetup(page);
+	await expect(setup.locator('.badge')).toHaveCount(0);
+	await expect(num(ui['nav.setup'])).toHaveText('1');
+	await nav.getByRole('link', { name: new RegExp(ui['nav.review']) }).click();
+	await expect(num(ui['nav.setup'])).toHaveText('✓');
+	await expect(setup).toHaveAccessibleName(new RegExp(ui['step.done']));
+});
