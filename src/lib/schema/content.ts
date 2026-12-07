@@ -1,7 +1,7 @@
 /**
  * CONTRACT — content config schema (content/<locale>/*.yaml).
  *
- * File layout (see docs/content-editing.md):
+ * File layout (see content-editing.md):
  *   content/de/_meta.yaml        → MetaFileSchema    (meta, variables, links, ui)
  *   content/de/01-praeambel.yaml → SectionSchema     (one section per file, order = file name order)
  * The loader combines them into one ContentConfig. Test fixtures may use ContentConfigSchema

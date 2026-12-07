@@ -1,7 +1,7 @@
 /**
  * PDF export. Loaded via dynamic import() only.
  *
- * PDF via typst.ts (Typst 0.14 compiled to wasm), see docs/adr/001-pdf-renderer.md.
+ * PDF via typst.ts (Typst 0.14 compiled to wasm), decision record: https://github.com/CorrelAid/dsee_ai_guidelines_gen/blob/9bc49b4e4a624169efaf698e8a2f5df197d28bd7/docs/adr/001-pdf-renderer.md.
  * The wasm (~28 MB, ~11 MB gzip) and the fonts are fetched from our own origin on first use.
  */
 import type { DocModel } from '#lib/model.ts';
