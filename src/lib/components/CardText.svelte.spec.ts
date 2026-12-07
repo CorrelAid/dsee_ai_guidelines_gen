@@ -40,11 +40,18 @@ function card(id: string) {
 	});
 }
 
+/** visible text of the card (without screen-reader-only notes such as „noch offen“) */
+function visibleText(root: Element): string {
+	const copy = root.querySelector('.card-text')!.cloneNode(true) as Element;
+	copy.querySelectorAll('.sr-only').forEach((el) => el.remove());
+	return copy.textContent ?? '';
+}
+
 describe('card text', () => {
 	it('leaves out a lone full stop after a field at the end', async () => {
 		const screen = await card('ende');
 		await expect.element(screen.getByRole('textbox', { name: /Zeitraum/ })).toBeVisible();
-		expect(screen.container.querySelector('.card-text')?.textContent?.trim()).toBe('Gilt für');
+		expect(visibleText(screen.container).trim()).toBe('Gilt für');
 	});
 
 	it('keeps punctuation in the middle of the text', async () => {

@@ -43,7 +43,8 @@ test('list field: one tool per line, the preview lists them comma-separated (#54
 }) => {
 	await page.goto('/abschnitt/grundregeln/');
 	const field = page.getByRole('textbox', { name: 'Geprüfte Tools' });
-	await expect(field).toHaveAccessibleDescription(ui['input.listHint']);
+	// while empty, „noch offen“ follows the hint (#37)
+	await expect(field).toHaveAccessibleDescription(new RegExp(`^${ui['input.listHint']}`));
 	await field.fill('Tool A\n\nTool B\n');
 	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
 	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool A, Tool B`);

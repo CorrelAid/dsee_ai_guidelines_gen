@@ -29,6 +29,8 @@ const WHITE = '#ffffff';
 // brand tokens (tokens/correlaid.json) for the surfaces a control sits on
 const brand = JSON.parse(readFileSync(join(ROOT, 'tokens/correlaid.json'), 'utf8')).color as {
 	'bg-blue': { $value: string };
+	'bg-green': { $value: string };
+	primary: { $value: string };
 	gray: { bg: { $value: string } };
 };
 const control = {
@@ -66,7 +68,30 @@ const pairs: [name: string, fg: string, bg: string, min: number][] = [
 	// on every surface a field sits on: card (white), page background, chosen option (surface-muted)
 	['control border on white (non-text 3:1)', control.border, WHITE, 3],
 	['control border on page background (non-text 3:1)', control.border, control.pageBg, 3],
-	['control border on surface-muted (non-text 3:1)', control.border, control.surfaceMuted, 3]
+	['control border on surface-muted (non-text 3:1)', control.border, control.surfaceMuted, 3],
+	// Empty gap fields (#37): the amber fill is only ~1.2:1 against the card, so the warning border
+	// identifies the field, on a card (white), the page background and a chosen option
+	['gap field border on page background (non-text 3:1)', warn.border, control.pageBg, 3],
+	['gap field border on surface-muted (non-text 3:1)', warn.border, control.surfaceMuted, 3],
+	// Placeholder text (::placeholder in app.css): muted on the field fill, warning on the gap fill
+	['placeholder (muted) on field fill', c.muted, control.pageBg, 4.5],
+	['gap placeholder (warning) on gap fill', warn.text, c.gap, 4.5],
+	// Focus ring (color.focus = primary) next to the tinted surfaces it can sit on
+	['focus ring on white (non-text 3:1)', brand.primary.$value, WHITE, 3],
+	[
+		'focus ring on surface-muted / chosen option (non-text 3:1)',
+		brand.primary.$value,
+		control.surfaceMuted,
+		3
+	],
+	['focus ring on gap highlight (non-text 3:1)', brand.primary.$value, c.gap, 3],
+	// Stepper: ✓ of a finished step (the count badge is warning text on warning background, above)
+	[
+		'success text (stepper ✓) on success background',
+		app.success.$value,
+		brand['bg-green'].$value,
+		4.5
+	]
 ];
 // Headings are large text (≥ 14pt bold / 18pt): 3:1 is enough.
 for (const level of ['h1', 'h2', 'h3'] as const) {

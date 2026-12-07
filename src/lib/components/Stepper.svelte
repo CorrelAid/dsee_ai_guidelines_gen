@@ -11,6 +11,8 @@
 	import { samePath, steps } from '#lib/state/nav.ts';
 	import { t, tn } from '#lib/ui.ts';
 
+	/** landmark name; a second stepper on one page (style guide demo) needs its own (#37) */
+	let { label = t('nav.label') }: { label?: string } = $props();
 	const app = useApp();
 	const list = $derived(steps(app.content.config));
 	const home = $derived(samePath(page.url.pathname, resolve('/')));
@@ -29,7 +31,7 @@
 	</svg>
 {/snippet}
 
-<nav class="stepper" aria-label={t('nav.label')}>
+<nav class="stepper" aria-label={label}>
 	<ol>
 		<li class="start" class:current={home}>
 			<a href={resolve('/')} aria-current={home ? 'step' : undefined}>
