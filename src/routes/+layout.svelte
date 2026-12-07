@@ -3,18 +3,19 @@
 	import '../app.css';
 	import { Tooltip } from 'bits-ui';
 	import { onMount } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, replaceState } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
-	import ProgressMenu from '#lib/components/ProgressMenu.svelte';
+	import HeaderActions from '#lib/components/HeaderActions.svelte';
 	import Preview from '#lib/components/Preview.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { content, theme } from '#lib/content.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { registerServiceWorker } from '#lib/pwa.ts';
+	import { decodeState, isShareHash } from '#lib/state/share.ts';
 	import { samePath } from '#lib/state/nav.ts';
 	import { themeToCss } from '#lib/theme/css.ts';
 	import { t } from '#lib/ui.ts';
@@ -71,7 +72,32 @@
 		// hydrated + saved state restored: inputs are live from here on (e2e tests wait for this)
 		document.documentElement.dataset.ready = 'true';
 		registerServiceWorker();
+		void openShareLink();
+		// a link pasted into a tab that is already on the same page only changes the fragment
+		const onHash = () => void openShareLink();
+		window.addEventListener('hashchange', onHash);
+		return () => window.removeEventListener('hashchange', onHash);
 	});
+
+	/**
+	 * A share link (`#s=v1.…`, #23): load its settings (after confirmation if they would replace own
+	 * work), then drop the fragment so a reload doesn't load them again.
+	 */
+	async function openShareLink() {
+		const hash = location.hash;
+		if (!isShareHash(hash) || !app.ready) return;
+		try {
+			app.openShared(await decodeState(hash));
+		} catch (e) {
+			app.notify(
+				t('share.invalid', { error: e instanceof Error ? e.message : String(e) }),
+				'error'
+			);
+		}
+		// the current page without the fragment: already a resolved path
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		replaceState(location.pathname + location.search, page.state);
+	}
 
 	// Mark form steps as visited. Gap links point at a field: focus it (the browser only scrolls).
 	afterNavigate(() => requestAnimationFrame(() => remeasure?.()));
@@ -114,7 +140,7 @@
 					>{t('app.title')}</a
 				>
 				{#if app.ready}
-					<ProgressMenu onrestart={() => (confirmRestart = true)} />
+					<HeaderActions onrestart={() => (confirmRestart = true)} />
 				{/if}
 			</div>
 			{#if app.ready}
@@ -165,6 +191,19 @@
 		onconfirm={() => app.restart()}
 	>
 		<p>{t('restart.confirm')}</p>
+	</ConfirmDialog>
+	<ConfirmDialog
+		bind:open={
+			() => app.pendingShare !== null,
+			(open) => {
+				if (!open) app.cancelShared();
+			}
+		}
+		title={t('share.confirmTitle')}
+		confirmLabel={t('share.confirmAction')}
+		onconfirm={() => app.confirmShared()}
+	>
+		<p>{t('share.confirm')}</p>
 	</ConfirmDialog>
 {/if}
 

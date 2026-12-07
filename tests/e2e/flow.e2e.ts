@@ -4,12 +4,13 @@
  * Locators use roles and accessible names: UI strings from ui/de.json, content strings from
  * content/de/ (praeambel, grundregeln, datenschutz, …).
  */
-import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { AppStateSchema } from '#lib/schema/state.ts';
+import { AppStateSchema, type AppState } from '#lib/schema/state.ts';
+import { decodeState, encodeState } from '#lib/state/share.ts';
 import {
 	content,
+	copied,
 	docxText,
 	downloadAs,
 	downloadBytes,
@@ -17,6 +18,7 @@ import {
 	isOwnOrigin,
 	ORG_NAME,
 	pdfText,
+	recordClipboard,
 	ROLE,
 	routes,
 	sectionNavName,
@@ -42,6 +44,15 @@ async function tabTo(page: Page, target: Locator, max = 60): Promise<void> {
 		await page.keyboard.press('Tab');
 	}
 	throw new Error(`could not reach ${target} with Tab`);
+}
+
+/**
+ * `#s=v1.…` with some setup answers. Loading fills every missing key from the defaults
+ * (migrateState), so a partial state is enough.
+ */
+async function shareLink(variables: Record<string, string>): Promise<string> {
+	const partial = { configId: content.meta.id, configVersion: content.meta.version, variables };
+	return '#' + (await encodeState(partial as unknown as AppState));
 }
 
 async function savedState(page: Page): Promise<string> {
@@ -139,40 +150,68 @@ test.describe('flows (stream D UI)', () => {
 		await expect(page.getByLabel(variableLabel('responsibleRole'))).toHaveValue(ROLE);
 	});
 
-	test('settings export → „Neu beginnen“ → import restores the state', async ({ page }) => {
+	test('„Teilen“ → „Neu beginnen“ → opening the link restores the state (#23)', async ({
+		page
+	}) => {
+		await recordClipboard(page);
 		await fillSetup(page);
 		await page.goto(routes.section('grundregeln'));
 		await page.getByRole('radio', { name: NUR_LISTE }).check();
 
-		await page.goto(routes.download);
-		const exportPromise = page.waitForEvent('download');
-		await page.getByRole('button', { name: ui['menu.progress'] }).click();
-		await page.getByRole('menuitem', { name: ui['settings.export'] }).click();
-		const exported = await exportPromise;
-		expect(exported.suggestedFilename()).toMatch(/\.json$/);
-		const file = await exported.path();
-		const json = JSON.parse(readFileSync(file, 'utf8'));
-		const parsed = AppStateSchema.safeParse(json);
-		expect(parsed.success, 'exported settings match AppStateSchema').toBe(true);
-		expect(json.variables.orgName).toBe(ORG_NAME);
-		expect(json.configId).toBe(content.meta.id);
-		expect(json.configVersion).toBe(content.meta.version);
+		await page.getByRole('button', { name: ui['share.button'] }).click();
+		// the button confirms, like „Text kopieren“ (no notice)
+		await expect(page.getByRole('button', { name: ui['share.copied'] })).toBeVisible();
+		const link = (await copied(page)).at(-1)?.['text/plain'] ?? '';
+		expect(link).toMatch(/\/#s=v1\.[\w-]+$/);
+		expect(link.length).toBeLessThan(2000);
+		// the link carries the settings themselves
+		const raw = (await decodeState(new URL(link).hash)) as Record<string, unknown>;
+		expect(AppStateSchema.safeParse(raw).success, 'shared settings match AppStateSchema').toBe(
+			true
+		);
+		expect(raw.configVersion).toBe(content.meta.version);
 
-		// „Neu beginnen“ may ask for confirmation (native confirm() or a <dialog>).
-		await page.getByRole('button', { name: ui['menu.progress'] }).click();
-		await page.getByRole('menuitem', { name: ui['action.restart'] }).click();
+		await page.getByRole('button', { name: ui['action.restart'] }).click();
 		await page.getByRole('dialog').getByRole('button', { name: ui['action.restart'] }).click();
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
 
-		await page.goto(routes.download);
-		await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(file);
-		// the file is read asynchronously; wait for the success notice before reloading the page
-		await expect(page.getByText(ui['settings.imported'])).toBeVisible();
+		// nothing of their own left: the link is loaded without asking, and leaves the address bar
+		await page.goto(link);
+		await expect(page.getByText(ui['share.loaded'])).toBeVisible();
+		await expect(page).toHaveURL((url) => url.hash === '');
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
 		await page.goto(routes.section('grundregeln'));
 		await expect(page.getByRole('radio', { name: NUR_LISTE })).toBeChecked();
+	});
+
+	test('a link over own work asks first; cancel keeps the own work (#23)', async ({ page }) => {
+		const shared = await shareLink({ orgName: 'Verein aus dem Link' });
+		await fillSetup(page);
+		await expect.poll(() => savedState(page)).toContain(ORG_NAME);
+
+		await page.goto(routes.setup + shared);
+		const dialog = page.getByRole('dialog', { name: ui['share.confirmTitle'] });
+		await expect(dialog).toBeVisible();
+		await dialog.getByRole('button', { name: ui['action.cancel'] }).click();
+		await expect(dialog).toBeHidden();
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
+
+		await page.goto(routes.setup + shared);
+		await page
+			.getByRole('dialog', { name: ui['share.confirmTitle'] })
+			.getByRole('button', { name: ui['share.confirmAction'] })
+			.click();
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('Verein aus dem Link');
+		await expect(page).toHaveURL((url) => url.hash === '');
+	});
+
+	test('a damaged link shows a notice and changes nothing', async ({ page }) => {
+		await page.goto(routes.setup + '#s=v1.kaputt');
+		await expect(page.getByText(/Der Link konnte nicht geladen werden/)).toBeVisible();
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
+		await expect(page).toHaveURL((url) => url.hash === '');
 	});
 
 	test('tool use: one choice from strict to loose, only the chosen level is in the guideline', async ({

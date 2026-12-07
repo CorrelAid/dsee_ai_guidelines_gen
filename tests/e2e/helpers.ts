@@ -170,3 +170,31 @@ export async function docxText(bytes: Buffer): Promise<string> {
 		.replace(/&quot;/g, '"')
 		.replace(/&apos;/g, "'");
 }
+
+declare global {
+	interface Window {
+		__copied: Record<string, string>[];
+	}
+}
+
+/** Records clipboard writes instead of touching the system clipboard (works in every browser). */
+export async function recordClipboard(page: Page) {
+	await page.addInitScript(() => {
+		window.__copied = [];
+		const clip = {
+			async write(items: ClipboardItem[]) {
+				for (const item of items) {
+					const entry: Record<string, string> = {};
+					for (const type of item.types) entry[type] = await (await item.getType(type)).text();
+					window.__copied.push(entry);
+				}
+			},
+			async writeText(text: string) {
+				window.__copied.push({ 'text/plain': text });
+			}
+		};
+		Object.defineProperty(navigator, 'clipboard', { value: clip, configurable: true });
+	});
+}
+
+export const copied = (page: Page) => page.evaluate(() => window.__copied);

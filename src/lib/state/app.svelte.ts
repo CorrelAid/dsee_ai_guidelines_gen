@@ -1,6 +1,6 @@
 /**
  * App store: the user's AppState (autosaved to localStorage via runed PersistedState),
- * the live DocModel (`resolve`), form activity, notices, settings import/export.
+ * the live DocModel (`resolve`), form activity, notices, share links (state/share.ts).
  *
  * Storage is only connected in the browser after hydration (`load()`), so prerendered HTML and
  * the first client render both use config defaults and never mismatch.
@@ -10,6 +10,7 @@ import { content as appContent } from '#lib/content.ts';
 import type { CompiledContent } from '#lib/engine/compile.ts';
 import { conditionReason, createSelection, type Selection } from '#lib/engine/activity.ts';
 import { changesSince } from '#lib/engine/changelog.ts';
+import { encodeState } from './share.ts';
 import { genderForm } from '#lib/engine/gender.ts';
 import { resolve } from '#lib/engine/resolve.ts';
 import {
@@ -63,10 +64,12 @@ export class AppStore {
 	/** Set when no state could be created at all (engine failure). */
 	loadError = $state<string | null>(null);
 	notices = $state<Notice[]>([]);
-	/** Step ids the user has opened (UI only, not part of the settings file). */
+	/** Step ids the user has opened (UI only, not part of a share link). */
 	visited = $state<string[]>([]);
 	/** Set while the "what changed" dialog should be open. */
 	changelog = $state<ChangelogView | null>(null);
+	/** Settings from an opened share link, waiting for confirmation (they would replace own work). */
+	pendingShare = $state<unknown>(null);
 	#loaded = false;
 	/** newest changelog version the user has been shown (localStorage, set in load()) */
 	#seen: PersistedState<string> | null = null;
@@ -175,6 +178,20 @@ export class AppStore {
 		return defaultState(config, today);
 	}
 
+	/**
+	 * true once the user changed anything from the defaults. The date is left out: it defaults to
+	 * today, so a state from an earlier day would otherwise always count as changed.
+	 */
+	get hasWork(): boolean {
+		if (!this.#state) return false;
+		const fresh = this.#fresh();
+		const own = $state.snapshot(this.#state) as AppState;
+		return !sameJson(
+			{ ...own, variables: { ...own.variables, date: '' } },
+			{ ...fresh, variables: { ...fresh.variables, date: '' } }
+		);
+	}
+
 	#migrate(raw: unknown): MigrationResult {
 		const config = this.content.config;
 		const today = todayIso();
@@ -247,7 +264,7 @@ export class AppStore {
 				);
 				if (notices.length) this.notifyAll(notices);
 			} catch (e) {
-				this.notify(t('settings.importFailed', { error: message(e) }), 'error');
+				this.notify(t('settings.loadFailed', { error: message(e) }), 'error');
 			}
 		}
 		const before = Array.isArray(visited.current) ? [...visited.current] : [];
@@ -288,29 +305,57 @@ export class AppStore {
 		}
 	}
 
-	exportSettings(): { blob: Blob; name: string } {
-		const s = $state.snapshot(this.state);
-		return {
-			blob: new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }),
-			name: `KI-Leitlinie-Einstellungen_${todayIso()}.json`
-		};
+	/** Fragment of the share link for the current state, without '#' (see state/share.ts). */
+	shareHash(): Promise<string> {
+		return encodeState($state.snapshot(this.state) as AppState);
 	}
 
-	/** Returns true on success. Notices go to the aria-live region. */
-	importSettings(text: string): boolean {
+	/**
+	 * Settings from an opened share link: applied at once, or held for confirmation (`pendingShare`)
+	 * when they would replace the user's own work.
+	 */
+	openShared(raw: unknown) {
+		if (this.hasWork) this.pendingShare = raw;
+		else this.applyShared(raw);
+	}
+
+	confirmShared() {
+		const raw = this.pendingShare;
+		this.pendingShare = null;
+		if (raw !== null) this.applyShared(raw);
+	}
+
+	cancelShared() {
+		this.pendingShare = null;
+	}
+
+	/** Replaces the state with shared settings. Returns true on success; notices go to the aria-live region. */
+	applyShared(raw: unknown): boolean {
 		try {
-			const raw: unknown = JSON.parse(text);
 			const notices = this.#applyMigration(
 				this.#migrate(raw),
-				(raw as { configVersion?: unknown }).configVersion
+				(raw as { configVersion?: unknown } | null)?.configVersion
 			);
-			this.notifyAll([...notices, { text: t('settings.imported'), kind: 'info' }]);
+			this.notifyAll([...notices, { text: t('share.loaded'), kind: 'info' }]);
 			return true;
 		} catch (e) {
-			this.notify(t('settings.importFailed', { error: message(e) }), 'error');
+			this.notify(t('share.invalid', { error: message(e) }), 'error');
 			return false;
 		}
 	}
+}
+
+/** Structural equality of JSON values, independent of key order. */
+function sameJson(a: unknown, b: unknown): boolean {
+	if (a === b) return true;
+	if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+	if (Array.isArray(a) !== Array.isArray(b)) return false;
+	const ka = Object.keys(a);
+	const kb = Object.keys(b);
+	if (ka.length !== kb.length) return false;
+	return ka.every((k) =>
+		sameJson((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])
+	);
 }
 
 /** The app-wide store. Components get it via `useApp()` (state/context.ts) so tests can inject one. */

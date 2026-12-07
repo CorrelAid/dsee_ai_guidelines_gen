@@ -54,8 +54,7 @@ describe('ChangelogDialog', () => {
 	it('lists entries with de-DE date, changes and links to affected steps', async () => {
 		const { store, context } = setup();
 		const screen = await render(ChangelogDialog, { context });
-		const old = JSON.stringify({ ...state, configVersion: '1.0.0' });
-		store.importSettings(old);
+		store.applyShared({ ...state, configVersion: '1.0.0' });
 
 		const dialog = screen.getByRole('dialog', { name: 'Was sich geändert hat' });
 		await expect.element(dialog).toBeVisible();
@@ -77,10 +76,10 @@ describe('ChangelogDialog', () => {
 	it('moves focus into the dialog and closes with the button', async () => {
 		const { store, context } = setup();
 		const screen = await render(ChangelogDialog, { context });
-		store.importSettings(JSON.stringify({ ...state, configVersion: '1.1.0' }));
+		store.applyShared({ ...state, configVersion: '1.1.0' });
 		await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
 
-		store.importSettings(JSON.stringify({ ...state, configVersion: '1.0.0' }));
+		store.applyShared({ ...state, configVersion: '1.0.0' });
 		const button = screen.getByRole('button', { name: 'Verstanden' });
 		await expect.element(button).toHaveFocus();
 		await button.click();
