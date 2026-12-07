@@ -149,5 +149,6 @@
 	"datenschutz.title": "Datenschutz",
 	"datenschutz.body": "Dieser Generator läuft vollständig in eurem Browser. Eure Eingaben werden nur lokal im Speicher eures Browsers (localStorage) abgelegt, damit ihr später weiterarbeiten könnt. Es werden keine Eingaben an CorrelAid oder Dritte übertragen. Es gibt kein Tracking und keine Cookies. Mit „Neu beginnen“ löscht ihr alle gespeicherten Eingaben.",
 	"impressum.title": "Impressum",
-	"impressum.body": "Angaben gemäß § 5 DDG: werden vor der Veröffentlichung ergänzt."
+	"impressum.body": "Angaben gemäß § 5 DDG: werden vor der Veröffentlichung ergänzt.",
+	"impressum.funding": "Dieser Generator wurde entwickelt im Rahmen des Projekts „KI im Engagement“, gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt."
 }
