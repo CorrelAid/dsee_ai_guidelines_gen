@@ -10,6 +10,7 @@ export const DEMO_KIND: Record<string, DemoKind> = {
 	ToggleCard: 'demo',
 	VariantGroup: 'demo',
 	ListBlock: 'demo',
+	ItemList: 'demo',
 	HelpDetails: 'demo',
 	Notices: 'demo',
 	Stepper: 'demo',

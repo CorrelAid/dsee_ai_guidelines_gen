@@ -38,16 +38,43 @@ test.describe('block preview', () => {
 	});
 });
 
-test('list field: one tool per line, the preview lists them comma-separated (#54)', async ({
+test('list field: single entries, the preview lists them comma-separated (#54, #68)', async ({
 	page
 }) => {
 	await page.goto('/abschnitt/grundregeln/');
-	const field = page.getByRole('textbox', { name: 'Geprüfte Tools' });
-	// while empty, „noch offen“ follows the hint (#37)
-	await expect(field).toHaveAccessibleDescription(new RegExp(`^${ui['input.listHint']}`));
-	await field.fill('Tool A\n\nTool B\n');
+	const field = page.getByRole('textbox', { name: 'Geprüfte Tools', exact: true });
 	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+	await field.fill('Tool A');
+	await field.press('Enter');
+	await field.fill('Tool B');
+	await page.getByRole('button', { name: ui['action.addItem'] }).click();
 	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool A, Tool B`);
+	await page.getByRole('textbox', { name: 'Geprüfte Tools 2' }).fill('Tool C');
+	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool A, Tool C`);
+	await page
+		.getByRole('button', { name: ui['list.removeLabel'].replace('{text}', 'Tool A') })
+		.click();
+	await expect(page.getByRole('textbox', { name: 'Geprüfte Tools 1' })).toBeFocused();
+	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool C`);
+});
+
+test('own entries of a list: each becomes a bullet in the preview (#68)', async ({ page }) => {
+	await page.goto('/abschnitt/datenschutz/');
+	const field = page.getByRole('textbox', {
+		name: 'Weiteres Beispiel, das zu eurer Organisation passt',
+		exact: true
+	});
+	await field.fill('Mitgliedsnummern');
+	await field.press('Enter');
+	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+	await expect(preview.getByRole('listitem').filter({ hasText: /^Mitgliedsnummern$/ })).toHaveCount(
+		1
+	);
+	await page
+		.getByRole('button', { name: ui['list.removeLabel'].replace('{text}', 'Mitgliedsnummern') })
+		.click();
+	await expect(field).toBeFocused();
+	await expect(preview.getByText('Mitgliedsnummern')).toHaveCount(0);
 });
 
 test('clicking a card text selects it for the preview but does not toggle it', async ({ page }) => {

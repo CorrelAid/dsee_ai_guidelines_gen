@@ -1,6 +1,6 @@
 <!--
   Choice block (choose: many) as a compact checkbox list: optional lead text, a checkbox per option,
-  own entries („Eintrag hinzufügen“) when `allowCustom` is set.
+  own entries (ItemList) when `allowCustom` is set.
 -->
 <script lang="ts">
 	import type { ChoiceBlock } from '#lib/schema/content.ts';
@@ -11,6 +11,7 @@
 	import BlockCard from './BlockCard.svelte';
 	import { stripLeadLabel } from './card-lead.ts';
 	import CardText from './CardText.svelte';
+	import ItemList from './ItemList.svelte';
 
 	let {
 		section,
@@ -23,26 +24,10 @@
 	const custom = $derived(app.state.customItems[key] ?? []);
 	const rich = $derived(app.content.rich[key]);
 	const customLabel = $derived(block.allowCustom ?? t('list.custom'));
-	let draft = $state('');
 
 	function toggle(id: string, on: boolean) {
 		const next = on ? [...selected, id] : selected.filter((x) => x !== id);
 		app.state.selections[key] = inConfigOrder(next, block.options);
-	}
-
-	function add() {
-		const v = draft.trim();
-		if (!v) return;
-		app.state.customItems[key] = [...custom, v];
-		draft = '';
-	}
-
-	function update(i: number, v: string) {
-		app.state.customItems[key] = custom.map((c, j) => (j === i ? v : c));
-	}
-
-	function remove(i: number) {
-		app.state.customItems[key] = custom.filter((_, j) => j !== i);
 	}
 </script>
 
@@ -75,41 +60,14 @@
 				<li><BlockCard {section} block={child} parentDisabled={disabled || !on} /></li>
 			{/each}
 		{/each}
-		{#each custom as entry, i (i)}
-			<li class="custom">
-				<input
-					type="text"
-					aria-label="{customLabel} {i + 1}"
-					value={entry}
-					oninput={(e) => update(i, e.currentTarget.value)}
-				/>
-				<button
-					type="button"
-					class="quiet"
-					aria-label={t('list.removeLabel', { text: entry })}
-					onclick={() => remove(i)}>{t('list.remove')}</button
-				>
-			</li>
-		{/each}
 	</ul>
-	{#if block.allowCustom !== undefined}
-		<div class="add">
-			<label for="add-{key}">{customLabel}</label>
-			<div class="add-row">
-				<input
-					id="add-{key}"
-					type="text"
-					bind:value={draft}
-					onkeydown={(e) => {
-						if (e.key === 'Enter') {
-							e.preventDefault();
-							add();
-						}
-					}}
-				/>
-				<button type="button" class="secondary" onclick={add}>{t('action.addItem')}</button>
-			</div>
-		</div>
+	{#if block.allowCustom !== undefined || custom.length}
+		<ItemList
+			items={custom}
+			onchange={(items) => (app.state.customItems[key] = items)}
+			label={customLabel}
+			id="add-{key}"
+		/>
 	{/if}
 </fieldset>
 
@@ -141,28 +99,5 @@
 	}
 	li label {
 		cursor: pointer;
-	}
-	li.custom input {
-		flex: 1;
-		min-width: 0;
-		font: inherit;
-	}
-	.add {
-		margin-top: var(--spacing-sm);
-	}
-	.add label {
-		display: block;
-		font-size: var(--font-size-sm);
-		margin-bottom: var(--spacing-xs);
-	}
-	.add-row {
-		display: flex;
-		gap: var(--spacing-sm);
-		flex-wrap: wrap;
-	}
-	.add-row input {
-		flex: 1 1 var(--layout-field-basis);
-		min-width: 0;
-		font: inherit;
 	}
 </style>

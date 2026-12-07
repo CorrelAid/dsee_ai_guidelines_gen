@@ -2,6 +2,7 @@
 	import type { Input } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { t } from '#lib/ui.ts';
+	import ItemList from './ItemList.svelte';
 
 	interface Props {
 		/** state.inputs key, "section.block[.option].input" */
@@ -24,11 +25,10 @@
 		app.state.inputs[key] = v;
 		if (v.trim() !== '') onfill?.();
 	}
-	/** hint (list fields) and „noch offen“ (gap) for screen readers: the fill colour alone says nothing */
-	const describedBy = $derived(
-		[def.type === 'list' ? `${id}-hint` : '', empty ? `${id}-gap` : ''].filter(Boolean).join(' ') ||
-			undefined
-	);
+	/** „noch offen“ (gap) for screen readers: the fill colour alone says nothing */
+	const describedBy = $derived(empty ? `${id}-gap` : undefined);
+	/** list fields keep one entry per line in state.inputs (saved states, share links) */
+	const items = $derived(value.trim() === '' ? [] : value.split(/\r?\n/));
 	const size = $derived(
 		Math.min(Math.max(value.length, (def.example ?? def.label).length, 8) + 1, 48)
 	);
@@ -50,7 +50,17 @@
 			<option value={opt}>{opt}</option>
 		{/each}
 	</select>
-{:else if def.type === 'long' || def.type === 'list'}
+{:else if def.type === 'list'}
+	<ItemList
+		{items}
+		onchange={(next) => set(next.join('\n'))}
+		label={def.label}
+		{id}
+		placeholder={def.example?.split('\n')[0]}
+		{disabled}
+		{empty}
+	/>
+{:else if def.type === 'long'}
 	<textarea
 		{id}
 		class="inline-field block"
@@ -62,7 +72,6 @@
 		{disabled}
 		{value}
 		oninput={(e) => set(e.currentTarget.value)}></textarea>
-	{#if def.type === 'list'}<span class="hint" id="{id}-hint">{t('input.listHint')}</span>{/if}
 {:else}
 	<input
 		{id}
@@ -79,7 +88,7 @@
 		oninput={(e) => set(e.currentTarget.value)}
 	/>
 {/if}
-{#if empty}<span class="sr-only" id="{id}-gap">{t('input.empty')}</span>{/if}
+{#if empty && def.type !== 'list'}<span class="sr-only" id="{id}-gap">{t('input.empty')}</span>{/if}
 
 <style>
 	.inline-field {
@@ -111,14 +120,6 @@
 		display: block;
 		width: 100%;
 		margin: var(--spacing-sm) 0;
-	}
-	/* list fields: the textarea's bottom margin already separates it from the following text */
-	.hint {
-		display: block;
-		margin-top: calc(-1 * var(--spacing-xs));
-		margin-bottom: var(--spacing-sm);
-		font-size: var(--font-size-sm);
-		color: var(--color-muted);
 	}
 	.inline-field:disabled {
 		opacity: 0.6;
