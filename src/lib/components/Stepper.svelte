@@ -126,19 +126,25 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
+	/* current step: tinted like a chosen option, primary border and text; not filled, so it
+	   doesn't read as a second primary button next to „Weiter“ (#70). The inset shadow doubles
+	   the border without changing the pill's size. */
 	.current a {
-		background: var(--color-primary);
+		background: var(--color-surface-muted);
 		border-color: var(--color-primary);
-		color: #fff;
+		box-shadow: inset 0 0 0 var(--control-border-width) var(--color-primary);
+		color: var(--color-primary);
+		font-weight: var(--font-weight-semibold);
 	}
 	/* done (visited, nothing missing): ✓ in a green circle instead of the number */
 	.done .num {
 		background: var(--color-success-bg);
 		color: var(--color-success);
 	}
+	/* the other circles use the tint itself, so the current one is filled to stand out */
 	.current .num {
-		background: #fff;
-		color: var(--color-primary);
+		background: var(--color-primary);
+		color: var(--color-on-primary);
 	}
 	/* status badge sits on the pill's top-right corner, so it never changes the pill's width:
 	   rows don't reflow when it appears, disappears or changes */
