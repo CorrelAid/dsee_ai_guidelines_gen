@@ -109,3 +109,23 @@ document. Unknown refs and cycles fail the build.
 4. Bump `meta.version` for every content change and add an entry to `content/changelog.yaml` (`version`, `date`, `changes`, optional `sections`; newest first, newest = `meta.version`; shown to users who load settings from an older version). If an
    id was removed or renamed, `check:version` requires a version bump; for a rename also add
    `meta.migrations.renamed: { old.ref: new.ref }` so saved settings keep working.
+
+## Tests
+
+`pnpm test` runs the unit tests (Vitest); `pnpm test:e2e` builds the app and runs the Playwright
+tests in `tests/e2e/` against `pnpm preview` (set `E2E_PORT` to run several checkouts side by
+side).
+
+**Accessibility checks**
+
+- **axe-core** ([`tests/e2e/axe.ts`](tests/e2e/axe.ts)): tags `wcag2a`, `wcag2aa`, `wcag21a`,
+  `wcag21aa`, `wcag22aa` and `best-practice`, zero violations allowed. `a11y.e2e.ts` scans every
+  prerendered page, `a11y-states.e2e.ts` interactive states (filled-in steps, open dialogs, the
+  gap list). Rules skipped for a page are listed in `SKIP_RULES` with the reason; `TODO(#37)`
+  entries are open findings, remove them with the fix.
+- **ARIA snapshots** (`aria.e2e.ts`): roles, accessible names and states (checked, current
+  step, „erledigt“, open-point counts) of the stepper, choice and toggle cards, the gap list, the
+  header actions and the confirm dialog, via `toMatchAriaSnapshot`. The templates are inline and
+  match partially (only what is listed, regex for counts and dates), so there are no snapshot
+  files and `--update-snapshots` does not touch them: when the UI changes on purpose, edit the
+  template. To see the full tree, log `await locator.ariaSnapshot()`.
