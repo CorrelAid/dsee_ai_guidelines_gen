@@ -2,6 +2,9 @@
   Full text of a config block/variant/item (RichText from content.rich) for the form cards.
   Inputs appear inline at their token, global variables as chips linking to /setup,
   gender tokens follow the chosen style, [+Label] shows the user's addition if filled.
+  A chip's name is its visible text; „noch offen“ and where to change it are its description
+  (hidden spans after the text, referenced by aria-describedby; hidden, so they stay out of a
+  surrounding <label>'s name).
   A lone full stop (or other closing punctuation) right after an input at the end of a paragraph
   or list item is left out: next to a field it reads as stray. The document keeps it.
 -->
@@ -40,6 +43,19 @@
 	}: Props = $props();
 	const app = useApp();
 	const variables = $derived(app.content.config.variables);
+	const uid = $props.id();
+	const descEdit = `${uid}-chip-edit`;
+	const descFill = `${uid}-chip-fill`;
+
+	/** chips in the text (vars other than the version): only then render the descriptions */
+	function hasChip(nodes: RtInline[]): boolean {
+		return nodes.some(
+			(n) =>
+				(n.t === 'var' && n.name !== 'version') ||
+				((n.t === 'bold' || n.t === 'italic' || n.t === 'link') && hasChip(n.c))
+		);
+	}
+	const chips = $derived(rich.some((b) => (b.t === 'p' ? hasChip(b.c) : b.items.some(hasChip))));
 
 	/** "/links/" in the content → app route under the base path, same tab */
 	function internalHref(href: string): string {
@@ -82,7 +98,8 @@
 					class="chip"
 					class:empty={v.empty}
 					href="{resolve('setup/')}#{anchor.variable(n.name)}"
-					title={t('chip.edit')}>{v.empty ? `[${v.text}]` : v.text}</a
+					title={t(v.empty ? 'chip.fill' : 'chip.edit')}
+					aria-describedby={v.empty ? descFill : descEdit}>{v.empty ? `[${v.text}]` : v.text}</a
 				>{/if}
 		{:else if n.t === 'input'}
 			{@const def = inputs[n.id]}
@@ -126,6 +143,9 @@
 		{/each}
 	</div>
 {/if}
+{#if chips}<span hidden id={descFill}>{t('chip.fill')}</span><span hidden id={descEdit}
+		>{t('chip.edit')}</span
+	>{/if}
 
 <style>
 	.card-text :global(p) {

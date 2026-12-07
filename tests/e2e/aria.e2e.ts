@@ -6,7 +6,7 @@
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { fillSetup, ORG_NAME, recordClipboard, routes, ui } from './helpers.ts';
+import { fillSetup, ORG_NAME, recordClipboard, ROLE, routes, ui } from './helpers.ts';
 
 const stepper = (page: Page) => page.getByRole('navigation', { name: ui['nav.label'] });
 const header = (page: Page) => page.locator('header.site-header');
@@ -102,6 +102,33 @@ test.describe('section „Grundregeln“', () => {
 			  - group:
 			    - checkbox "Training abschalten" [checked=false]
 		`);
+	});
+});
+
+test.describe('variable chips (links to „Basisinformationen“)', () => {
+	// name = visible text (voice control), description = „noch offen“ + where to change it
+	test('empty chip: placeholder as name, „noch offen“ and the place as description', async ({
+		page
+	}) => {
+		await page.goto(routes.section('governance'));
+		const chip = page.getByRole('link', { name: '[Rolle/Stelle]', exact: true }).first();
+		await expect(chip).toHaveAccessibleDescription(ui['chip.fill']);
+		await expect(chip).toHaveAttribute('href', /\/setup\/#/);
+		const group = `Agentische KI-Funktionen ${ui['oneOf.legend']}`;
+		await expect(page.getByRole('group', { name: group })).toMatchAriaSnapshot(`
+			- group "${group}":
+			  - radio "Nur nach Klärung nutzen" [checked]
+			  - link "[Rolle/Stelle]":
+			    - /url: /\\/setup\\/#/
+			  - radio "Nicht nutzen" [checked=false]
+		`);
+	});
+
+	test('filled chip: value as name, where to change it as description', async ({ page }) => {
+		await fillSetup(page);
+		await page.goto(routes.section('governance'));
+		const chip = page.getByRole('link', { name: ROLE, exact: true }).first();
+		await expect(chip).toHaveAccessibleDescription(ui['chip.edit']);
 	});
 });
 
