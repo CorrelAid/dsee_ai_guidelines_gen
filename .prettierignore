@@ -7,7 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /static/
-docs/source/
 *.schema.json
 .claude/worktrees/
 test-results/

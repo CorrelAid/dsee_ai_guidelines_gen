@@ -1,11 +1,10 @@
 # yaml-language-server: $schema=../../content-meta.schema.json
 # KI-Leitlinien-Generator – Inhalte (Deutsch): Metadaten, Basisinformationen, Links, Startseite.
 # Die Abschnitte stehen in 01-….yaml bis 07-….yaml (Reihenfolge = Dateiname).
-# Anleitung: docs/content-editing.md
-# Kommentar-Marker (Übersicht in docs/content-review.md):
-#   # fix: <was>        Wortlaut gegenüber der Quelle korrigiert
-#   # legal-review      vor 1.0.0 rechtlich prüfen lassen
-#   # TODO default      Quelle nennt keinen Default; erste Variante gewählt (G7)
+# Anleitung: content-editing.md
+# Kommentar-Marker (offene Punkte: GitHub-Issues mit Label „content-review“, Übersicht #8):
+#   # fix: <was>        Wortlaut gegenüber der Quelle korrigiert (#17)
+#   # TODO default      Quelle nennt keinen Default; erste Variante gewählt (#16)
 # Global (nicht einzeln markiert): „z.B.“ → „z. B.“, gerade Anführungszeichen → „…“,
 # alle gegenderten Personenbezeichnungen als Gender-Platzhalter {…*innen|…} (G12).
 meta:
