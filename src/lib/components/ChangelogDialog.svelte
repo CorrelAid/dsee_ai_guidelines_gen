@@ -24,13 +24,22 @@
 	/**
 	 * The dialog opens on load, so there is no opener to return focus to: the browser falls back
 	 * to <body>, and the next Tab would leave the page (the dialog is last in the document).
-	 * Put focus on the main content instead.
+	 * Put focus on the main content instead. Checked on the next frame: WebKit settles focus only
+	 * after the close event, and may leave it on the (now hidden) dialog.
 	 */
 	function onclose() {
 		app.closeChangelog();
-		if (document.activeElement === document.body || !document.activeElement) {
-			document.getElementById('main')?.focus({ preventScroll: true });
-		}
+		requestAnimationFrame(() => {
+			const active = document.activeElement;
+			if (
+				!active ||
+				active === document.body ||
+				active === document.documentElement ||
+				dialog?.contains(active)
+			) {
+				document.getElementById('main')?.focus({ preventScroll: true });
+			}
+		});
 	}
 
 	/** 2026-11-17 → 17.11.2026 */
