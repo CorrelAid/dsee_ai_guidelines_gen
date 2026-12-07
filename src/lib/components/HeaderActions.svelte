@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { copyText } from '#lib/export/clipboard.ts';
+	import { Confirmation } from '#lib/state/confirm.svelte.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { t } from '#lib/ui.ts';
 
@@ -17,8 +18,7 @@
 	const app = useApp();
 
 	/** briefly true after copying: the button itself confirms (no notice) */
-	let done = $state(false);
-	let timer: ReturnType<typeof setTimeout> | undefined;
+	const copied = new Confirmation();
 
 	/** The system share sheet only where it is the usual way to pass a link on (phones, tablets). */
 	const useShareSheet = () =>
@@ -42,9 +42,7 @@
 		}
 		try {
 			await copyText(url);
-			done = true;
-			clearTimeout(timer);
-			timer = setTimeout(() => (done = false), 2000);
+			copied.confirm(t('share.copiedSr'));
 			noLogo();
 		} catch {
 			app.notify(t('share.failed', { link: url }), 'error');
@@ -80,13 +78,15 @@
 
 <div class="actions">
 	<button type="button" class="quiet" onclick={share}>
-		{@render icon(done ? 'check' : 'share')}{done ? t('share.copied') : t('share.button')}
+		{@render icon(copied.done ? 'check' : 'share')}{copied.done
+			? t('share.copied')
+			: t('share.button')}
 	</button>
 	<button type="button" class="quiet danger" onclick={onrestart}>
 		{@render icon('restart')}{t('action.restart')}
 	</button>
 </div>
-<span class="sr-only" aria-live="polite">{done ? t('share.copiedSr') : ''}</span>
+<span class="sr-only" aria-live="polite">{copied.message}</span>
 
 <style>
 	.actions {

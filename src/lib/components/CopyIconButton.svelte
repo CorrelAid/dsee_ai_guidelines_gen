@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { copyHtml } from '#lib/export/clipboard.ts';
+	import { Confirmation } from '#lib/state/confirm.svelte.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { t } from '#lib/ui.ts';
 
@@ -17,15 +18,12 @@
 	}
 	let { html, plain, label, doneLabel }: Props = $props();
 	const app = useApp();
-	let done = $state(false);
-	let timer: ReturnType<typeof setTimeout> | undefined;
+	const copied = new Confirmation();
 
 	async function copy() {
 		try {
 			await copyHtml(html(), plain());
-			done = true;
-			clearTimeout(timer);
-			timer = setTimeout(() => (done = false), 2000);
+			copied.confirm(doneLabel);
 		} catch {
 			app.notify(t('copy.failed'), 'error');
 		}
@@ -34,7 +32,7 @@
 
 <button type="button" class="icon-button" aria-label={label} title={label} onclick={copy}>
 	<svg viewBox="0 0 24 24" aria-hidden="true">
-		{#if done}
+		{#if copied.done}
 			<path d="M20 6 9 17l-5-5" />
 		{:else}
 			<rect x="8" y="8" width="14" height="14" rx="2" /><path
@@ -43,7 +41,7 @@
 		{/if}
 	</svg>
 </button>
-<span class="sr-only" aria-live="polite">{done ? doneLabel : ''}</span>
+<span class="sr-only" aria-live="polite">{copied.message}</span>
 
 <style>
 	/* borderless icon button; keyboard focus keeps the global focus ring */

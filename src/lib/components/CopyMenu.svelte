@@ -6,14 +6,14 @@
 	import { theme } from '#lib/content.ts';
 	import { copyHtml, copyText } from '#lib/export/clipboard.ts';
 	import { htmlLogo, toHtml, toMarkdown, toPlainText, type TextFormat } from '#lib/export/text.ts';
+	import { Confirmation } from '#lib/state/confirm.svelte.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import MenuButton, { type MenuOption } from './MenuButton.svelte';
 	import { t } from '#lib/ui.ts';
 
 	const app = useApp();
 	/** briefly true after copying: the button itself confirms (no notice) */
-	let done = $state(false);
-	let timer: ReturnType<typeof setTimeout> | undefined;
+	const copied = new Confirmation();
 
 	async function copy(format: TextFormat) {
 		const doc = app.doc;
@@ -27,9 +27,7 @@
 					.then((logo) => toHtml(doc, theme, branding, logo));
 				await copyHtml(html, plain);
 			} else await copyText(format === 'markdown' ? toMarkdown(doc, theme) : plain);
-			done = true;
-			clearTimeout(timer);
-			timer = setTimeout(() => (done = false), 2000);
+			copied.confirm(t('copy.done'));
 		} catch {
 			app.notify(t('copy.failed'), 'error');
 		}
@@ -44,7 +42,7 @@
 
 <MenuButton {options} disabled={!app.doc} onselect={(id) => copy(id as TextFormat)}>
 	<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-		{#if done}
+		{#if copied.done}
 			<path d="M20 6 9 17l-5-5" />
 		{:else}
 			<rect x="8" y="8" width="14" height="14" rx="2" /><path
@@ -52,9 +50,9 @@
 			/>
 		{/if}
 	</svg>
-	{done ? t('copy.copied') : t('copy.button')}
+	{copied.done ? t('copy.copied') : t('copy.button')}
 </MenuButton>
-<span class="sr-only" aria-live="polite">{done ? t('copy.done') : ''}</span>
+<span class="sr-only" aria-live="polite">{copied.message}</span>
 
 <style>
 	.icon {
