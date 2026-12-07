@@ -1,24 +1,26 @@
 <!--
-  Live preview. Shows the current section; the selected block is highlighted and scrolled into view;
-  on the setup step the document frame. Desktop: sticky panel. Mobile (≤ 768px): hidden behind a
+  Live preview. Shows the current section; on the setup step the document frame. A card's
+  „In der Vorschau zeigen“ button (previewTarget) highlights its block and scrolls to it, or to a
+  dashed „Nicht enthalten“ marker where the block would be (#83). Desktop: sticky panel. Mobile (≤ 768px): hidden behind a
   toggle button that opens a Bits UI Dialog.
 -->
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
 	import { Debounced } from 'runed';
+	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { resolve as resolveDoc } from '#lib/engine/resolve.ts';
 	import type { DocModel } from '#lib/model.ts';
 	import {
 		blockRefs,
 		filterBody,
-		inlineText,
 		plainText,
 		sectionBody,
 		srcMatches
 	} from '#lib/preview-filter.ts';
 	import { useApp } from '#lib/state/context.ts';
-	import { focus } from '#lib/state/focus.svelte.ts';
 	import { indexBlocks } from '#lib/state/keys.ts';
+	import { previewTarget } from '#lib/state/preview-target.svelte.ts';
 	import { t } from '#lib/ui.ts';
 	import DocView from './DocView.svelte';
 	import { theme } from '#lib/content.ts';
@@ -38,30 +40,59 @@
 
 	const index = $derived(indexBlocks(app.content.config));
 	const section = $derived(app.content.config.sections.find((s) => s.id === step));
-	const picked = $derived.by(() => {
-		const p = focus.get(step);
-		return p && index.has(p) ? p : null;
+
+	// a request from another step is over once the preview shows this one
+	$effect(() => {
+		const s = step;
+		untrack(() => previewTarget.keepOnly(s));
 	});
-	/** the selected block and everything nested in it */
-	const selRefs = $derived(picked ? blockRefs(index, picked) : []);
-	/** output of the selected block alone (empty when it's switched off / excluded) */
+
+	/** the block a card's „In der Vorschau zeigen“ asked for (#83); nothing else moves the preview */
+	const target = $derived.by(() => {
+		const p = previewTarget.get(step);
+		return p && index.has(p.ref) ? p : null;
+	});
+	/** the shown block and everything nested in it */
+	const selRefs = $derived(target ? blockRefs(index, target.ref) : []);
+	/** output of the shown block alone (empty when it's switched off / excluded) */
 	const selBody = $derived(
-		picked && app.result.doc ? filterBody(app.result.doc.body, index, picked) : []
+		target && app.result.doc ? filterBody(app.result.doc.body, index, target.ref) : []
 	);
+
+	/**
+	 * Preview-only document with a marker where the shown block would be, when it isn't in the
+	 * guideline. Copy, PDF, Word and text always use app.result.doc, which never has a marker.
+	 */
+	const marked = $derived.by((): DocModel | null => {
+		if (!target || selBody.length || !app.result.doc) return null;
+		try {
+			return resolveDoc(app.content, app.state, undefined, { marker: target.ref });
+		} catch {
+			return null;
+		}
+	});
 
 	/** Whole current section; on the setup step the document frame. */
 	const view = $derived.by((): { doc: DocModel; frame: boolean } | null => {
-		const doc = app.result.doc;
+		const doc = marked ?? app.result.doc;
 		if (!doc) return null;
 		if (!section) return { doc: { ...doc, body: [] }, frame: true };
 		return { doc: { ...doc, body: sectionBody(doc.body, section.id) }, frame: false };
 	});
+	/** the current section as exported (no marker), for the copy button */
+	const copyBody = $derived(
+		section && app.result.doc ? sectionBody(app.result.doc.body, section.id) : []
+	);
+
+	/** last request each rendered copy (sidebar, dialog) scrolled to */
+	const scrolled = new WeakMap<HTMLElement, number>();
 
 	/**
-	 * Highlight the selected block in the rendered section and scroll it into view inside the
-	 * preview panel (not the page). Re-runs when the selection or the document changes.
+	 * Highlight the shown block (or its marker) in the rendered section. Scrolls it into view inside
+	 * the preview panel (not the page) once per request; later document changes keep the highlight
+	 * but don't move the preview.
 	 */
-	function highlight(refs: string[], doc: unknown) {
+	function highlight(refs: string[], seq: number, doc: unknown) {
 		void doc; // only passed so the attachment re-runs when the rendered document changes
 		return (node: HTMLElement) => {
 			const frame = requestAnimationFrame(() => {
@@ -72,7 +103,8 @@
 					if (on) first ??= el;
 				}
 				const box = node.closest<HTMLElement>('.preview, .preview-dialog');
-				if (!first || !box) return;
+				if (!first || !box || scrolled.get(node) === seq) return;
+				scrolled.set(node, seq);
 				const top =
 					first.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
 				const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,20 +118,51 @@
 	}
 
 	/**
-	 * Announce the selected block politely, but not on every keystroke. A switched-off block gets
-	 * no visible note (the section just shows without highlight); screen readers still hear it.
+	 * Polite announcement, only for the explicit „zeigen“ action (not on every focus or keystroke):
+	 * the block's text, or that it isn't included. Debounced like before. A new object per request,
+	 * so the same text asked for again still counts as a change.
 	 */
-	const announcement = new Debounced(() => {
-		if (!view) return '';
-		if (view.frame) return inlineText(view.doc.frame.title);
-		if (!picked) return '';
-		return selBody.length ? plainText(selBody) : t('preview.excluded');
-	}, 300);
+	let said = $state({ text: '' });
+	const announcement = new Debounced(() => said, 300);
+	// a request made before the preview was there (the /design/ demo) only highlights
+	let handled = untrack(() => previewTarget.get(step)?.seq ?? 0);
+	$effect(() => {
+		const req = target;
+		if (!req || req.seq === handled) return;
+		handled = req.seq;
+		untrack(() => {
+			// mobile: the preview sits behind the „Vorschau“ toggle; open it at the block
+			if (matchMedia('(max-width: 768px)').matches) {
+				openedBy = req.opener;
+				open = true;
+			}
+			// clear first, so asking for the same block again is announced again
+			announcement.setImmediately({ text: '' });
+			said = { text: selBody.length ? plainText(selBody) : t('preview.excluded') };
+		});
+	});
+
+	/** the card button that opened the dialog, if one did (not the „Vorschau“ toggle) */
+	let openedBy: HTMLElement | null = null;
+
+	/** After a card's button opened the dialog, closing it returns focus to that button. */
+	function returnFocus(e: Event) {
+		const opener = openedBy;
+		openedBy = null;
+		if (opener?.isConnected) {
+			e.preventDefault();
+			opener.focus();
+		}
+	}
 </script>
 
 {#snippet body()}
 	{#if view}
-		<div class="paper" style:--doc-color-primary={primary} {@attach highlight(selRefs, view)}>
+		<div
+			class="paper"
+			style:--doc-color-primary={primary}
+			{@attach highlight(selRefs, target?.seq ?? 0, view)}
+		>
 			<DocView
 				doc={view.doc}
 				numbering="none"
@@ -116,8 +179,8 @@
 {/snippet}
 
 {#snippet copyButton()}
-	{#if view && !view.frame && view.doc.body.length}
-		{@const body = view.doc.body}
+	{#if view && !view.frame && copyBody.length}
+		{@const body = copyBody}
 		<CopyIconButton
 			html={() => bodyHtml(body, theme, $state.snapshot(app.state.branding))}
 			plain={() => bodyPlainText(body)}
@@ -128,7 +191,7 @@
 {/snippet}
 
 {#snippet live()}
-	<p class="sr-only" aria-live="polite" aria-atomic="true">{announcement.current}</p>
+	<p class="sr-only" aria-live="polite" aria-atomic="true">{announcement.current.text}</p>
 {/snippet}
 
 <aside class="preview" aria-labelledby="preview-title">
@@ -146,7 +209,7 @@
 		<Dialog.Trigger class="preview-toggle">{t('preview.toggle')}</Dialog.Trigger>
 		<Dialog.Portal>
 			<Dialog.Overlay class="dialog-overlay" />
-			<Dialog.Content class="dialog-content preview-dialog">
+			<Dialog.Content class="dialog-content preview-dialog" onCloseAutoFocus={returnFocus}>
 				<div class="dialog-head">
 					<Dialog.Title class="dialog-title">{t('preview.title')}</Dialog.Title>
 					<span class="head-actions">{@render copyButton()}</span>
@@ -197,7 +260,7 @@
 	.error {
 		color: var(--color-warning);
 	}
-	.paper :global(.is-selected) {
+	.paper :global(.is-selected:not(.excluded)) {
 		background: var(--color-bg-blue);
 		border-radius: var(--radius-md);
 		box-shadow: 0 0 0 var(--spacing-sm) var(--color-bg-blue);

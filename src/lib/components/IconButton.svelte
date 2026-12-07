@@ -1,5 +1,5 @@
 <!--
-  Icon-only button (copy, ✕ close): global `.icon-button` look, `label` as the accessible name and
+  Icon-only button (copy, ✕ close, „In der Vorschau zeigen“): global `.icon-button` look, `label` as the accessible name (or `name`) and
   as a tooltip on hover and keyboard focus (Bits Tooltip, not `title`, which shows on hover only).
   The tooltip only repeats the name for sighted users, so it is aria-hidden and not wired up as a
   description (screen readers would read the label twice). Pass the icon as children (an
@@ -13,10 +13,15 @@
 
 	interface Props {
 		label: string;
-		onclick: () => void;
+		/**
+		 * Accessible name when it needs more than the tooltip, e.g. which card a repeated button
+		 * belongs to. Must start with `label` (the visible tooltip text: WCAG 2.5.3 label in name).
+		 */
+		name?: string;
+		onclick: (e: MouseEvent) => void;
 		children: Snippet;
 	}
-	let { label, onclick, children }: Props = $props();
+	let { label, name, onclick, children }: Props = $props();
 
 	let ref = $state<HTMLElement | null>(null);
 	const portalTo = $derived(ref?.closest('dialog') ?? 'body');
@@ -40,7 +45,7 @@
 <Tooltip.Provider delayDuration={200} ignoreNonKeyboardFocus>
 	<Tooltip.Root>
 		<!-- props on the Trigger, so Bits chains its own click handler (closes the tooltip) -->
-		<Tooltip.Trigger bind:ref class="icon-button" aria-label={label} {onclick}>
+		<Tooltip.Trigger bind:ref class="icon-button" aria-label={name ?? label} {onclick}>
 			{#snippet child({ props })}
 				<button {...props} aria-describedby={undefined}>{@render children()}</button>
 			{/snippet}

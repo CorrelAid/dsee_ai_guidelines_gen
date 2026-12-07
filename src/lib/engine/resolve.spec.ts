@@ -252,6 +252,68 @@ describe('resolve', () => {
 		expect(srcs(doc)).toContain('regeln.print-hinweis');
 	});
 
+	describe('preview marker (#83)', () => {
+		const markers = (doc: DocModel) => {
+			const out: { src?: string; excluded: string; before?: string }[] = [];
+			const walk = (bs: DocBlock[]) => {
+				for (const b of bs)
+					if (b.t === 'ul')
+						b.items.forEach((it, i) => {
+							if (it.excluded !== undefined)
+								out.push({ src: it.src, excluded: it.excluded, before: b.items[i - 1]?.src });
+							walk(it.c);
+						});
+			};
+			walk(doc.body);
+			return out;
+		};
+
+		it('adds nothing without a marker, or when the block is included', () => {
+			const s = defaultState(compiled.config);
+			const plain = resolve(compiled, s, TODAY);
+			expect(markers(plain)).toEqual([]);
+			expect(resolve(compiled, s, TODAY, { marker: 'praeambel.zweck' })).toEqual(plain);
+		});
+
+		it('switched off: marker in its place, everything else unchanged', () => {
+			const s = defaultState(compiled.config);
+			const doc = resolve(compiled, s, TODAY, { marker: 'praeambel.umsicht' });
+			expect(markers(doc)).toEqual([
+				{ src: 'praeambel.umsicht', excluded: 'Umsicht', before: 'praeambel.zweck' }
+			]);
+			const strip = (d: DocModel) => text(d.body);
+			expect(strip(doc).replace(/\n- $/m, '')).toBe(
+				strip(resolve(compiled, s, TODAY)).replace(/\n- $/m, '')
+			);
+		});
+
+		it('condition false or parent option not chosen: marker where it would be', () => {
+			const s = defaultState(compiled.config);
+			s.selections['regeln.optionen'] = ['nur-liste'];
+			// weitere is hidden → its position after optionen
+			expect(markers(resolve(compiled, s, TODAY, { marker: 'regeln.weitere' }))).toEqual([
+				{ src: 'regeln.weitere', excluded: 'Weitere Tools', before: 'regeln.optionen.nur-liste' }
+			]);
+			// child of option „frei“ (not chosen) of a hidden block: marked at the outermost gap
+			expect(
+				markers(resolve(compiled, s, TODAY, { marker: 'regeln.frei-doku' })).map((m) => m.src)
+			).toEqual(['regeln.frei-doku']);
+			const t = defaultState(compiled.config);
+			const doc = resolve(compiled, t, TODAY, { marker: 'regeln.frei-doku' });
+			expect(markers(doc)).toEqual([
+				{ src: 'regeln.frei-doku', excluded: 'Doku', before: 'regeln.weitere.impressum' }
+			]);
+		});
+
+		it('choice with nothing chosen is marked itself; exports never see a marker', () => {
+			const s = defaultState(compiled.config);
+			s.selections['regeln.optionen'] = [];
+			const doc = resolve(compiled, s, TODAY, { marker: 'regeln.optionen' });
+			expect(markers(doc).map((m) => m.src)).toEqual(['regeln.optionen']);
+			expect(markers(resolve(compiled, s, TODAY))).toEqual([]);
+		});
+	});
+
 	it('multi-paragraph option text stays inside one list item', () => {
 		const body = text(resolve(compiled, settings('everything-on')).body);
 		expect(body).toContain('- Schulungen finden in Präsenz statt.\n  Sie dauern einen Tag.');

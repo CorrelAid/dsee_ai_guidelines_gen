@@ -2,10 +2,14 @@
   One config block as a card: text block (required → FixedCard, optional → ToggleCard) or choice
   block (VariantGroup, or ListBlock for compact checkbox lists). A false condition shows the card
   disabled with an automatic reason. Also help, [+Label] addition and nested children.
+  Top right: „In der Vorschau zeigen“ scrolls the preview to this block and highlights it, or shows
+  where it would be when it isn't in the guideline (#83). Options of a choice block have no own
+  button: the block's button highlights the chosen ones.
 -->
 <script lang="ts">
 	import { isChoice, type Block } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
+	import { previewTarget } from '#lib/state/preview-target.svelte.ts';
 	import { anchor, blockKey } from '#lib/state/keys.ts';
 	import { toggleOn } from '#lib/state/selection.ts';
 	import { t } from '#lib/ui.ts';
@@ -14,6 +18,7 @@
 	import { cardKind } from './card-kind.ts';
 	import FixedCard from './FixedCard.svelte';
 	import HelpDetails from './HelpDetails.svelte';
+	import IconButton from './IconButton.svelte';
 	import ListBlock from './ListBlock.svelte';
 	import ToggleCard from './ToggleCard.svelte';
 	import VariantGroup from './VariantGroup.svelte';
@@ -31,6 +36,10 @@
 	/** card kind (CSS class): fixed / toggle / choice-one / choice-many / list */
 	const kind = $derived(cardKind(block));
 	const appendLabel = $derived(app.appendLabel(key));
+
+	function show(e: MouseEvent) {
+		previewTarget.show(section, key, e.currentTarget as HTMLElement);
+	}
 </script>
 
 <div
@@ -39,6 +48,31 @@
 	id={anchor.block(key)}
 	aria-disabled={disabled ? 'true' : undefined}
 >
+	<!-- outside the fieldset: also works on a disabled card (shows where the block would be) -->
+	<span class="show">
+		<IconButton
+			label={t('preview.show')}
+			name={t('preview.showLabel', { label: block.label })}
+			onclick={show}
+		>
+			<!-- „locate“ crosshair (Lucide shape, ISC licence) -->
+			<svg
+				viewBox="0 0 24 24"
+				width="1em"
+				height="1em"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				aria-hidden="true"
+				><path d="M2 12h3M19 12h3M12 2v3M12 19v3" /><circle cx="12" cy="12" r="7" /><circle
+					cx="12"
+					cy="12"
+					r="3"
+				/></svg
+			>
+		</IconButton>
+	</span>
 	{#if !activity.whenOk && activity.reason}
 		<p class="when-reason"><strong>{t('when.disabled')}:</strong> {activity.reason}</p>
 	{/if}
@@ -80,6 +114,18 @@
 		margin-bottom: var(--spacing-md);
 		background: var(--color-surface);
 		scroll-margin-top: var(--spacing-base);
+		position: relative;
+	}
+	/* top right; the card's first line (reason, title row, legend) keeps clear of it */
+	.show {
+		position: absolute;
+		top: var(--spacing-xs, 0);
+		right: var(--spacing-xs, 0);
+	}
+	.card > .when-reason,
+	.card > .plain > :global(.head),
+	.card > .plain > :global(fieldset > legend) {
+		padding-right: calc(var(--control-min-height-compact) + var(--spacing-xs));
 	}
 	.card.disabled {
 		background: var(--color-surface-muted);

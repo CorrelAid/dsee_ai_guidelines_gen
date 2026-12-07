@@ -48,7 +48,7 @@
 		/>
 	</div>
 {:else}
-	<!-- only the checkbox and its title toggle; clicking the text just selects the card for the preview.
+	<!-- only the checkbox and its title toggle; clicking the text does nothing.
 	     Without a title the text is the checkbox's label (accessible name). -->
 	{#if block.label}
 		<div id={tid} class="text" class:off={!on}>

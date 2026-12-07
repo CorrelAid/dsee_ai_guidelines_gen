@@ -53,6 +53,11 @@ export interface DocListItem {
 	c: DocBlock[];
 	/** Source block/variant ref, for preview highlighting & scroll-to. */
 	src?: string;
+	/**
+	 * PREVIEW ONLY: marks where the block `src` would be, with its label; `c` is empty. Only
+	 * resolve(…, { marker }) adds it; the document for PDF, Word and text output never has one.
+	 */
+	excluded?: string;
 }
 
 export type DocBlock =
