@@ -20,6 +20,17 @@ test('footer links CorrelAid, no privacy line', async ({ page }) => {
 	await expect(footer).not.toContainText('Alles bleibt in eurem Browser');
 });
 
+test('start page links „weiterführenden Links“ to the links page in the same tab (#28)', async ({
+	page
+}) => {
+	await page.goto('./');
+	const link = page.locator('.intro').getByRole('link', { name: 'weiterführenden Links' });
+	await expect(link).not.toHaveAttribute('target', '_blank');
+	await link.click();
+	await expect(page).toHaveURL(/\/links\/$/);
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
 test('an empty field is only marked as missing when its option is chosen', async ({ page }) => {
 	await page.goto(routes.section('transparenz'));
 	const field = page.getByRole('textbox', { name: /Eigene Regelung/ });
