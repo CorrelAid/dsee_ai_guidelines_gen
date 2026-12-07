@@ -6,7 +6,6 @@
 -->
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
-	import { Debounced } from 'runed';
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { resolve as resolveDoc } from '#lib/engine/resolve.ts';
@@ -119,11 +118,17 @@
 
 	/**
 	 * Polite announcement, only for the explicit „zeigen“ action (not on every focus or keystroke):
-	 * the block's text, or that it isn't included. Debounced like before. A new object per request,
-	 * so the same text asked for again still counts as a change.
+	 * the block's text, or that it isn't included. Cleared first and set again after a short pause,
+	 * so asking for the same block again is announced again (same pattern as the copy confirmation).
 	 */
-	let said = $state({ text: '' });
-	const announcement = new Debounced(() => said, 300);
+	let said = $state('');
+	let sayTimer: ReturnType<typeof setTimeout> | undefined;
+	function announce(text: string) {
+		clearTimeout(sayTimer);
+		said = '';
+		sayTimer = setTimeout(() => (said = text), 100);
+	}
+	$effect(() => () => clearTimeout(sayTimer));
 	// a request made before the preview was there (the /design/ demo) only highlights
 	let handled = untrack(() => previewTarget.get(step)?.seq ?? 0);
 	$effect(() => {
@@ -136,9 +141,7 @@
 				openedBy = req.opener;
 				open = true;
 			}
-			// clear first, so asking for the same block again is announced again
-			announcement.setImmediately({ text: '' });
-			said = { text: selBody.length ? plainText(selBody) : t('preview.excluded') };
+			announce(selBody.length ? plainText(selBody) : t('preview.excluded'));
 		});
 	});
 
@@ -191,7 +194,7 @@
 {/snippet}
 
 {#snippet live()}
-	<p class="sr-only" aria-live="polite" aria-atomic="true">{announcement.current.text}</p>
+	<p class="sr-only" aria-live="polite" aria-atomic="true">{said}</p>
 {/snippet}
 
 <aside class="preview" aria-labelledby="preview-title">
