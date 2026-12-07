@@ -15,6 +15,7 @@
 	import { content, theme } from '#lib/content.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { registerServiceWorker } from '#lib/pwa.ts';
+	import { samePath } from '#lib/state/nav.ts';
 	import { themeToCss } from '#lib/theme/css.ts';
 	import { t } from '#lib/ui.ts';
 	import type { LayoutProps } from './$types';
@@ -29,6 +30,7 @@
 	const staticPage = $derived(
 		routeId === '/datenschutz' || routeId === '/impressum' || routeId === '/links'
 	);
+	const home = $derived(samePath(page.url.pathname, resolve('/')));
 	const withPreview = $derived(routeId === '/setup' || routeId === '/abschnitt/[section]');
 	let confirmRestart = $state(false);
 
@@ -108,8 +110,9 @@
 		<a class="skip" href="#main">{t('app.skip')}</a>
 		<header class="site-header">
 			<div class="wrap header-row">
-				<!-- plain text: the stepper's „Start“ entry is the way back to the start page -->
-				<span class="brand">{t('app.title')}</span>
+				<a class="brand" href={resolve('/')} aria-current={home ? 'page' : undefined}
+					>{t('app.title')}</a
+				>
 				{#if app.ready}
 					<ProgressMenu onrestart={() => (confirmRestart = true)} />
 				{/if}
@@ -199,6 +202,10 @@
 		font-weight: 700;
 		font-size: var(--font-size-lg);
 		color: var(--color-text);
+		text-decoration: none;
+	}
+	.brand:hover {
+		text-decoration: underline;
 	}
 	.layout {
 		display: grid;
