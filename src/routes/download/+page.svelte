@@ -238,7 +238,7 @@
 		</ul>
 	{/if}
 	{#snippet extra()}
-		<a href={resolve('pruefen/')} class="review-link">{t('download.gapsReview')}</a>
+		<a href={resolve('pruefen/')}>{t('download.gapsReview')}</a>
 	{/snippet}
 </ConfirmDialog>
 
@@ -364,9 +364,6 @@
 	.error {
 		color: var(--color-danger);
 		margin: var(--spacing-xs) 0 0;
-	}
-	.review-link {
-		margin-right: auto;
 	}
 	.status.done {
 		color: var(--color-success);
