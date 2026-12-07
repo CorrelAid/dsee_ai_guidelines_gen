@@ -87,6 +87,15 @@ test('step count badges do not change pill widths (no reflow, #32)', async ({ pa
 	expect(after).toEqual(before);
 });
 
+test('the title in the header links to the start page (#38)', async ({ page }) => {
+	await page.goto(routes.setup);
+	const brand = page.locator('header.site-header').getByRole('link', { name: ui['app.title'] });
+	await expect(brand).not.toHaveAttribute('aria-current');
+	await brand.click();
+	await expect(page).toHaveURL(/\/$/);
+	await expect(brand).toHaveAttribute('aria-current', 'page');
+});
+
 test('stepper: numbers for fill-in steps, icons for the others, ✓ after leaving a done step (#29)', async ({
 	page
 }) => {
