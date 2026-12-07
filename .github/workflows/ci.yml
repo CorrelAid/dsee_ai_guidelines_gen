@@ -47,9 +47,13 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  # Runs in parallel with `ci` and is split into shards to keep the wall time short.
   e2e:
-    needs: ci
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -57,9 +61,11 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit firefox
-      - run: pnpm build && pnpm check:bundle
-      - run: pnpm test:e2e
+      # the Playwright web server builds the app itself; the bundle check needs one build only
+      - if: matrix.shard == 1
+        run: pnpm build && pnpm check:bundle
+      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
         env: { CI: true }
       - if: failure()
         uses: actions/upload-artifact@v5
-        with: { name: playwright-report, path: test-results/ }
+        with: { name: 'playwright-report-${{ matrix.shard }}', path: test-results/ }
