@@ -230,6 +230,29 @@ test.describe('flows (stream D UI)', () => {
 		await expect(page.getByRole('radio', { name: NUR_LISTE })).toBeChecked();
 	});
 
+	test('the date follows the day until set by hand; it can go back to automatic', async ({
+		page
+	}) => {
+		const today = await page.evaluate(() => {
+			const d = new Date();
+			const p = (n: number) => String(n).padStart(2, '0');
+			return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+		});
+		await fillSetup(page);
+		const date = page.getByLabel(variableLabel('date'));
+		await expect(date).toHaveValue(today);
+		await expect(page.getByText(ui['setup.dateAuto'])).toBeVisible();
+		await expect(page).toHaveURL(/orgName=/);
+		expect(page.url()).not.toContain('date=');
+
+		await date.fill('2026-01-31');
+		await expect(page).toHaveURL(/date=2026-01-31/);
+		await page.getByRole('button', { name: ui['setup.dateToday'] }).click();
+		await expect(date).toHaveValue(today);
+		await expect(page.getByText(ui['setup.dateAuto'])).toBeVisible();
+		await expect(page).toHaveURL((url) => !url.search.includes('date='));
+	});
+
 	test('a damaged link shows a notice and changes nothing', async ({ page }) => {
 		await page.goto(routes.setup + shareLink('orgName=%E0%A4%A'));
 		await expect(page.getByText(/Der Link konnte nicht geladen werden/)).toBeVisible();

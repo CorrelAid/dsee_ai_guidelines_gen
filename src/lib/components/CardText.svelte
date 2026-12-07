@@ -59,7 +59,7 @@
 
 	function varText(name: string): { text: string; empty: boolean } {
 		if (name === 'version') return { text: app.content.config.meta.version, empty: false };
-		const raw = app.state.variables[name] ?? '';
+		const raw = app.variable(name);
 		const def = variables.find((v) => v.id === name);
 		if (raw.trim() === '') return { text: def?.placeholder ?? def?.label ?? name, empty: true };
 		if (def?.type === 'date') return { text: displayDate(raw), empty: false };

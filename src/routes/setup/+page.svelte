@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import { useApp } from '#lib/state/context.ts';
+	import { followsToday } from '#lib/engine/state.ts';
 	import { anchor } from '#lib/state/keys.ts';
 	import { t } from '#lib/ui.ts';
 
@@ -23,7 +24,8 @@
 	{#each variables as v (v.id)}
 		{@const id = anchor.variable(v.id)}
 		{@const value = app.state.variables[v.id] ?? ''}
-		{@const hintId = v.help ? `${id}-hint` : undefined}
+		{@const auto = followsToday(app.content.config, v.id)}
+		{@const hintId = v.help || auto ? `${id}-hint` : undefined}
 		<div class="field">
 			{#if v.type === 'radio'}
 				<fieldset {id} tabindex="-1">
@@ -52,12 +54,22 @@
 					placeholder={v.example}
 					aria-describedby={hintId}
 					aria-required={v.required ? 'true' : undefined}
-					class:empty={value.trim() === ''}
-					{value}
+					class:empty={!auto && value.trim() === ''}
+					value={app.variable(v.id)}
 					oninput={(e) => set(v.id, e.currentTarget.value)}
 				/>
 			{/if}
-			{#if v.help}<p class="hint" id={hintId}>{v.help}</p>{/if}
+			{#if v.help || auto}
+				<p class="hint" id={hintId}>
+					{v.help ?? ''}
+					<!-- a date that follows the day: stored as '' until set by hand; emptying the field goes back -->
+					{#if auto && value === ''}{t('setup.dateAuto')}{:else if auto}<button
+							type="button"
+							class="link"
+							onclick={() => set(v.id, '')}>{t('setup.dateToday')}</button
+						>{/if}
+				</p>
+			{/if}
 		</div>
 	{/each}
 </div>
