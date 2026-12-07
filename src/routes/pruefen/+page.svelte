@@ -24,7 +24,7 @@
 </svelte:head>
 
 <h1>{t('review.title')}</h1>
-<p>{t('review.intro')}</p>
+<p class="page-lead">{t('review.intro')}</p>
 
 <IssueSummary />
 

@@ -18,7 +18,7 @@
 </svelte:head>
 
 <h1>{t('setup.title')}</h1>
-<p>{t('setup.intro')}</p>
+<p class="page-lead">{t('setup.intro')}</p>
 
 <div class="fields">
 	{#each variables as v (v.id)}
@@ -69,7 +69,19 @@
 					{#if auto && value === ''}{t('setup.dateAuto')}{:else if auto}<button
 							type="button"
 							class="quiet"
-							onclick={() => set(v.id, '')}>{t('setup.dateToday')}</button
+							class:flush={!v.help}
+							onclick={() => set(v.id, '')}
+							><!-- undo-2 (Lucide, ISC licence) --><svg
+								class="icon"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+								><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg
+							>{t('setup.dateToday')}</button
 						>{/if}
 				</p>
 			{/if}
@@ -133,5 +145,15 @@
 		margin: var(--spacing-xs) 0 0;
 		color: var(--color-muted);
 		font-size: var(--font-size-sm);
+	}
+	/* the reset alone under the field: its icon lines up with the field's left edge, the pill
+	   background only shows on hover */
+	.flush {
+		margin-left: calc(-1 * var(--spacing-md));
+	}
+	.icon {
+		width: 1.1em;
+		height: 1.1em;
+		flex-shrink: 0;
 	}
 </style>

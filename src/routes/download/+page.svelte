@@ -25,6 +25,8 @@
 	let result = $state<{ ok: boolean; text: string } | null>(null);
 	let warnGaps = $state(false);
 	let logoError = $state<string | null>(null);
+	/** file name of the logo chosen on this visit (the stored logo is only a data URL) */
+	let logoName = $state<string | null>(null);
 	const issueCount = $derived(app.issues.length);
 	const gapLabels = $derived([
 		...new Set(app.issues.flatMap((i) => (i.kind === 'gap' ? [i.label] : [])))
@@ -92,8 +94,16 @@
 		const reader = new FileReader();
 		reader.onload = () => {
 			app.state.branding.logo = String(reader.result);
+			logoName = file.name;
 		};
 		reader.readAsDataURL(file);
+		// the status text shows the name; an empty input lets the same file be chosen again
+		input.value = '';
+	}
+
+	function removeLogo() {
+		app.state.branding.logo = null;
+		logoName = null;
 	}
 </script>
 
@@ -102,7 +112,33 @@
 </svelte:head>
 
 <h1>{t('download.title')}</h1>
-<p class="intro">{t('download.intro')}</p>
+<p class="page-lead">{t('download.intro')}</p>
+
+<!-- line icons (Lucide shapes, ISC licence), inline so nothing is fetched -->
+{#snippet icon(name: 'upload' | 'remove' | 'reset')}
+	<svg
+		class="icon"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		{#if name === 'upload'}
+			<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path
+				d="M12 3v12"
+			/>
+		{:else if name === 'remove'}
+			<path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path
+				d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"
+			/>
+		{:else}
+			<path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+		{/if}
+	</svg>
+{/snippet}
 
 <div class="issues"><IssueSummary /></div>
 
@@ -113,22 +149,37 @@
 	<p class="lead">{t('download.optionsIntro')}</p>
 
 	<div class="fields">
-		<div class="field">
-			<label class="field-label" for="logo">{t('download.logo')}</label>
+		<div class="field" role="group" aria-labelledby="logo-title">
+			<span class="field-label" id="logo-title">{t('download.logo')}</span>
 			<p class="hint" id="logo-hint">{t('download.logoHint')}</p>
-			<input
-				id="logo"
-				type="file"
-				accept="image/png,image/jpeg,image/svg+xml"
-				aria-describedby={logoError ? 'logo-hint logo-error' : 'logo-hint'}
-				onchange={onLogo}
-			/>
+			<!-- the native picker speaks the browser's language („Choose File“): it stays focusable
+			     but hidden, the label is its German button and the status text says what is chosen -->
+			<div class="picker">
+				<input
+					id="logo"
+					class="sr-only"
+					type="file"
+					accept="image/png,image/jpeg,image/svg+xml"
+					aria-describedby={logoError
+						? 'logo-status logo-hint logo-error'
+						: 'logo-status logo-hint'}
+					onchange={onLogo}
+				/>
+				<label class="secondary" for="logo">
+					{@render icon('upload')}{app.state.branding.logo
+						? t('download.logoChange')
+						: t('download.logoChoose')}
+				</label>
+				<span class="status-text" id="logo-status">
+					{app.state.branding.logo ? (logoName ?? t('download.logoSet')) : t('download.logoNone')}
+				</span>
+			</div>
 			{#if logoError}<p id="logo-error" class="error" role="alert">{logoError}</p>{/if}
 			{#if app.state.branding.logo}
 				<div class="logo-preview">
 					<img src={app.state.branding.logo} alt="" />
-					<button type="button" class="quiet" onclick={() => (app.state.branding.logo = null)}>
-						{t('download.logoRemove')}
+					<button type="button" class="quiet" onclick={removeLogo}>
+						{@render icon('remove')}{t('download.logoRemove')}
 					</button>
 				</div>
 			{/if}
@@ -147,7 +198,7 @@
 				/>
 				{#if app.state.branding.primary}
 					<button type="button" class="quiet" onclick={() => (app.state.branding.primary = null)}>
-						{t('download.colorReset')}
+						{@render icon('reset')}{t('download.colorReset')}
 					</button>
 				{/if}
 			</div>
@@ -264,9 +315,6 @@
 		align-items: center;
 		gap: var(--spacing-md);
 	}
-	.intro {
-		margin: 0 0 var(--spacing-base);
-	}
 	.panel h2 {
 		display: flex;
 		align-items: baseline;
@@ -320,22 +368,31 @@
 		margin-top: var(--spacing-xs);
 		flex: none;
 	}
-	input[type='file'] {
-		max-width: 100%;
+	/* file picker: hidden input, its <label> is the button (.secondary) */
+	.picker {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--spacing-sm) var(--spacing-md);
 	}
-	/* the picker's button looks like the app's secondary buttons */
-	input[type='file']::file-selector-button {
-		margin-right: var(--spacing-md);
-		padding: var(--spacing-xs) var(--spacing-md);
-		border: var(--control-border-width) solid var(--color-border-strong);
-		border-radius: var(--radius-base);
-		background: var(--color-surface);
-		color: var(--color-text);
-		font: inherit;
+	.picker label {
 		cursor: pointer;
 	}
-	input[type='file']::file-selector-button:hover {
-		border-color: var(--color-primary);
+	/* the input has the focus; the ring is drawn on the label that looks like the button */
+	.picker input:focus-visible + label {
+		outline: var(--control-focus-width) solid var(--color-focus);
+		outline-offset: var(--control-focus-offset);
+	}
+	.status-text {
+		min-width: 0;
+		overflow-wrap: anywhere;
+		color: var(--color-muted);
+		font-size: var(--font-size-sm);
+	}
+	.icon {
+		width: 1.1em;
+		height: 1.1em;
+		flex-shrink: 0;
 	}
 	input[type='color'] {
 		width: var(--spacing-2xl);
