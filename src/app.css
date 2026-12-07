@@ -82,9 +82,11 @@ textarea {
 
 /* Placeholders: the browser default grey (#757575) is only ~4.2:1 on the field fill and ~3.9:1 on
    the gap fill (1.4.3, #37); muted text passes on both (contrast.spec.ts). Gap fields override it
-   with the warning colour (InlineInput, setup). */
+   with the warning colour (InlineInput, setup). Italic, so an example doesn't read as typed text
+   (the muted colour is close to the text colour). */
 ::placeholder {
 	color: var(--color-muted);
+	font-style: italic;
 	opacity: 1;
 }
 
