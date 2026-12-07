@@ -45,9 +45,12 @@
 					{/each}
 				</fieldset>
 			{:else}
-				<label for={id}>
-					{v.label}
-					{#if v.required}<span class="req">({t('setup.required')})</span>{/if}
+				<!-- same tag + label row as FixedCard. The tag is aria-hidden: aria-required on the
+				     input already announces „erforderlich“, so the name stays just the label -->
+				<label for={id} class="head">
+					{#if v.required}<span class="tag strong" aria-hidden="true">{t('setup.required')}</span
+						>{/if}
+					<span>{v.label}</span>
 				</label>
 				<input
 					{id}
@@ -136,10 +139,12 @@
 	input.empty::placeholder {
 		color: var(--color-warning);
 	}
-	.req {
-		font-weight: normal;
-		color: var(--color-muted);
-		font-size: var(--font-size-sm);
+	/* label with its „Pflichtfeld“ tag on one line, aligned like FixedCard's .head */
+	.head {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		flex-wrap: wrap;
 	}
 	.hint {
 		margin: var(--spacing-xs) 0 0;
