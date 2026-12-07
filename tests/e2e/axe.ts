@@ -26,6 +26,16 @@ export async function expectNoAxeViolations(
 	let axe = new AxeBuilder({ page }).withTags(AXE_TAGS);
 	if (skip.length) axe = axe.disableRules(skip);
 	const results = await axe.analyze();
+	// Floating content (bits-ui tooltips/menus) is portalled to <body>, outside the landmarks, by
+	// design; a tooltip that happens to be open must not fail `region`.
+	const floating = '[data-bits-floating-content-wrapper]';
+	results.violations = results.violations
+		.map((v) =>
+			v.id === 'region'
+				? { ...v, nodes: v.nodes.filter((n) => !n.target.join(' ').includes(floating)) }
+				: v
+		)
+		.filter((v) => v.nodes.length > 0);
 	const summary = results.violations.map(
 		(v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`
 	);
