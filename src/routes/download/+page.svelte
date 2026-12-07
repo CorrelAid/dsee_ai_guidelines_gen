@@ -21,6 +21,8 @@
 	let busy = $state(false);
 	let progress = $state<PdfProgress | null>(null);
 	let pdfError = $state<string | null>(null);
+	/** outcome of the last download, shown under the buttons (not as a notice) */
+	let result = $state<{ ok: boolean; text: string } | null>(null);
 	let warnGaps = $state(false);
 	let logoError = $state<string | null>(null);
 	const issueCount = $derived(app.issues.length);
@@ -45,6 +47,7 @@
 		if (!doc) return;
 		busy = true;
 		pdfError = null;
+		result = null;
 		try {
 			const branding = $state.snapshot(app.state.branding);
 			let blob: Blob;
@@ -63,12 +66,12 @@
 			}
 			const name = exportFileName(app.state.variables.orgName, app.state.variables.date, format);
 			saveBlob(blob, name);
-			app.notify(t('download.done', { name }));
+			result = { ok: true, text: t('download.done', { name }) };
 		} catch (e) {
-			app.notify(
-				t('download.failed', { error: e instanceof Error ? e.message : String(e) }),
-				'error'
-			);
+			result = {
+				ok: false,
+				text: t('download.failed', { error: e instanceof Error ? e.message : String(e) })
+			};
 		} finally {
 			busy = false;
 			progress = null;
@@ -196,8 +199,13 @@
 			{:else}
 				<progress></progress>
 			{/if}
+		{:else if result?.ok}
+			<p class="status done">{result.text}</p>
 		{/if}
 	</div>
+	{#if result && !result.ok}
+		<p class="error" role="alert">{result.text}</p>
+	{/if}
 	{#if pdfError}
 		<div class="pdf-error" role="alert">
 			<p>{t('download.pdfFailed', { error: pdfError })}</p>
@@ -359,6 +367,9 @@
 	}
 	.review-link {
 		margin-right: auto;
+	}
+	.status.done {
+		color: var(--color-success);
 	}
 	.status {
 		margin: var(--spacing-sm) 0;
