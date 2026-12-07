@@ -10,7 +10,7 @@
 # alle gegenderten Personenbezeichnungen als Gender-Platzhalter {…*innen|…} (G12).
 meta:
   id: ki-leitlinien
-  version: 0.12.0
+  version: 0.12.1
   locale: de
   documentTitle: 'Leitlinie zur Nutzung generativer KI – [Name der Organisation]'
   disclaimer: >-
@@ -121,4 +121,5 @@ ui:
     - Füllt zunächst die Basisinformationen aus.
     - Klickt euch dann durch die einzelnen Themenbereiche. Hier könnt ihr einzelne Textbausteine, die in euren Leitlinien enthalten sein sollen, an- und abwählen. Bei manchen Bausteinen könnt ihr euch für eine von mehreren Varianten entscheiden. Einige Bausteine haben wir euch vorgegeben, weil sie Aspekte enthalten, die rechtlich verpflichtend sind oder die wir euch dringend empfehlen.
     - Am Ende erhaltet ihr euren Entwurf für eine Leitlinie als PDF oder Word-Dokument. Alles bleibt in eurem Browser: Es werden keine Daten an einen Server geschickt.
+    - Über „Teilen“ oben erhaltet ihr jederzeit einen Link zu eurem aktuellen Stand. Damit könnt ihr später oder auf einem anderen Gerät weitermachen oder eure Auswahl an andere weitergeben, z. B. an euer Team. Euer Stand wird außerdem automatisch in eurem Browser gespeichert.
     - Werft auch gerne einen Blick auf die [weiterführenden Links](/links/) am Ende. Dort seht ihr, welche KI-Leitlinien es schon gibt, die uns auch teilweise zu den Textbausteinen inspiriert haben.
