@@ -1,4 +1,5 @@
 /** Page layout and "missing" highlighting. */
+import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { fillSetup, routes, sectionNavName, ui } from './helpers.ts';
 
@@ -39,6 +40,50 @@ test('an empty field is only marked as missing when its option is chosen', async
 	await expect(field).toHaveClass(/\bempty\b/);
 	await field.fill('Wir kennzeichnen mit dem Hinweis „mit KI erstellt“.');
 	await expect(field).not.toHaveClass(/\bempty\b/);
+});
+
+/** bottom of the text's last line before the field, and the text column's box */
+async function textAround(field: Locator) {
+	return field.evaluate((el) => {
+		const p = el.closest('.p, p')!;
+		const range = document.createRange();
+		range.setStartBefore(p.firstChild!);
+		range.setEndBefore(el);
+		const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+		const col = p.getBoundingClientRect();
+		return { lastLine: Math.max(...rects.map((r) => r.bottom)), left: col.left, width: col.width };
+	});
+}
+
+for (const width of [1366, 390]) {
+	test(`url field sits below the text, full width, whatever its length (#82, ${width}px)`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(routes.section('grundregeln'));
+		await page.getByRole('radio', { name: 'Liste an anderer Stelle' }).check();
+		const field = page.getByRole('textbox', { name: 'Link zur Tool-Liste' });
+		let first: { x: number; y: number } | undefined;
+		for (const value of ['', 'https://x.org', `https://example.org/${'a/'.repeat(60)}liste`]) {
+			await field.fill(value);
+			const box = (await field.boundingBox())!;
+			const text = await textAround(field);
+			expect(box.y).toBeGreaterThanOrEqual(text.lastLine);
+			expect(Math.abs(box.x - text.left)).toBeLessThanOrEqual(1);
+			expect(Math.abs(box.width - text.width)).toBeLessThanOrEqual(1);
+			first ??= { x: box.x, y: box.y };
+			expect(box).toMatchObject(first);
+		}
+	});
+}
+
+test('a short text field stays inline in its sentence (#82)', async ({ page }) => {
+	await page.goto(routes.section('bildung'));
+	const field = page.getByRole('textbox', { name: 'Häufigkeit' });
+	const box = (await field.boundingBox())!;
+	const text = await textAround(field);
+	expect(box.y).toBeLessThan(text.lastLine);
+	expect(box.x).toBeGreaterThan(text.left + 1);
 });
 
 test('header: „Teilen“ and „Neu beginnen“; restart still asks first (#23)', async ({ page }) => {

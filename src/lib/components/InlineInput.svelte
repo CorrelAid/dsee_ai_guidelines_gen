@@ -1,3 +1,9 @@
+<!--
+  One field in a card text. Short fields (text, select) sit inline at their token; `url` and
+  `long` are blocks on their own line below the text, full width (a growing inline field would
+  jump to the next line while typing, #82); `list` is a block ItemList.
+  The container (CardText) renders a paragraph with a block field as <div class="p">.
+-->
 <script lang="ts">
 	import type { Input } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
@@ -76,6 +82,7 @@
 	<input
 		{id}
 		class="inline-field"
+		class:block={def.type === 'url'}
 		class:empty
 		type={def.type === 'url' ? 'url' : 'text'}
 		inputmode={def.type === 'url' ? 'url' : undefined}

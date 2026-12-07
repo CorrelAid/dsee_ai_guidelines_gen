@@ -58,6 +58,17 @@ test('list field: single entries, the preview lists them comma-separated (#54, #
 	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool C`);
 });
 
+test('url field: the preview keeps the sentence, with a colon before the link (#82)', async ({
+	page
+}) => {
+	await page.goto('/abschnitt/grundregeln/');
+	await page.getByRole('radio', { name: 'Liste an anderer Stelle' }).check();
+	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+	await expect(preview).toContainText('Die Liste ist einsehbar unter: [Link zur Tool-Liste].');
+	await page.getByRole('textbox', { name: 'Link zur Tool-Liste' }).fill('https://x.org/tools');
+	await expect(preview).toContainText('Die Liste ist einsehbar unter: https://x.org/tools.');
+});
+
 test('own entries of a list: each becomes a bullet in the preview (#68)', async ({ page }) => {
 	await page.goto('/abschnitt/datenschutz/');
 	const field = page.getByRole('textbox', {
