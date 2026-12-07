@@ -42,6 +42,7 @@
 	"input.empty": "noch offen",
 	"input.listHint": "Ein Eintrag pro Zeile",
 	"chip.edit": "In „Basisinformationen“ ändern",
+	"chip.fill": "Noch offen – in „Basisinformationen“ ausfüllen",
 	"when.disabled": "Nicht verfügbar",
 	"children.disabled": "Diese Punkte gelten nur, wenn der Punkt darüber ausgewählt ist.",
 	"action.restart": "Neu beginnen",
