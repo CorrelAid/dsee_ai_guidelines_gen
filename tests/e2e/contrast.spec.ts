@@ -85,6 +85,21 @@ const pairs: [name: string, fg: string, bg: string, min: number][] = [
 		3
 	],
 	['focus ring on gap highlight (non-text 3:1)', brand.primary.$value, c.gap, 3],
+	// Stepper current pill (#70): tinted (surface-muted) with primary border and text, not filled;
+	// the number circle inside stays filled primary with white digits. The header is white (surface).
+	[
+		'stepper current: primary text on surface-muted tint',
+		brand.primary.$value,
+		control.surfaceMuted,
+		4.5
+	],
+	['stepper current: primary border on header (non-text 3:1)', brand.primary.$value, WHITE, 3],
+	[
+		'stepper current: number on filled circle (on-primary on primary)',
+		WHITE,
+		brand.primary.$value,
+		4.5
+	],
 	// Stepper: ✓ of a finished step (the count badge is warning text on warning background, above)
 	[
 		'success text (stepper ✓) on success background',
