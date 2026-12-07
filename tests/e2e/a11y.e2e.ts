@@ -3,14 +3,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { prerenderedRoutes } from './helpers.ts';
 
-const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+import { AXE_TAGS, SKIP_RULES } from './axe.ts';
 
 test.describe('a11y: axe WCAG 2.1 AA', () => {
 	for (const route of prerenderedRoutes()) {
 		test(`/${route}`, async ({ page }) => {
 			await page.goto(route);
 			await page.waitForLoadState('networkidle');
-			const axe = new AxeBuilder({ page }).withTags(WCAG_21_AA);
+			const axe = new AxeBuilder({ page }).withTags(AXE_TAGS).disableRules(SKIP_RULES[route] ?? []);
 			const results = await axe.analyze();
 			const summary = results.violations.map(
 				(v) =>

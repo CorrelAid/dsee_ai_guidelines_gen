@@ -1,0 +1,165 @@
+/**
+ * ARIA snapshots: what assistive technology gets for the key UI states (roles, accessible names,
+ * checked/level states). Inline templates, partial matching: a template lists only what matters,
+ * children in order but not exhaustively, regex (/…/) for counts and dates. To see the full tree
+ * of a locator, log `await locator.ariaSnapshot()`.
+ */
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { fillSetup, ORG_NAME, recordClipboard, routes, ui } from './helpers.ts';
+
+const stepper = (page: Page) => page.getByRole('navigation', { name: ui['nav.label'] });
+const header = (page: Page) => page.locator('header.site-header');
+
+test.describe('stepper', () => {
+	test('fresh start: open points as count in the link name', async ({ page }) => {
+		await page.goto(routes.setup);
+		await expect(stepper(page)).toMatchAriaSnapshot(`
+			- navigation "${ui['nav.label']}":
+			  - list:
+			    - listitem:
+			      - link "${ui['nav.intro']}"
+			    - listitem:
+			      - link /^Basisinformationen \\(\\d+ offene Punkte\\)$/
+			    - listitem:
+			      - link "Präambel"
+			    - listitem:
+			      - link /^Grundregeln \\(1 offener Punkt\\)$/
+			    - listitem:
+			      - link "${ui['nav.review']}"
+			    - listitem:
+			      - link "${ui['nav.download']}"
+		`);
+		await expect(stepper(page).getByRole('link', { name: /^Basisinformationen/ })).toHaveAttribute(
+			'aria-current',
+			'step'
+		);
+	});
+
+	test('setup filled in and left: „erledigt“ instead of the count', async ({ page }) => {
+		await fillSetup(page);
+		await page.goto(routes.section('grundregeln'));
+		await expect(stepper(page)).toMatchAriaSnapshot(`
+			- navigation "${ui['nav.label']}":
+			  - list:
+			    - listitem:
+			      - link "Basisinformationen (${ui['step.done']})"
+			    - listitem:
+			      - link /^Grundregeln \\(1 offener Punkt\\)$/
+		`);
+	});
+});
+
+test.describe('section „Grundregeln“', () => {
+	test('choice block: radio group with the default variant checked', async ({ page }) => {
+		await page.goto(routes.section('grundregeln'));
+		const region = page.getByRole('region', { name: 'Auswahl von KI-Tools' });
+		await expect(region).toMatchAriaSnapshot(`
+			- region "Auswahl von KI-Tools":
+			  - heading "Auswahl von KI-Tools" [level=2]
+			  - group:
+			    - group "Wo steht die Tool-Liste? ${ui['oneOf.legend']}":
+			      - radio "Tools hier auflisten" [checked]
+			      - paragraph:
+			        - textbox "Geprüfte Tools"
+			      - radio "Liste an anderer Stelle" [checked=false]
+			      - paragraph:
+			        - textbox "Link zur Tool-Liste"
+		`);
+	});
+
+	test('choice block: another option chosen', async ({ page }) => {
+		await page.goto(routes.section('grundregeln'));
+		await page.getByRole('radio', { name: 'Alle Tools erlaubt' }).check();
+		await expect(
+			page.getByRole('group', {
+				name: `Welche KI-Tools dürfen genutzt werden? ${ui['oneOf.legend']}`
+			})
+		).toMatchAriaSnapshot(`
+			- group:
+			  - radio "Nur Tools von der Liste" [checked=false]
+			  - radio "Weitere Tools mit Mindestanforderungen" [checked=false]
+			  - radio "Weitere Tools nach Freigabe" [checked=false]
+			  - radio "Alle Tools erlaubt" [checked]
+		`);
+	});
+
+	test('toggle card: checkbox checked, then unchecked', async ({ page }) => {
+		await page.goto(routes.section('grundregeln'));
+		const region = page.getByRole('region', { name: 'Grundeinstellungen bei KI-Tools' });
+		await expect(region).toMatchAriaSnapshot(`
+			- region:
+			  - group:
+			    - checkbox "Kein dauerhaftes Mithören" [checked]
+			  - group:
+			    - checkbox "Training abschalten" [checked]
+		`);
+		await region.getByRole('checkbox', { name: 'Training abschalten' }).uncheck();
+		await expect(region).toMatchAriaSnapshot(`
+			- region:
+			  - group:
+			    - checkbox "Kein dauerhaftes Mithören" [checked]
+			  - group:
+			    - checkbox "Training abschalten" [checked=false]
+		`);
+	});
+});
+
+test('review: gap list grouped by step, with gap and „bearbeiten“ links', async ({ page }) => {
+	await fillSetup(page);
+	await page.goto(routes.review);
+	await expect(page.getByRole('region', { name: ui['review.issues'] })).toMatchAriaSnapshot(`
+		- region "${ui['review.issues']}":
+		  - paragraph: /^\\d+ offene[r]? Punkte?$/
+		  - list:
+		    - listitem:
+		      - text: "Grundregeln:"
+		      - list:
+		        - listitem:
+		          - link "Lücke „Geprüfte Tools“ ausfüllen":
+		            - /url: /#f-grundregeln\\.liste\\.im-dokument\\.gepruefte-tools$/
+		            - text: Geprüfte Tools
+		      - link "Schritt „Grundregeln“ bearbeiten":
+		        - /url: /abschnitt\\/grundregeln\\/$/
+		        - text: ${ui['issue.edit']}
+	`);
+	// the document heading carries the org name; the date line is dynamic
+	await expect(page.getByRole('region', { name: ui['review.document'] })).toMatchAriaSnapshot(`
+		- region "${ui['review.document']}":
+		  - button "${ui['review.copy']}"
+		  - article:
+		    - heading /${ORG_NAME.replace(/\./g, '\\.')}$/ [level=2]
+		    - paragraph: '/^${ui['doc.stand']}: \\d{2}\\.\\d{2}\\.\\d{4} · ${ui['doc.responsible']}: /'
+	`);
+});
+
+test('header actions', async ({ page }) => {
+	await recordClipboard(page);
+	await page.goto(routes.setup);
+	await expect(header(page)).toMatchAriaSnapshot(`
+		- banner:
+		  - link "${ui['app.title']}"
+		  - button "${ui['share.button']}"
+		  - button "${ui['action.restart']}"
+		  - navigation "${ui['nav.label']}"
+	`);
+	await header(page).getByRole('button', { name: ui['share.button'] }).click();
+	await expect(header(page)).toMatchAriaSnapshot(`
+		- banner:
+		  - button "${ui['share.copied']}"
+		  - button "${ui['action.restart']}"
+	`);
+});
+
+test('restart confirm dialog: name, text, buttons incl. ✕', async ({ page }) => {
+	await fillSetup(page);
+	await header(page).getByRole('button', { name: ui['action.restart'] }).click();
+	await expect(page.getByRole('dialog')).toMatchAriaSnapshot(`
+		- dialog "${ui['action.restart']}":
+		  - heading "${ui['action.restart']}" [level=2]
+		  - paragraph: ${ui['restart.confirm']}
+		  - button "${ui['action.cancel']}"
+		  - button "${ui['action.restart']}"
+		  - button "${ui['action.close']}"
+	`);
+});
