@@ -25,7 +25,7 @@ subsections:
             label: Liste an anderer Stelle
             text: >-
               Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
-              Die Liste ist einsehbar unter [Link zur Tool-Liste].
+              Die Liste ist einsehbar unter: [Link zur Tool-Liste].
             fields:
               Link zur Tool-Liste: { type: url, example: https://… }
       # One decision from strict to loose (replaces „Nur diese Tools erlaubt“ + „Weitere KI-Tools“).

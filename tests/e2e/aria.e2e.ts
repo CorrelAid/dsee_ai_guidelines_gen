@@ -71,8 +71,7 @@ test.describe('section „Grundregeln“', () => {
 			      - textbox "Geprüfte Tools"
 			      - button "${ui['action.addItem']}"
 			      - radio "Liste an anderer Stelle" [checked=false]
-			      - paragraph:
-			        - textbox "Link zur Tool-Liste"
+			      - textbox "Link zur Tool-Liste"
 		`);
 	});
 
