@@ -8,3 +8,4 @@
 
 <h1>{t('impressum.title')}</h1>
 <p>{t('impressum.body')}</p>
+<p>{t('impressum.funding')}</p>
