@@ -108,7 +108,7 @@
 
 <section class="panel" aria-labelledby="design-title">
 	<h2 id="design-title">
-		{t('download.options')} <span class="tag">{t('download.optional')}</span>
+		{t('download.options')} <span class="optional">{t('download.optional')}</span>
 	</h2>
 	<p class="lead">{t('download.optionsIntro')}</p>
 
@@ -127,7 +127,7 @@
 			{#if app.state.branding.logo}
 				<div class="logo-preview">
 					<img src={app.state.branding.logo} alt="" />
-					<button type="button" class="link" onclick={() => (app.state.branding.logo = null)}>
+					<button type="button" class="quiet" onclick={() => (app.state.branding.logo = null)}>
 						{t('download.logoRemove')}
 					</button>
 				</div>
@@ -146,7 +146,7 @@
 					oninput={(e) => (app.state.branding.primary = e.currentTarget.value)}
 				/>
 				{#if app.state.branding.primary}
-					<button type="button" class="link" onclick={() => (app.state.branding.primary = null)}>
+					<button type="button" class="quiet" onclick={() => (app.state.branding.primary = null)}>
 						{t('download.colorReset')}
 					</button>
 				{/if}
@@ -274,7 +274,7 @@
 		font-size: var(--font-size-lg);
 		margin: 0 0 var(--spacing-xs);
 	}
-	.tag {
+	.optional {
 		font-size: var(--font-size-sm);
 		font-weight: 400;
 		color: var(--color-muted);

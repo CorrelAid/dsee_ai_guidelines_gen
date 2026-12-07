@@ -56,6 +56,16 @@
 			"$value": "{color.primary}",
 			"$description": "Focus ring"
 		},
+		"focus-inner": {
+			"$type": "color",
+			"$value": "{color.white}",
+			"$description": "Inner focus line on filled controls (primary, danger), so the ring is not lost against a fill of the same colour"
+		},
+		"primary-hover": {
+			"$type": "color",
+			"$value": "{color.correlaidx.blue-dark}",
+			"$description": "Hover fill of primary buttons"
+		},
 		"gap": {
 			"$type": "color",
 			"$value": "{color.warning-bg}",
@@ -69,6 +79,11 @@
 		"danger-bg": {
 			"$type": "color",
 			"$value": "#fdecea"
+		},
+		"danger-hover": {
+			"$type": "color",
+			"$value": "#8c1b12",
+			"$description": "Hover fill of the filled destructive (confirm) button; darker than danger"
 		},
 		"warning": {
 			"$type": "color",
@@ -127,6 +142,11 @@
 			"$type": "dimension",
 			"$value": "2.75rem",
 			"$description": "Touch target (44px)"
+		},
+		"min-height-compact": {
+			"$type": "dimension",
+			"$value": "2rem",
+			"$description": "Quiet and icon-only buttons (32px; WCAG 2.5.8 needs 24px)"
 		},
 		"radius": {
 			"$type": "dimension",

@@ -32,6 +32,7 @@ const brand = JSON.parse(readFileSync(join(ROOT, 'tokens/correlaid.json'), 'utf8
 	'bg-green': { $value: string };
 	primary: { $value: string };
 	gray: { bg: { $value: string } };
+	correlaidx: { 'blue-dark': { $value: string } };
 };
 const control = {
 	border: app['border-control'].$value,
@@ -98,6 +99,21 @@ const pairs: [name: string, fg: string, bg: string, min: number][] = [
 		'stepper current: number on filled circle (on-primary on primary)',
 		WHITE,
 		brand.primary.$value,
+		4.5
+	],
+	// Filled buttons: the ring has the fill's colour, so a white inner line (color.focus-inner)
+	// marks focus inside the control (app.css, .primary:focus-visible)
+	['focus inner line on primary fill (non-text 3:1)', WHITE, brand.primary.$value, 3],
+	['focus inner line on danger fill (non-text 3:1)', WHITE, app.danger.$value, 3],
+	// Buttons (app.css): filled primary and destructive confirm, quiet destructive trigger
+	['on-primary text on primary hover', WHITE, brand.correlaidx['blue-dark'].$value, 4.5],
+	['on-primary text on danger fill (destructive confirm)', WHITE, app.danger.$value, 4.5],
+	['on-primary text on danger hover', WHITE, app['danger-hover'].$value, 4.5],
+	['danger text on white (destructive trigger)', app.danger.$value, WHITE, 4.5],
+	[
+		'danger text on danger-bg (destructive trigger, hover)',
+		app.danger.$value,
+		app['danger-bg'].$value,
 		4.5
 	],
 	// Stepper: ✓ of a finished step (the count badge is warning text on warning background, above)

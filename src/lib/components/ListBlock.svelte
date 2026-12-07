@@ -85,7 +85,7 @@
 				/>
 				<button
 					type="button"
-					class="link"
+					class="quiet"
 					aria-label={t('list.removeLabel', { text: entry })}
 					onclick={() => remove(i)}>{t('list.remove')}</button
 				>

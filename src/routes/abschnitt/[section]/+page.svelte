@@ -57,7 +57,7 @@
 	{/each}
 
 	<p class="reset">
-		<button type="button" class="link" onclick={() => (confirmReset = true)}>
+		<button type="button" class="quiet" onclick={() => (confirmReset = true)}>
 			{t('action.resetSection')}
 		</button>
 	</p>

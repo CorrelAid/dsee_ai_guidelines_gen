@@ -114,6 +114,7 @@
 </p>
 <nav aria-label="Seiteninhalt" class="toc">
 	<a href="#tokens">Tokens</a>
+	<a href="#buttons">Buttons und Links</a>
 	<a href="#komponenten">Komponenten</a>
 </nav>
 
@@ -177,16 +178,120 @@
 	</p>
 </section>
 
+<section id="buttons" aria-labelledby="h-buttons">
+	<h2 id="h-buttons">Buttons und Links</h2>
+	<p class="muted">
+		Globale Klassen (app.css). Buttons lösen Aktionen aus, Links führen woanders hin. Je Ansicht
+		höchstens ein Primär-Button.
+	</p>
+	<dl class="tiers">
+		<div>
+			<dt>
+				<button type="button" class="primary">Herunterladen</button>
+				<code>.primary</code>
+			</dt>
+			<dd>
+				Der Hauptweg weiter: „Weiter“, „Herunterladen“, Bestätigen im Dialog. Höchstens einer je
+				Ansicht (ein Dialog zählt als eigene Ansicht).
+			</dd>
+		</div>
+		<div>
+			<dt>
+				<button type="button" class="secondary">Abbrechen</button>
+				<code>.secondary</code>
+			</dt>
+			<dd>Gleichwertige Alternativen: „Text kopieren“, „Abbrechen“, „Zurück“, Datei auswählen.</dd>
+		</div>
+		<div>
+			<dt>
+				<button type="button" class="quiet">{@render shareIcon()}Teilen</button>
+				<code>.quiet</code>
+			</dt>
+			<dd>
+				Werkzeuge neben dem eigentlichen Ablauf: „Teilen“, „Logo entfernen“, Zurücksetzen auf den
+				Standard. Text mit Symbol, ohne Rahmen.
+			</dd>
+		</div>
+		<div>
+			<dt>
+				<button type="button" class="quiet danger">{@render restartIcon()}Neu beginnen</button>
+				<button type="button" class="primary danger">Neu beginnen</button>
+				<code>.danger</code>
+			</dt>
+			<dd>
+				Löscht oder setzt Eingaben zurück. Auslöser rot und leise (<code>.quiet.danger</code>), die
+				Bestätigung im Dialog rot gefüllt (<code>.primary.danger</code>).
+			</dd>
+		</div>
+		<div>
+			<dt>
+				<button type="button" class="icon-button" aria-label="Schließen (Beispiel)">
+					<svg class="demo-icon" viewBox="0 0 24 24" aria-hidden="true"
+						><path d="M18 6 6 18M6 6l12 12" /></svg
+					>
+				</button>
+				<code>.icon-button</code>
+			</dt>
+			<dd>
+				Nur Symbol, mindestens 32 × 32 px: Kopieren, Schließen. Immer mit <code>aria-label</code> und
+				Tooltip.
+			</dd>
+		</div>
+		<div>
+			<dt>
+				<a href="#tokens">Zu den Tokens</a>
+				<code>a</code>
+			</dt>
+			<dd>Nur Navigation, unterstrichen. Nie für Aktionen.</dd>
+		</div>
+		<div>
+			<dt>
+				<a class="button primary" href="#komponenten">Weiter: Komponenten →</a>
+				<code>a.button</code>
+			</dt>
+			<dd>
+				Link im Button-Stil, nur für die Schritt-Navigation („Weiter“, „Zurück“) und den Start.
+			</dd>
+		</div>
+		<div>
+			<dt>
+				<details class="disclosure">
+					<summary>Warum ist das wichtig?</summary>
+					<p class="muted">Aufgeklappter Text.</p>
+				</details>
+				<code>details.disclosure</code>
+			</dt>
+			<dd>Blendet Hilfe oder ein optionales Feld ein. Das ▸ zeigt: klappt auf, führt nicht weg.</dd>
+		</div>
+		<div>
+			<dt>
+				<span class="tag">Empfohlen</span>
+				<span class="tag strong">Pflicht</span>
+				<code>.tag</code>
+			</dt>
+			<dd>Status, keine Bedienung: ein <code>span</code>, nicht fokussierbar.</dd>
+		</div>
+	</dl>
+</section>
+
+{#snippet shareIcon()}
+	<svg class="demo-icon" viewBox="0 0 24 24" aria-hidden="true"
+		><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle
+			cx="18"
+			cy="19"
+			r="3"
+		/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg
+	>
+{/snippet}
+
+{#snippet restartIcon()}
+	<svg class="demo-icon" viewBox="0 0 24 24" aria-hidden="true"
+		><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg
+	>
+{/snippet}
+
 <section id="komponenten" aria-labelledby="h-comp">
 	<h2 id="h-comp">Komponenten ({data.components.length})</h2>
-
-	<h3>Buttons</h3>
-	<p class="muted">Globale Styles: Primär, Sekundär, Link-Button.</p>
-	<p class="row">
-		<button type="button" class="primary">Primär</button>
-		<button type="button" class="secondary">Sekundär</button>
-		<button type="button" class="link">Link-Button</button>
-	</p>
 
 	{#each data.components as c (c.name)}
 		<h3>{c.name}</h3>
@@ -347,11 +452,45 @@
 	.used {
 		font-size: var(--font-size-xs);
 	}
-	.row {
+	.tiers {
+		display: grid;
+		gap: var(--spacing-md);
+		margin: var(--spacing-base) 0 0;
+	}
+	.tiers > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+		gap: var(--spacing-xs) var(--spacing-base);
+		align-items: center;
+		padding: var(--spacing-sm) var(--spacing-md);
+		background: var(--color-surface);
+		border: var(--control-border-width) solid var(--color-border);
+		border-radius: var(--radius-md);
+	}
+	@media (max-width: 40rem) {
+		.tiers > div {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.tiers dt {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--spacing-sm);
 		align-items: center;
+	}
+	.tiers dd {
+		margin: 0;
+		font-size: var(--font-size-sm);
+	}
+	.demo-icon {
+		width: 1.1em;
+		height: 1.1em;
+		flex-shrink: 0;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.cards {
 		display: grid;
