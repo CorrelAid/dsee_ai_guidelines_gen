@@ -5,6 +5,7 @@
 	import { useApp } from '#lib/state/context.ts';
 	import { blockKey } from '#lib/state/keys.ts';
 	import { t } from '#lib/ui.ts';
+	import { stripLeadLabel } from './card-lead.ts';
 	import CardText from './CardText.svelte';
 
 	let {
@@ -32,7 +33,7 @@
 </div>
 <p class="why">{t(reason === 'legal' ? 'fixed.legal' : 'fixed.recommended')}</p>
 <CardText
-	rich={app.content.rich[key]}
+	rich={stripLeadLabel(app.content.rich[key], block.label)}
 	owner={key}
 	inputs={app.inputsOf(key)}
 	appendKey={key}
