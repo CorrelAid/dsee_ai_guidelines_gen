@@ -225,6 +225,16 @@ export const demoIssues: Issue[] = [
 		src: { step: 'setup', ref: 'orgName', field: 'orgName' }
 	},
 	{
+		kind: 'gap',
+		label: 'Rolle/Stelle',
+		src: { step: 'setup', ref: 'responsibleRole', field: 'responsibleRole' }
+	},
+	{
+		kind: 'gap',
+		label: 'Geprüfte Tools',
+		src: { step: DEMO_SECTION, ref: blockKey(DEMO_SECTION, realFirstBlock.id) }
+	},
+	{
 		kind: 'conflict',
 		a: blockKey(DEMO_SECTION, 'toggle-on'),
 		b: blockKey(DEMO_SECTION, 'toggle-off'),

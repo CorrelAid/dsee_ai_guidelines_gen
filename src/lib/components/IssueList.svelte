@@ -1,14 +1,28 @@
-<!-- Gaps and conflicts, each linking to the step where it can be fixed. -->
+<!--
+  Gaps and conflicts, each linking to where it can be fixed. All gaps of one step share a row: the
+  step name, the gap labels (each linking to its field) and one link to the step.
+-->
 <script lang="ts">
 	import type { Issue } from '#lib/model.ts';
 	import { useApp } from '#lib/state/context.ts';
+	import { groupIssues } from '#lib/state/issues.ts';
 	import { sourceHref, steps } from '#lib/state/nav.ts';
 	import { refLabel } from '#lib/engine/state.ts';
 	import { t } from '#lib/ui.ts';
 
 	let { issues }: { issues: Issue[] } = $props();
 	const app = useApp();
-	const stepTitles = $derived(new Map(steps(app.content.config).map((s) => [s.id, s.title])));
+	const stepList = $derived(steps(app.content.config));
+	const stepById = $derived(new Map(stepList.map((s) => [s.id, s])));
+	const rows = $derived(
+		groupIssues(
+			issues,
+			stepList.map((s) => s.id)
+		)
+	);
+	const stepTitle = (id: string) => stepById.get(id)?.title ?? id;
+	const stepHref = (id: string) => stepById.get(id)?.href;
+	const editLabel = (id: string) => t('issue.editStep', { step: stepTitle(id) });
 
 	/** Readable name for "section.block[.option]". */
 	function refName(ref: string): string {
@@ -17,8 +31,7 @@
 		return `${section?.navTitle ?? section?.title ?? s}: ${refLabel(app.content.config, ref)}`;
 	}
 
-	function text(i: Issue): string {
-		if (i.kind === 'gap') return t('issue.gap', { label: i.label });
+	function text(i: Exclude<Issue, { kind: 'gap' }>): string {
 		if (i.kind === 'conflict')
 			return i.message ?? t('issue.conflict', { a: refName(i.a), b: refName(i.b) });
 		const range =
@@ -32,14 +45,39 @@
 </script>
 
 <ul class="issues">
-	{#each issues as issue, i (i)}
-		<li class={issue.kind}>
-			<span>{text(issue)}</span>
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- sourceHref uses resolve() -->
-			<a href={sourceHref(issue.src)}
-				>{t('issue.goto', { step: stepTitles.get(issue.src.step) ?? issue.src.step })}</a
-			>
-		</li>
+	{#each rows as row, i (i)}
+		{#if row.kind === 'gaps'}
+			<li class="gap">
+				<div class="what">
+					<span class="step">{stepTitle(row.step)}:</span>
+					<ul class="labels">
+						{#each row.gaps as gap (`${gap.src.ref}|${gap.src.field ?? ''}`)}
+							<li>
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- sourceHref uses resolve() -->
+								<a href={sourceHref(gap.src)} aria-label={t('doc.gapLink', { label: gap.label })}
+									>{gap.label}</a
+								>
+							</li>
+						{/each}
+					</ul>
+				</div>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Step.href uses resolve() -->
+				<a href={stepHref(row.step)} class="edit" aria-label={editLabel(row.step)}
+					>{t('issue.edit')}</a
+				>
+			</li>
+		{:else}
+			{@const issue = row.issue}
+			{#if issue.kind !== 'gap'}
+				<li class={issue.kind}>
+					<span class="what">{text(issue)}</span>
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- sourceHref uses resolve() -->
+					<a class="edit" href={sourceHref(issue.src)}
+						>{t('issue.goto', { step: stepTitle(issue.src.step) })}</a
+					>
+				</li>
+			{/if}
+		{/if}
 	{/each}
 </ul>
 
@@ -51,7 +89,7 @@
 		display: grid;
 		gap: var(--spacing-sm);
 	}
-	li {
+	.issues > li {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--spacing-xs) var(--spacing-md);
@@ -62,8 +100,24 @@
 		border: var(--control-border-width) solid var(--color-border);
 		border-left: var(--border-accent-width-md) solid var(--color-warning-border);
 	}
-	li.conflict,
-	li.minmax {
+	.issues > li.conflict,
+	.issues > li.minmax {
 		border-left-color: var(--color-warning);
+	}
+	.step {
+		font-weight: var(--font-weight-medium);
+	}
+	/* gap labels read as one comma-separated line */
+	.labels {
+		display: inline;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	.labels li {
+		display: inline;
+	}
+	.labels li:not(:last-child)::after {
+		content: ', ';
 	}
 </style>
