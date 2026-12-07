@@ -24,7 +24,7 @@ test('start page links „weiterführenden Links“ to the links page in the sam
 	page
 }) => {
 	await page.goto('./');
-	const link = page.locator('.intro').getByRole('link', { name: 'weiterführenden Links' });
+	const link = page.locator('.page-lead').getByRole('link', { name: 'weiterführenden Links' });
 	await expect(link).not.toHaveAttribute('target', '_blank');
 	await link.click();
 	await expect(page).toHaveURL(/\/links\/(\?[^#]*)?$/);
@@ -122,4 +122,30 @@ test('stepper: numbers for fill-in steps, icons for the others, ✓ after leavin
 	await nav.getByRole('link', { name: new RegExp(ui['nav.review']) }).click();
 	await expect(num(ui['nav.setup'])).toHaveText('✓');
 	await expect(setup).toHaveAccessibleName(new RegExp(ui['step.done']));
+});
+
+test('logo picker: German button and status, keyboard focus shows on the button (#70)', async ({
+	page
+}) => {
+	await page.goto(routes.download);
+	await expect(page.getByText(ui['download.logoNone'])).toBeVisible();
+	const input = page.getByLabel(ui['download.logoChoose'], { exact: true });
+	await expect(input).toHaveAttribute('type', 'file');
+	await expect(input).toHaveAccessibleDescription(new RegExp(`^${ui['download.logoNone']}`));
+	const button = page.locator('label', { hasText: ui['download.logoChoose'] });
+	// reachable with Tab (hidden, not removed): the ring is drawn on the label
+	await input.focus();
+	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('Tab');
+	await expect(input).toBeFocused();
+	await expect(button).toHaveCSS('outline-style', 'solid');
+
+	// wrong type: error as before, still no logo
+	await input.setInputFiles({
+		name: 'notes.txt',
+		mimeType: 'text/plain',
+		buffer: Buffer.from('x')
+	});
+	await expect(page.locator('#logo-error')).toHaveText(ui['download.logoType']);
+	await expect(page.getByText(ui['download.logoNone'])).toBeVisible();
 });

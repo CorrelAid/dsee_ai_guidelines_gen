@@ -1,6 +1,5 @@
 {
 	"app.title": "KI-Leitlinien-Generator",
-	"app.tagline": "Eure Leitlinie für den Umgang mit generativer KI – Schritt für Schritt",
 	"app.skip": "Zum Inhalt springen",
 	"app.loadError": "Die Anwendung konnte nicht geladen werden.",
 	"app.previewError": "Die Vorschau konnte nicht erstellt werden.",
@@ -107,6 +106,10 @@
 	"download.footerNote": "„Erstellt mit dem KI-Leitlinien-Generator“ am Ende einfügen",
 	"download.logo": "Logo",
 	"download.logoHint": "PNG, JPG oder SVG, höchstens 500 KB. Erscheint auf dem Deckblatt und über dem kopierten Text. Wird nicht mit „Teilen“ weitergegeben.",
+	"download.logoChoose": "Logo auswählen",
+	"download.logoChange": "Anderes Logo wählen",
+	"download.logoNone": "Kein Logo ausgewählt",
+	"download.logoSet": "Eigenes Logo ausgewählt",
 	"download.logoRemove": "Logo entfernen",
 	"download.logoTooBig": "Das Logo ist größer als 500 KB. Bitte wählt eine kleinere Datei.",
 	"download.logoType": "Bitte wählt eine Bilddatei (PNG, JPG oder SVG).",

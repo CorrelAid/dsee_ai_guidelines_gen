@@ -46,6 +46,20 @@ h4 {
 	}
 }
 
+/* Page lead: the paragraph (or block) right under a page's h1 (start, setup, pruefen, download).
+   Normal text; the h1's own bottom margin is the gap above, --spacing-lg the gap below. */
+.page-lead {
+	margin: 0 0 var(--spacing-lg);
+}
+
+.page-lead > :first-child {
+	margin-top: 0;
+}
+
+.page-lead > :last-child {
+	margin-bottom: 0;
+}
+
 a {
 	color: var(--color-link);
 }

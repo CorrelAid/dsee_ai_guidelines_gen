@@ -13,9 +13,7 @@
 </svelte:head>
 
 <h1>{t('app.title')}</h1>
-<p class="tagline">{t('app.tagline')}</p>
-
-<div class="intro">
+<div class="page-lead">
 	<CardText rich={app.content.rich['ui#intro']} />
 </div>
 
@@ -24,15 +22,3 @@
 		{started ? t('action.continue') : t('action.start')} →
 	</a>
 </p>
-
-<style>
-	.tagline {
-		font-size: var(--font-size-lg);
-		color: var(--color-muted);
-		margin-top: calc(-1 * var(--spacing-sm));
-	}
-	.intro {
-		font-size: var(--font-size-base);
-		margin: var(--spacing-lg) 0;
-	}
-</style>

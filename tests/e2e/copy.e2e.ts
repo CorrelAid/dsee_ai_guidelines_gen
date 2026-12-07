@@ -59,7 +59,7 @@ test('download page: design settings reach the formatted copy', async ({ page })
 
 	// footer note off, logo uploaded
 	await page.getByLabel(ui['download.footerNote']).uncheck();
-	await page.getByLabel(ui['download.logo'], { exact: true }).setInputFiles({
+	await page.getByLabel(ui['download.logoChoose'], { exact: true }).setInputFiles({
 		name: 'logo.png',
 		mimeType: 'image/png',
 		buffer: Buffer.from(
@@ -68,6 +68,8 @@ test('download page: design settings reach the formatted copy', async ({ page })
 		)
 	});
 	await expect(page.getByRole('button', { name: ui['download.logoRemove'] })).toBeVisible();
+	await expect(page.getByText('logo.png')).toBeVisible();
+	await expect(page.getByText(ui['download.logoChange'])).toBeVisible();
 	await copyAs(page, ui['copy.html']);
 	await expect.poll(async () => (await copied(page)).length).toBe(2);
 	const after = (await copied(page))[1];
