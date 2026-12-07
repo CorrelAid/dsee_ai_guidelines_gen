@@ -1,6 +1,7 @@
 <!--
   Modal <dialog> listing the changelog entries newer than the loaded settings (store.changelog).
-  showModal() moves focus into the dialog and announces its title; closing returns focus to where it was.
+  showModal() moves focus into the dialog and announces its title; closing returns focus to where it
+  was, or to <main> if that was the page itself.
 -->
 <script lang="ts">
 	import { steps } from '#lib/state/nav.ts';
@@ -20,6 +21,18 @@
 		if (!view && dialog.open) dialog.close();
 	});
 
+	/**
+	 * The dialog opens on load, so there is no opener to return focus to: the browser falls back
+	 * to <body>, and the next Tab would leave the page (the dialog is last in the document).
+	 * Put focus on the main content instead.
+	 */
+	function onclose() {
+		app.closeChangelog();
+		if (document.activeElement === document.body || !document.activeElement) {
+			document.getElementById('main')?.focus({ preventScroll: true });
+		}
+	}
+
 	/** 2026-11-17 → 17.11.2026 */
 	const formatDate = (iso: string) =>
 		new Date(`${iso}T00:00:00Z`).toLocaleDateString('de-DE', {
@@ -30,7 +43,7 @@
 		});
 </script>
 
-<dialog bind:this={dialog} aria-labelledby={titleId} onclose={() => app.closeChangelog()}>
+<dialog bind:this={dialog} aria-labelledby={titleId} {onclose}>
 	{#if view}
 		<h2 id={titleId}>{t('changelog.title')}</h2>
 		<p>
