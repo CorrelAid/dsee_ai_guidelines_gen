@@ -1,6 +1,5 @@
-<!-- Required text block (`required: legal | recommended`): always included. The reason it can't be removed is visible text, not only a tooltip. -->
+<!-- Required text block (`required: legal | recommended`): always included. The status is a non-focusable tag; the reason it can't be removed is the visible `.why` text. -->
 <script lang="ts">
-	import { Tooltip } from 'bits-ui';
 	import type { TextBlock } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
 	import { blockKey } from '#lib/state/keys.ts';
@@ -19,16 +18,9 @@
 </script>
 
 <div class="head">
-	<Tooltip.Root>
-		<Tooltip.Trigger class="badge badge-{reason}">
-			{t(reason === 'legal' ? 'badge.legal' : 'badge.recommended')}
-		</Tooltip.Trigger>
-		<Tooltip.Portal>
-			<Tooltip.Content class="tooltip" sideOffset={6}>
-				{t(reason === 'legal' ? 'fixed.tooltip.legal' : 'fixed.tooltip.recommended')}
-			</Tooltip.Content>
-		</Tooltip.Portal>
-	</Tooltip.Root>
+	<span class="tag" class:strong={reason === 'legal'}>
+		{t(reason === 'legal' ? 'badge.legal' : 'badge.recommended')}
+	</span>
 	<span class="title">{block.label}</span>
 </div>
 <p class="why">{t(reason === 'legal' ? 'fixed.legal' : 'fixed.recommended')}</p>

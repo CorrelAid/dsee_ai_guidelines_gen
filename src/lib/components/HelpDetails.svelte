@@ -4,7 +4,7 @@
 	let { text, summary = t('help.summary') }: { text: string; summary?: string } = $props();
 </script>
 
-<details class="help">
+<details class="disclosure help">
 	<summary>{summary}</summary>
 	{#each text.split(/\n\s*\n/) as para, i (i)}
 		<p>{para}</p>
@@ -13,16 +13,12 @@
 
 <style>
 	.help {
-		margin-top: var(--spacing-sm);
+		/* the 32px summary row brings its own space above and below */
+		margin-top: var(--spacing-xs);
 		font-size: var(--font-size-sm);
 	}
-	summary {
-		cursor: pointer;
-		color: var(--color-link);
-		width: fit-content;
-	}
 	p {
-		margin: var(--spacing-sm) 0 0;
+		margin: var(--spacing-xs) 0 0;
 		color: var(--color-muted);
 	}
 </style>
