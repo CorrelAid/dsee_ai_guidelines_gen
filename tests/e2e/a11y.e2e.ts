@@ -5,7 +5,7 @@ import { prerenderedRoutes } from './helpers.ts';
 
 import { AXE_TAGS, SKIP_RULES } from './axe.ts';
 
-test.describe('a11y: axe WCAG 2.1 AA', () => {
+test.describe('a11y: axe WCAG 2.2 AA + best practices', () => {
 	for (const route of prerenderedRoutes()) {
 		test(`/${route}`, async ({ page }) => {
 			await page.goto(route);

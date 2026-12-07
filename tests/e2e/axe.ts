@@ -16,11 +16,7 @@ export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa',
  * `TODO(#37)` marks a real finding that is to be fixed in the a11y audit; remove the entry with
  * the fix. Anything else is a permanent exception, with the reason next to it.
  */
-export const SKIP_RULES: Record<string, string[]> = {
-	// TODO(#37): landmark-unique – /design/ renders a <Stepper /> demo next to the layout's own
-	// stepper, so the page has two <nav aria-label="Schritte">; give the demo its own label.
-	'design/': ['landmark-unique']
-};
+export const SKIP_RULES: Record<string, string[]> = {};
 
 /** Run axe on the page (optionally skipping rules) and expect zero violations. */
 export async function expectNoAxeViolations(
