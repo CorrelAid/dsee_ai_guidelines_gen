@@ -114,16 +114,21 @@ export function sectionNavName(id: string): string {
 	return s.navTitle ?? s.title;
 }
 
-/** Choose a format on the download page, click download, confirm the gap dialog if it shows. */
+/** Start a download in a format, confirm the gap dialog if it shows. */
 export async function downloadAs(page: Page, format: 'PDF' | 'Word'): Promise<Download> {
-	await page.getByRole('radio', { name: new RegExp(format, 'i') }).check();
 	const downloadPromise = page.waitForEvent('download');
-	await page.getByRole('button', { name: /herunterladen/i }).click();
+	await startDownload(page, format);
 	const dialog = page.getByRole('dialog');
 	if (await dialog.isVisible().catch(() => false)) {
 		await dialog.getByRole('button', { name: /trotzdem|herunterladen/i }).click();
 	}
 	return downloadPromise;
+}
+
+/** Open the download menu and pick a format (no dialog handling). */
+export async function startDownload(page: Page, format: 'PDF' | 'Word'): Promise<void> {
+	await page.getByRole('button', { name: ui['download.button'], exact: true }).click();
+	await page.getByRole('menuitem', { name: new RegExp(format, 'i') }).click();
 }
 
 /** Read a download into a Buffer. */

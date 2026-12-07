@@ -8,6 +8,7 @@
 	import BlockCard from '#lib/components/BlockCard.svelte';
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import CopyMenu from '#lib/components/CopyMenu.svelte';
 	import DocView from '#lib/components/DocView.svelte';
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
 	import IssueList from '#lib/components/IssueList.svelte';
@@ -79,6 +80,11 @@
 		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
 		PrevNext: 'Zurück- und Weiter-Schaltflächen am Seitenende.',
 		IssueList: 'Liste offener Punkte (Lücken) auf der Prüfen-Seite.',
+		CopyIconButton: 'Kopier-Symbol oben rechts in Vorschau und Prüfen-Dokument (siehe Preview).',
+		IssueSummary: 'Block „Offene Punkte“ auf Prüfen und Herunterladen (siehe IssueList).',
+		MenuButton:
+			'Schaltfläche, die eine Auswahl mit Hinweisen öffnet (siehe CopyMenu, Herunterladen).',
+		CopyMenu: 'Menü „Text kopieren“: mit Formatierung, als Markdown oder als reiner Text.',
 		ProgressMenu:
 			'Menü „Fortschritt“ im Kopfbereich: Einstellungen speichern und laden, neu beginnen.'
 	};
@@ -248,6 +254,8 @@
 			</div>
 		{:else if c.name === 'PrevNext'}
 			<PrevNext current={DEMO_SECTION} />
+		{:else if c.name === 'CopyMenu'}
+			<CopyMenu />
 		{:else if c.name === 'ProgressMenu'}
 			<ProgressMenu onrestart={() => {}} />
 		{:else if c.name === 'IssueList'}

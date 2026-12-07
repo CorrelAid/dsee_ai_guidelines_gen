@@ -20,6 +20,7 @@ import {
 	ROLE,
 	routes,
 	sectionNavName,
+	startDownload,
 	STORAGE_KEY,
 	ui,
 	variableLabel
@@ -243,8 +244,7 @@ test.describe('flows (stream D UI)', () => {
 	test('gap warning dialog before download (never blocks)', async ({ page }) => {
 		// Fresh state: org name and role empty → gaps.
 		await page.goto(routes.download);
-		await page.getByRole('radio', { name: /PDF/i }).check();
-		await page.getByRole('button', { name: /herunterladen/i }).click();
+		await startDownload(page, 'PDF');
 
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toBeVisible();
@@ -256,7 +256,7 @@ test.describe('flows (stream D UI)', () => {
 		await expect(dialog).toBeHidden();
 
 		// … and „trotzdem herunterladen“ still produces the file.
-		await page.getByRole('button', { name: /herunterladen/i }).click();
+		await startDownload(page, 'PDF');
 		const downloadPromise = page.waitForEvent('download');
 		await page
 			.getByRole('dialog')
