@@ -1,6 +1,6 @@
 /** Page layout and "missing" highlighting. */
 import { expect, test } from './fixtures.ts';
-import { fillSetup, routes, ui } from './helpers.ts';
+import { fillSetup, routes, sectionNavName, ui } from './helpers.ts';
 
 test.use({ viewport: { width: 1366, height: 900 } });
 
@@ -61,6 +61,17 @@ test('header buttons fit on a narrow screen', async ({ page }) => {
 	);
 	// they may wrap, but never run past the edge
 	for (const right of rights) expect(right).toBeLessThanOrEqual(320);
+});
+
+test('selecting a step does not change pill widths (semibold current label)', async ({ page }) => {
+	await page.goto(routes.setup);
+	const nav = page.getByRole('navigation', { name: ui['nav.label'] });
+	const widths = () =>
+		nav.locator('li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+	const onSetup = await widths();
+	await nav.getByRole('link', { name: new RegExp(sectionNavName('grundregeln')) }).click();
+	await expect(page).toHaveURL(/\/abschnitt\/grundregeln\//);
+	expect(await widths()).toEqual(onSetup);
 });
 
 test('step count badges do not change pill widths (no reflow, #32)', async ({ page }) => {

@@ -134,7 +134,7 @@
 		border-color: var(--color-primary);
 		box-shadow: inset 0 0 0 var(--control-border-width) var(--color-primary);
 		color: var(--color-primary);
-		font-weight: var(--font-weight-semibold);
+		/* no bolder weight: it would widen the pill and shift the others when a step is selected */
 	}
 	/* done (visited, nothing missing): ✓ in a green circle instead of the number */
 	.done .num {
