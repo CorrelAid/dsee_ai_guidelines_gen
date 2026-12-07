@@ -169,6 +169,7 @@ export function defaultState(config: ContentConfig, today: string): AppState {
 		...blockDefaults(config),
 		customItems: {},
 		appends: {},
+		notes: {},
 		options: { footerNote: true },
 		branding: { primary: null, logo: null }
 	};
@@ -195,6 +196,7 @@ const KNOWN_TOP = new Set([
 	'inputs',
 	'customItems',
 	'appends',
+	'notes',
 	'options',
 	'branding'
 ]);
@@ -366,6 +368,15 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 		else state.appends[ref] = value;
 	}
 
+	// notes per section (added later: files without them simply get none)
+	const sectionIds = new Set(config.sections.map((x) => x.id));
+	for (const [id, value] of Object.entries(renameKeys(raw.notes, 'notes'))) {
+		if (!sectionIds.has(id))
+			notices.push(`Den Abschnitt „${id}“ gibt es nicht mehr; eure Notizen dazu wurden entfernt.`);
+		else if (typeof value !== 'string') invalid(`notes.${id}`);
+		else if (value !== '') state.notes[id] = value;
+	}
+
 	// options
 	if (raw.options !== undefined) {
 		if (isRecord(raw.options) && typeof raw.options.footerNote === 'boolean')
@@ -394,7 +405,10 @@ export function migrateState(raw: unknown, config: ContentConfig, today: string)
 	return { state, notices, outdated };
 }
 
-/** State for one section reset to config defaults ("Abschnitt zurücksetzen"). */
+/**
+ * State for one section reset to config defaults ("Abschnitt zurücksetzen"). The section's notes
+ * are kept: they are the user's own thoughts, not a setting of the guideline.
+ */
 export function resetSection(state: AppState, config: ContentConfig, sectionId: string): AppState {
 	const prefix = `${sectionId}.`;
 	const keep = <T>(rec: Record<string, T>): Record<string, T> =>

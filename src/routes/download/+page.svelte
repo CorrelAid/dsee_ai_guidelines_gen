@@ -4,6 +4,7 @@
 	import CopyMenu from '#lib/components/CopyMenu.svelte';
 	import IssueSummary from '#lib/components/IssueSummary.svelte';
 	import MenuButton from '#lib/components/MenuButton.svelte';
+	import NotesList from '#lib/components/NotesList.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import { theme } from '#lib/content.ts';
 	import { exportFileName } from '#lib/export/filename.ts';
@@ -102,6 +103,8 @@
 <p class="intro">{t('download.intro')}</p>
 
 <div class="issues"><IssueSummary /></div>
+
+<NotesList />
 
 <section class="panel" aria-labelledby="design-title">
 	<h2 id="design-title">

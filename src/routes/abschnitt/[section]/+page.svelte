@@ -4,6 +4,7 @@
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
+	import SectionNotes from '#lib/components/SectionNotes.svelte';
 	import { useApp } from '#lib/state/context.ts';
 	import { richKey } from '#lib/engine/compile.ts';
 	import { trackSelection } from '#lib/state/focus.svelte.ts';
@@ -55,6 +56,8 @@
 			{/each}
 		</section>
 	{/each}
+
+	<SectionNotes section={section.id} />
 
 	<p class="reset">
 		<button type="button" class="link" onclick={() => (confirmReset = true)}>

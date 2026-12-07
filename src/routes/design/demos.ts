@@ -23,6 +23,8 @@ export const DEMO_KIND: Record<string, DemoKind> = {
 	IssueSummary: 'note',
 	CopyIconButton: 'note',
 	IssueList: 'demo',
+	SectionNotes: 'demo',
+	NotesList: 'demo',
 	ChangelogDialog: 'demo',
 	BlockCard: 'note',
 	CardText: 'note',

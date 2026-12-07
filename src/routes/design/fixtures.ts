@@ -188,6 +188,9 @@ const state: AppState = {
 	inputs: {},
 	customItems: { [`${DEMO_SECTION}.list`]: ['Eigenes Tool'] },
 	appends: {},
+	notes: {
+		[DEMO_SECTION]: 'Video-Deepfakes machen wir gar nicht, Bilder schon: Kennzeichnung klären.'
+	},
 	options: { footerNote: true },
 	branding: { primary: null, logo: null }
 };

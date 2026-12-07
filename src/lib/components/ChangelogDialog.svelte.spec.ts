@@ -30,6 +30,7 @@ const state: AppState = {
 	inputs: {},
 	customItems: {},
 	appends: {},
+	notes: {},
 	options: { footerNote: true },
 	branding: { primary: null, logo: null }
 };

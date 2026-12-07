@@ -13,8 +13,10 @@
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
 	import IssueList from '#lib/components/IssueList.svelte';
 	import Notices from '#lib/components/Notices.svelte';
+	import NotesList from '#lib/components/NotesList.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import Preview from '#lib/components/Preview.svelte';
+	import SectionNotes from '#lib/components/SectionNotes.svelte';
 	import ProgressMenu from '#lib/components/ProgressMenu.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { theme } from '#lib/content.ts';
@@ -80,6 +82,9 @@
 		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
 		PrevNext: 'Zurück- und Weiter-Schaltflächen am Seitenende.',
 		IssueList: 'Liste offener Punkte (Lücken) auf der Prüfen-Seite.',
+		SectionNotes:
+			'Notizen für die Weiterbearbeitung am Ende jedes Abschnitts; nicht Teil der Leitlinie.',
+		NotesList: 'Erinnerung an die Notizen aller Abschnitte auf der Seite Fertigstellen.',
 		CopyIconButton: 'Kopier-Symbol oben rechts in Vorschau und Prüfen-Dokument (siehe Preview).',
 		IssueSummary: 'Block „Offene Punkte“ auf Prüfen und Herunterladen (siehe IssueList).',
 		MenuButton:
@@ -260,6 +265,10 @@
 			<ProgressMenu onrestart={() => {}} />
 		{:else if c.name === 'IssueList'}
 			<IssueList issues={demoIssues} />
+		{:else if c.name === 'SectionNotes'}
+			<SectionNotes section={DEMO_SECTION} />
+		{:else if c.name === 'NotesList'}
+			<NotesList />
 		{:else if DEMO_KIND[c.name] === 'note'}
 			<p class="muted">Siehe Karten-Demos oben.</p>
 		{:else if c.name === 'DocView' && store.doc}

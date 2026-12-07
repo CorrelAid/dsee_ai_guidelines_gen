@@ -7,6 +7,7 @@
  *  inputs       "section.block.input" or "section.block.variant.input" -> string
  *  customItems  "section.block" (list blocks) -> string[]
  *  appends      "section.block" -> string
+ *  notes        "section" -> string  (private working notes per section; never part of the document)
  * Missing keys fall back to config defaults (see engine/state.ts defaultState / migrateState).
  */
 import { z } from 'zod';
@@ -30,6 +31,8 @@ export const AppStateSchema = z.object({
 	inputs: z.record(z.string(), z.string()),
 	customItems: z.record(z.string(), z.array(z.string())),
 	appends: z.record(z.string(), z.string()),
+	/** Notes for later ("Notizen für die Weiterbearbeitung"), by section id. Form only: never rendered. */
+	notes: z.record(z.string(), z.string()),
 	options: z.object({
 		/** "Erstellt mit dem KI-Leitlinien-Generator …" */
 		footerNote: z.boolean()

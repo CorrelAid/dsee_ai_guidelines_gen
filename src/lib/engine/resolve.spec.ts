@@ -90,6 +90,14 @@ describe('resolve snapshots (engine-basic × settings)', () => {
 });
 
 describe('resolve', () => {
+	it('never puts section notes into the document', () => {
+		const base = settings('everything-on');
+		const note = 'NOTIZ-NICHT-IM-DOKUMENT';
+		const withNotes = { ...base, notes: { praeambel: note, regeln: note } };
+		const doc = resolve(compiled, withNotes);
+		expect(doc).toEqual(resolve(compiled, base));
+		expect(JSON.stringify(doc)).not.toContain(note);
+	});
 	it('renders defaults: frame, intro src, headings, gaps', () => {
 		const doc = resolve(compiled, settings('all-defaults'));
 		expect(doc.frame).toMatchObject({

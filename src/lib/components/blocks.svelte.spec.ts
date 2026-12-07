@@ -76,6 +76,7 @@ function setup(selections: AppState['selections'] = {}) {
 		inputs: {},
 		customItems: {},
 		appends: {},
+		notes: {},
 		options: { footerNote: true },
 		branding: { primary: null, logo: null }
 	};

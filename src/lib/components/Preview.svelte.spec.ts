@@ -57,6 +57,7 @@ function setup() {
 		inputs: {},
 		customItems: {},
 		appends: {},
+		notes: {},
 		options: { footerNote: true },
 		branding: { primary: null, logo: null }
 	};

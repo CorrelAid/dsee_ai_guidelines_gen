@@ -38,6 +38,7 @@ describe('defaultState', () => {
 		expect(s.branding).toEqual({ primary: null, logo: null });
 		expect(s.customItems).toEqual({});
 		expect(s.appends).toEqual({});
+		expect(s.notes).toEqual({});
 	});
 	it('fills selection defaults for every block type incl. children, never for fixed', () => {
 		expect(s.selections).toMatchObject({
@@ -175,6 +176,48 @@ describe('migrateState', () => {
 		expect(r.notices).toMatchSnapshot();
 		expect(r.notices[0]).toMatch(/Version 1\.0\.0.*1\.2\.0/);
 	});
+	it('reads settings files from before section notes existed', () => {
+		const old = settings('old-version') as Record<string, unknown>;
+		expect(old).not.toHaveProperty('notes');
+		const r = migrateState(old, config, TODAY);
+		expect(r.state.notes).toEqual({});
+		expect(r.notices.join(' ')).not.toMatch(/notes|Notiz/);
+	});
+	it('keeps section notes and drops those of unknown sections or with wrong types', () => {
+		const r = migrateState(
+			{
+				configId: 'engine-test',
+				configVersion: '1.2.0',
+				notes: {
+					praeambel: 'Video-Deepfakes gar nicht,\nBilder schon: Kennzeichnung.',
+					regeln: '',
+					bildung: 3,
+					weg: 'alter Abschnitt'
+				}
+			},
+			config,
+			TODAY
+		);
+		expect(r.state.notes).toEqual({
+			praeambel: 'Video-Deepfakes gar nicht,\nBilder schon: Kennzeichnung.'
+		});
+		expect(r.notices).toEqual([
+			'Ungültiger Wert für „notes.bildung“ wurde auf den Standard zurückgesetzt.',
+			'Den Abschnitt „weg“ gibt es nicht mehr; eure Notizen dazu wurden entfernt.'
+		]);
+		const bad = migrateState(
+			{ configId: 'engine-test', configVersion: '1.2.0', notes: ['x'] },
+			config,
+			TODAY
+		);
+		expect(bad.state.notes).toEqual({});
+		expect(bad.notices[0]).toMatch(/„notes“ hatte ein ungültiges Format/);
+	});
+	it('round-trips notes through a settings file', () => {
+		const s = { ...defaultState(config, TODAY), notes: { regeln: 'klären' } };
+		const r = migrateState(JSON.parse(JSON.stringify(s)), config, TODAY);
+		expect(r).toEqual({ state: s, notices: [], outdated: false });
+	});
 	it('reports invalid and newer versions', () => {
 		const bad = migrateState({ configId: 'engine-test', configVersion: 'x' }, config, TODAY);
 		expect(bad.outdated).toBe(true);
@@ -279,5 +322,9 @@ describe('resetSection', () => {
 		const r2 = resetSection(start, config, 'praeambel');
 		expect(r2.appends).toEqual({});
 		expect(start.appends).toEqual({ 'praeambel.pflicht': ', Kontodaten' });
+	});
+	it('keeps the notes of the reset section', () => {
+		const start = { ...defaultState(config, TODAY), notes: { regeln: 'offen', praeambel: 'x' } };
+		expect(resetSection(start, config, 'regeln').notes).toEqual(start.notes);
 	});
 });
