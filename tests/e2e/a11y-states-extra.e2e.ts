@@ -53,12 +53,11 @@ test.describe('desktop states', () => {
 		page
 	}) => {
 		await page.goto(routes.section('grundregeln'));
-		const field = page.getByRole('textbox', { name: 'Geprüfte Tools' });
-		await expect(field).toHaveAccessibleDescription(
-			new RegExp(`${ui['input.listHint']}.*${ui['input.empty']}`)
-		);
+		const field = page.getByRole('textbox', { name: 'Geprüfte Tools', exact: true });
+		await expect(field).toHaveAccessibleDescription(ui['input.empty']);
 		await field.fill('Tool A');
-		await expect(field).toHaveAccessibleDescription(ui['input.listHint']);
+		await field.press('Enter');
+		await expect(field).toHaveAccessibleDescription('');
 	});
 
 	test('icon buttons are at least 24 × 24 px', async ({ page }) => {
@@ -66,6 +65,12 @@ test.describe('desktop states', () => {
 		await page.goto(routes.section('grundregeln'));
 		const boxes: Record<string, { width: number; height: number } | null> = {};
 		boxes.copy = await page.getByRole('button', { name: ui['preview.copy'] }).boundingBox();
+		const tools = page.getByRole('textbox', { name: 'Geprüfte Tools', exact: true });
+		await tools.fill('Tool A');
+		await tools.press('Enter');
+		boxes.removeItem = await page
+			.getByRole('button', { name: ui['list.removeLabel'].replace('{text}', 'Tool A') })
+			.boundingBox();
 		await page.getByRole('button', { name: ui['action.resetSection'] }).click();
 		const dialog = page.getByRole('dialog');
 		boxes.dialogClose = await dialog

@@ -12,6 +12,7 @@
 	import DocView from '#lib/components/DocView.svelte';
 	import HelpDetails from '#lib/components/HelpDetails.svelte';
 	import IssueList from '#lib/components/IssueList.svelte';
+	import ItemList from '#lib/components/ItemList.svelte';
 	import Notices from '#lib/components/Notices.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import Preview from '#lib/components/Preview.svelte';
@@ -68,6 +69,8 @@
 		ToggleCard: 'Schalter für einen Textbaustein, optional mit Unterpunkten oder Bedingung.',
 		VariantGroup: 'Auswahl aus Varianten: eine (Radio) oder mehrere (Checkbox).',
 		ListBlock: 'Liste von Einträgen zum Ankreuzen, mit eigenen Einträgen.',
+		ItemList:
+			'Mehrere einzelne Einträge: Zeile mit Textfeld und ✕ zum Entfernen, darunter Feld + „Hinzufügen“ (Enter, mehrzeiliges Einfügen). Für eigene Einträge (ListBlock) und Aufzählungen (Feldtyp list).',
 		AppendField: 'Freitextfeld zum Ergänzen eines Textbausteins (siehe ListBlock).',
 		CardText: 'Kartentext mit Variablen-Chips und Eingabefeldern (siehe FixedCard).',
 		InlineInput: 'Eingabefeld im Fließtext: Text, Auswahl, URL oder Textfeld.',
@@ -99,6 +102,8 @@
 		cards.filter((c) => cardsFor[name]?.includes(cardKind(c.block)) ?? false);
 
 	const helpText = 'Eine Hilfe zum Aufklappen.\n\nMit zwei Absätzen.';
+	let demoItems = $state(['Tool A (für Texte)', 'Tool B (für Übersetzungen)']);
+	let demoEmpty: string[] = $state([]);
 	let confirmOpen = $state(false);
 	let confirmed = $state(false);
 </script>
@@ -312,6 +317,29 @@
 					Variablen-Chip: <code>{'{{orgName}}'}</code> als Chip (leer: Lücke, gefüllt: Wert).
 				</p>
 			{/if}
+		{:else if c.name === 'ItemList'}
+			<div class="cards">
+				<div>
+					<h4 class="card-title">Leer (Lücke)</h4>
+					<ItemList
+						items={demoEmpty}
+						onchange={(v) => (demoEmpty = v)}
+						label="Geprüfte Tools"
+						id="demo-items-empty"
+						placeholder="Tool A (für Texte)"
+						empty={demoEmpty.length === 0}
+					/>
+				</div>
+				<div>
+					<h4 class="card-title">Mit Einträgen</h4>
+					<ItemList
+						items={demoItems}
+						onchange={(v) => (demoItems = v)}
+						label="Weiteres Tool"
+						id="demo-items"
+					/>
+				</div>
+			</div>
 		{:else if c.name === 'HelpDetails'}
 			<HelpDetails text={helpText} />
 		{:else if c.name === 'Stepper'}

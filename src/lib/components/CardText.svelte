@@ -7,6 +7,8 @@
   surrounding <label>'s name).
   A lone full stop (or other closing punctuation) right after an input at the end of a paragraph
   or list item is left out: next to a field it reads as stray. The document keeps it.
+  A paragraph with a `list` field (ItemList: a list and a group of fields) is a <div>: a <ul> can't
+  be inside a <p>.
 -->
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve -- external links from the config; internal hrefs ("/…") come from resolve() */
@@ -56,6 +58,15 @@
 		);
 	}
 	const chips = $derived(rich.some((b) => (b.t === 'p' ? hasChip(b.c) : b.items.some(hasChip))));
+
+	/** has a `list` field, which renders block content (ItemList) */
+	function hasItemList(nodes: RtInline[]): boolean {
+		return nodes.some(
+			(n) =>
+				(n.t === 'input' && inputs[n.id]?.type === 'list') ||
+				((n.t === 'bold' || n.t === 'italic' || n.t === 'link') && hasItemList(n.c))
+		);
+	}
 
 	/** "/links/" in the content → app route under the base path, same tab */
 	function internalHref(href: string): string {
@@ -131,7 +142,9 @@
 {:else}
 	<div class="card-text">
 		{#each rich as block, i (i)}
-			{#if block.t === 'p'}
+			{#if block.t === 'p' && hasItemList(block.c)}
+				<div class="p">{@render inlines(block.c)}</div>
+			{:else if block.t === 'p'}
 				<p>{@render inlines(block.c)}</p>
 			{:else}
 				<ul>

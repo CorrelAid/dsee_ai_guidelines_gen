@@ -48,6 +48,12 @@ const section: Section = {
 			label: 'Bedingt',
 			text: 'Nur ohne zwei.',
 			hiddenIf: 's.pick.zwei'
+		},
+		{
+			id: 'tools',
+			label: 'Tools',
+			text: 'Geprüft: [Tools]',
+			fields: { Tools: { type: 'list', example: 'Tool A (für Texte)\nTool B' } }
 		}
 	]
 };
@@ -97,7 +103,7 @@ describe('block cards', () => {
 		await screen.getByRole('checkbox', { name: /^Eltern/ }).click();
 		expect(store.state.selections['s.parent']).toBe(false);
 		await expect.element(child).toBeDisabled();
-		await expect.element(screen.getByRole('button', { name: 'Eintrag hinzufügen' })).toBeDisabled();
+		await expect.element(screen.getByRole('button', { name: 'Hinzufügen' })).toBeDisabled();
 	});
 
 	it('keeps oneOf variants exclusive', async () => {
@@ -138,7 +144,7 @@ describe('block cards', () => {
 		});
 
 		await screen.getByRole('textbox', { name: 'Weiteres Beispiel' }).fill('Mitgliedsnummern');
-		await screen.getByRole('button', { name: 'Eintrag hinzufügen' }).click();
+		await screen.getByRole('button', { name: 'Hinzufügen' }).click();
 		expect(store.state.customItems['s.kids']).toEqual(['Mitgliedsnummern']);
 		await expect
 			.element(screen.getByRole('textbox', { name: 'Weiteres Beispiel 1' }))
@@ -148,8 +154,34 @@ describe('block cards', () => {
 		await screen.getByRole('checkbox', { name: 'Eintrag A' }).click();
 		expect(store.state.selections['s.kids']).toEqual(['a', 'b']);
 
-		await screen.getByRole('button', { name: 'Eintrag „Mitgliedsnummern“ entfernen' }).click();
+		await screen.getByRole('button', { name: '„Mitgliedsnummern“ entfernen' }).click();
 		expect(store.state.customItems['s.kids']).toEqual([]);
+	});
+
+	it('keeps a list field as newline-joined text in inputs', async () => {
+		const { store, context } = setup();
+		const screen = await render(BlockCard, {
+			props: { section: 's', block: section.blocks![3] },
+			context
+		});
+		const add = screen.getByRole('textbox', { name: 'Tools', exact: true });
+		await expect.element(add).toHaveAttribute('placeholder', 'Tool A (für Texte)');
+		await add.fill('Tool A');
+		await screen.getByRole('button', { name: 'Hinzufügen' }).click();
+		expect(store.state.inputs['s.tools.tools']).toBe('Tool A');
+		// a saved value (one entry per line) shows as rows
+		store.state.inputs['s.tools.tools'] = 'Tool A\nTool B';
+		await expect.element(screen.getByRole('textbox', { name: 'Tools 2' })).toHaveValue('Tool B');
+		await add.fill('Tool C');
+		await screen.getByRole('button', { name: 'Hinzufügen' }).click();
+		expect(store.state.inputs['s.tools.tools']).toBe('Tool A\nTool B\nTool C');
+		await screen.getByRole('textbox', { name: 'Tools 1' }).fill('Tool X');
+		expect(store.state.inputs['s.tools.tools']).toBe('Tool X\nTool B\nTool C');
+		await screen.getByRole('button', { name: '„Tool B“ entfernen' }).click();
+		expect(store.state.inputs['s.tools.tools']).toBe('Tool X\nTool C');
+		await screen.getByRole('button', { name: '„Tool X“ entfernen' }).click();
+		await screen.getByRole('button', { name: '„Tool C“ entfernen' }).click();
+		expect(store.state.inputs['s.tools.tools']).toBe('');
 	});
 });
 

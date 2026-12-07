@@ -60,8 +60,8 @@ test.describe('section „Grundregeln“', () => {
 			  - group:
 			    - group "Wo steht die Tool-Liste? ${ui['oneOf.legend']}":
 			      - radio "Tools hier auflisten" [checked]
-			      - paragraph:
-			        - textbox "Geprüfte Tools"
+			      - textbox "Geprüfte Tools"
+			      - button "${ui['action.addItem']}"
 			      - radio "Liste an anderer Stelle" [checked=false]
 			      - paragraph:
 			        - textbox "Link zur Tool-Liste"

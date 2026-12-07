@@ -109,11 +109,14 @@ Weitere Formen: `Link zur Tool-Liste: url` (Link), `Eigene Regelung zur Kennzeic
 `Häufigkeit: { default: einmal pro Jahr, example: einmal pro Jahr }` (vorausgefüllt / grauer
 Beispieltext).
 
-**Aufzählung (`list`):** mehrzeiliges Feld mit dem Hinweis „Ein Eintrag pro Zeile“. Im Dokument
-werden die Zeilen mit „, “ verbunden: aus „Tool A“ und „Tool B“ in zwei Zeilen wird
-„Tool A, Tool B“. Leere Zeilen fallen weg, Kommas innerhalb einer Zeile bleiben stehen. Ein
-mehrzeiliger Beispieltext zeigt die Form am besten (`\n` in doppelten Anführungszeichen ist ein
-Zeilenumbruch):
+**Aufzählung (`list`):** eine Liste einzelner Einträge, wie die eigenen Einträge einer Liste
+(`allowCustom`): Jeder Eintrag steht in einer eigenen Zeile mit Textfeld und ✕ zum Entfernen,
+darunter ein Feld mit der Feldbezeichnung als Beschriftung und „Hinzufügen“ (Enter fügt auch
+hinzu; mehrere eingefügte Zeilen werden mehrere Einträge). Im Dokument werden die Einträge mit
+„, “ verbunden: aus „Tool A“ und „Tool B“ wird „Tool A, Tool B“. Leere Einträge fallen weg,
+Kommas innerhalb eines Eintrags bleiben stehen. Solange die Liste leer ist, gilt sie als Lücke.
+Als Platzhalter im Feld „Hinzufügen“ steht die erste Zeile des Beispieltexts; weitere Zeilen
+(`\n` in doppelten Anführungszeichen ist ein Zeilenumbruch) werden nicht angezeigt:
 
 ```yaml
 fields:
@@ -122,9 +125,8 @@ fields:
     example: "Tool A (für Texte)\nTool B (für Übersetzungen)"
 ```
 
-Ein „z. B.“ in einer eigenen Zeile gehört nicht in den Beispieltext einer Aufzählung: Jede Zeile
-sieht wie ein Eintrag aus. Der Beispieltext ist ohnehin kursiv und grau, also als Beispiel
-erkennbar.
+Ein „z. B.“ gehört nicht in den Beispieltext einer Aufzählung: Er sieht wie ein Eintrag aus. Der
+Beispieltext ist ohnehin kursiv und grau, also als Beispiel erkennbar.
 
 Achtung: Ein Text, der mit `[` beginnt, muss in Anführungszeichen stehen:
 `text: '[Eigene Regelung zur Kennzeichnung]'`.
