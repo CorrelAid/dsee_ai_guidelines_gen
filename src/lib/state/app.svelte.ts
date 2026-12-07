@@ -15,6 +15,7 @@ import { genderForm } from '#lib/engine/gender.ts';
 import { resolve } from '#lib/engine/resolve.ts';
 import {
 	defaultState,
+	followsToday,
 	migrateState,
 	resetSection,
 	indexConfig,
@@ -173,24 +174,26 @@ export class AppStore {
 	}
 
 	#fresh(): AppState {
-		const config = this.content.config;
-		const today = todayIso();
-		return defaultState(config, today);
+		return defaultState(this.content.config);
 	}
 
 	/**
-	 * true once the user changed anything from the defaults. The date is left out: it defaults to
-	 * today, so a state from an earlier day would otherwise always count as changed.
+	 * Value of a setup question as the document shows it: a date that follows the day (stored as
+	 * '') is today's date.
 	 */
+	variable(id: string): string {
+		const value = (this.#state?.variables as Record<string, string> | undefined)?.[id] ?? '';
+		return value === '' && followsToday(this.content.config, id) ? todayIso() : value;
+	}
+
+	/** true once the user changed anything from the defaults. */
 	get hasWork(): boolean {
 		if (!this.#state) return false;
 		return !sameSettings($state.snapshot(this.#state) as AppState, this.#fresh());
 	}
 
 	#migrate(raw: unknown): MigrationResult {
-		const config = this.content.config;
-		const today = todayIso();
-		return migrateState(raw, config, today);
+		return migrateState(raw, this.content.config);
 	}
 
 	/** Shows one notice in place of the previous ones (each action's feedback replaces the last). */
@@ -302,7 +305,7 @@ export class AppStore {
 
 	/** Query of the share link for the current state, without '?' (see state/share.ts). */
 	shareQuery(): string {
-		return encodeState($state.snapshot(this.state) as AppState, this.content.config, todayIso());
+		return encodeState($state.snapshot(this.state) as AppState, this.content.config);
 	}
 
 	/** Query for the address bar: empty while everything is at its default (a clean URL). */
@@ -354,16 +357,9 @@ export class AppStore {
 	}
 }
 
-/**
- * Same settings, apart from the date (it defaults to today, so the same state from an earlier day
- * would otherwise always differ) and the logo (never part of a link).
- */
+/** Same settings, apart from the logo (never part of a link). */
 function sameSettings(a: AppState, b: AppState): boolean {
-	const plain = (s: AppState) => ({
-		...s,
-		variables: { ...s.variables, date: '' },
-		branding: { ...s.branding, logo: null }
-	});
+	const plain = (s: AppState) => ({ ...s, branding: { ...s.branding, logo: null } });
 	return sameJson(plain(a), plain(b));
 }
 

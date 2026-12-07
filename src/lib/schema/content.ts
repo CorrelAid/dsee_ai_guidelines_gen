@@ -1,7 +1,7 @@
 /**
  * CONTRACT — content config schema (content/<locale>/*.yaml).
  *
- * File layout (see docs/content-editing.md):
+ * File layout (see content-editing.md):
  *   content/de/_meta.yaml        → MetaFileSchema    (meta, variables, links, ui)
  *   content/de/01-praeambel.yaml → SectionSchema     (one section per file, order = file name order)
  * The loader combines them into one ContentConfig. Test fixtures may use ContentConfigSchema
@@ -248,7 +248,7 @@ export const VariableSchema = z.strictObject({
 	label: z.string(),
 	type: z.enum(['text', 'date', 'radio']),
 	required: z.boolean().optional(),
-	/** 'today' allowed for type date */
+	/** 'today' allowed for type date: the date follows the current day until it is set by hand */
 	default: z.string().optional(),
 	options: z.array(z.strictObject({ value: z.string(), label: z.string() })).optional(),
 	/**

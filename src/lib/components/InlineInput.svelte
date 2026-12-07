@@ -24,6 +24,11 @@
 		app.state.inputs[key] = v;
 		if (v.trim() !== '') onfill?.();
 	}
+	/** hint (list fields) and „noch offen“ (gap) for screen readers: the fill colour alone says nothing */
+	const describedBy = $derived(
+		[def.type === 'list' ? `${id}-hint` : '', empty ? `${id}-gap` : ''].filter(Boolean).join(' ') ||
+			undefined
+	);
 	const size = $derived(
 		Math.min(Math.max(value.length, (def.example ?? def.label).length, 8) + 1, 48)
 	);
@@ -35,6 +40,7 @@
 		class="inline-field"
 		class:empty
 		aria-label={def.label}
+		aria-describedby={describedBy}
 		{disabled}
 		{value}
 		onchange={(e) => set(e.currentTarget.value)}
@@ -50,7 +56,7 @@
 		class="inline-field block"
 		class:empty
 		aria-label={def.label}
-		aria-describedby={def.type === 'list' ? `${id}-hint` : undefined}
+		aria-describedby={describedBy}
 		placeholder={def.example ?? def.label}
 		rows="3"
 		{disabled}
@@ -65,6 +71,7 @@
 		type={def.type === 'url' ? 'url' : 'text'}
 		inputmode={def.type === 'url' ? 'url' : undefined}
 		aria-label={def.label}
+		aria-describedby={describedBy}
 		placeholder={def.example ?? def.label}
 		{size}
 		{disabled}
@@ -72,6 +79,7 @@
 		oninput={(e) => set(e.currentTarget.value)}
 	/>
 {/if}
+{#if empty}<span class="sr-only" id="{id}-gap">{t('input.empty')}</span>{/if}
 
 <style>
 	.inline-field {
@@ -88,10 +96,15 @@
 	.inline-field:focus {
 		background: var(--color-surface);
 	}
-	/* gap: the amber fill alone marks the empty field (no extra border); focus ring stays global */
+	/* gap: amber fill + warning border. The fill is only 1.17:1 against the card, so the border
+	   (≥ 3:1, contrast.spec.ts) is what still identifies the field as a field (1.4.11, #37);
+	   focus ring stays global */
 	.inline-field.empty {
 		background: var(--color-gap);
-		border-color: transparent;
+		border-color: var(--color-warning-border);
+		color: var(--color-warning);
+	}
+	.inline-field.empty::placeholder {
 		color: var(--color-warning);
 	}
 	.inline-field.block {

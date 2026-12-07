@@ -7,10 +7,12 @@ import { AppStateSchema } from '#lib/schema/state.ts';
 import {
 	defaultSelection,
 	defaultState,
+	followsToday,
 	indexConfig,
 	isIsoDate,
 	migrateState,
-	resetSection
+	resetSection,
+	withToday
 } from './state.ts';
 
 const FIX = resolvePath(import.meta.dirname, '../../../tests/fixtures');
@@ -22,7 +24,7 @@ const settings = (name: string): unknown =>
 const TODAY = '2026-11-17';
 
 describe('defaultState', () => {
-	const s = defaultState(config, TODAY);
+	const s = defaultState(config);
 	it('is a valid AppState with frame defaults', () => {
 		expect(AppStateSchema.safeParse(s).success).toBe(true);
 		expect(s.configId).toBe('engine-test');
@@ -31,7 +33,7 @@ describe('defaultState', () => {
 			orgName: '',
 			responsibleRole: '',
 			genderStyle: 'star',
-			date: TODAY,
+			date: '',
 			region: ''
 		});
 		expect(s.options.footerNote).toBe(true);
@@ -59,12 +61,35 @@ describe('defaultState', () => {
 	});
 	it('falls back when the config lacks the built-in variables', () => {
 		const bare = { ...config, variables: [] };
-		expect(defaultState(bare, TODAY).variables).toEqual({
+		expect(defaultState(bare).variables).toEqual({
 			orgName: '',
 			responsibleRole: '',
 			genderStyle: 'star',
-			date: TODAY
+			date: ''
 		});
+	});
+});
+
+describe('date that follows the day', () => {
+	it('is stored empty and filled with today only when read', () => {
+		expect(followsToday(config, 'date')).toBe(true);
+		expect(followsToday(config, 'orgName')).toBe(false);
+		const s = defaultState(config);
+		expect(withToday(s, config, TODAY).variables.date).toBe(TODAY);
+		expect(s.variables.date).toBe('');
+	});
+	it('keeps a date set by hand', () => {
+		const s = defaultState(config);
+		s.variables.date = '2026-01-31';
+		expect(withToday(s, config, TODAY)).toBe(s);
+	});
+	it('accepts an empty date when loading', () => {
+		const r = migrateState(
+			{ configId: 'engine-test', configVersion: '1.2.0', variables: { date: '' } },
+			config
+		);
+		expect(r.notices).toEqual([]);
+		expect(r.state.variables.date).toBe('');
 	});
 });
 
@@ -129,23 +154,23 @@ describe('isIsoDate', () => {
 
 describe('migrateState', () => {
 	it('keeps a current, complete state unchanged without notices', () => {
-		const s = defaultState(config, TODAY);
-		const r = migrateState(JSON.parse(JSON.stringify(s)), config, '2000-01-01');
+		const s = defaultState(config);
+		const r = migrateState(JSON.parse(JSON.stringify(s)), config);
 		expect(r).toEqual({ state: s, notices: [], outdated: false });
 	});
 	it('fills missing keys from defaults', () => {
-		const r = migrateState({ configId: 'engine-test', configVersion: '1.2.0' }, config, TODAY);
-		expect(r.state).toEqual(defaultState(config, TODAY));
+		const r = migrateState({ configId: 'engine-test', configVersion: '1.2.0' }, config);
+		expect(r.state).toEqual(defaultState(config));
 		expect(r.notices).toEqual([]);
 	});
 	it('throws for non-objects and other configs', () => {
-		expect(() => migrateState(null, config, TODAY)).toThrow();
-		expect(() => migrateState([], config, TODAY)).toThrow();
-		expect(() => migrateState('x', config, TODAY)).toThrow();
-		expect(() => migrateState({ configId: 'other' }, config, TODAY)).toThrow(/other/);
+		expect(() => migrateState(null, config)).toThrow();
+		expect(() => migrateState([], config)).toThrow();
+		expect(() => migrateState('x', config)).toThrow();
+		expect(() => migrateState({ configId: 'other' }, config)).toThrow(/other/);
 	});
 	it('migrates an old settings file: renames, drops unknown, resets invalid values', () => {
-		const r = migrateState(settings('old-version'), config, TODAY);
+		const r = migrateState(settings('old-version'), config);
 		expect(r.outdated).toBe(true);
 		expect(AppStateSchema.safeParse(r.state).success).toBe(true);
 		const s = r.state;
@@ -154,7 +179,7 @@ describe('migrateState', () => {
 			orgName: 'Altverein',
 			responsibleRole: 'Vorstand',
 			genderStyle: 'star',
-			date: TODAY,
+			date: '',
 			region: ''
 		});
 		expect(s.selections['praeambel.umsicht']).toBe(true);
@@ -176,10 +201,10 @@ describe('migrateState', () => {
 		expect(r.notices[0]).toMatch(/Version 1\.0\.0.*1\.2\.0/);
 	});
 	it('reports invalid and newer versions', () => {
-		const bad = migrateState({ configId: 'engine-test', configVersion: 'x' }, config, TODAY);
+		const bad = migrateState({ configId: 'engine-test', configVersion: 'x' }, config);
 		expect(bad.outdated).toBe(true);
 		expect(bad.notices[0]).toMatch(/ungültig/);
-		const newer = migrateState({ configId: 'engine-test', configVersion: '2.0.0' }, config, TODAY);
+		const newer = migrateState({ configId: 'engine-test', configVersion: '2.0.0' }, config);
 		expect(newer.outdated).toBe(false);
 		expect(newer.notices[0]).toMatch(/neueren Version/);
 	});
@@ -196,10 +221,9 @@ describe('migrateState', () => {
 				options: null,
 				branding: 'x'
 			},
-			config,
-			TODAY
+			config
 		);
-		expect(r.state).toEqual(defaultState(config, TODAY));
+		expect(r.state).toEqual(defaultState(config));
 		expect(r.notices).toHaveLength(7);
 	});
 	it('validates every selection type and other variables', () => {
@@ -216,8 +240,7 @@ describe('migrateState', () => {
 				},
 				branding: { primary: '#123456', logo: 'data:image/png;base64,AAAA' }
 			},
-			config,
-			TODAY
+			config
 		);
 		expect(r.state.variables).toMatchObject({
 			genderStyle: 'colon',
@@ -241,8 +264,7 @@ describe('migrateState', () => {
 	it('rejects radio values outside the options', () => {
 		const r = migrateState(
 			{ configId: 'engine-test', configVersion: '1.2.0', variables: { genderStyle: 'x' } },
-			config,
-			TODAY
+			config
 		);
 		expect(r.state.variables.genderStyle).toBe('star');
 	});
@@ -254,19 +276,18 @@ describe('migrateState', () => {
 				inputs: { 'regeln.pruefung.rhythmus': true },
 				branding: { primary: 3, logo: null }
 			},
-			config,
-			TODAY
+			config
 		);
-		expect(r.state).toEqual(defaultState(config, TODAY));
+		expect(r.state).toEqual(defaultState(config));
 		expect(r.notices).toHaveLength(2);
 	});
 });
 
 describe('resetSection', () => {
 	it('resets only the given section to defaults', () => {
-		const start = migrateState(settings('everything-on'), config, TODAY).state;
+		const start = migrateState(settings('everything-on'), config).state;
 		const r = resetSection(start, config, 'regeln');
-		const d = defaultState(config, TODAY);
+		const d = defaultState(config);
 		for (const [k, v] of Object.entries(r.selections))
 			if (k.startsWith('regeln.')) expect(v).toEqual(d.selections[k]);
 			else expect(v).toEqual(start.selections[k]);

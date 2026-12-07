@@ -54,7 +54,7 @@ changelog). Details: [src/lib/state/share.ts](src/lib/state/share.ts).
 All guideline text and selection logic is YAML in `content/de/`: `_meta.yaml` (version, title,
 setup questions, links, start page) plus one file per section, `01-praeambel.yaml` …
 `07-ethik.yaml` (order = file name). The detailed German guide for content maintainers is
-[docs/content-editing.md](docs/content-editing.md).
+[content-editing.md](content-editing.md).
 
 | Key                            | Meaning                                                    | Example                                 |
 | ------------------------------ | ---------------------------------------------------------- | --------------------------------------- |

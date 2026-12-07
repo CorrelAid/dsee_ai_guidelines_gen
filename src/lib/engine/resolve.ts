@@ -39,7 +39,8 @@ import { compileCondition, richKey, type CompiledContent } from '#lib/engine/com
 import { conditionRefs } from '#lib/engine/conditions.ts';
 import { createSelection } from '#lib/engine/activity.ts';
 import { genderForm } from '#lib/engine/gender.ts';
-import { indexConfig, isIsoDate, type BlockInfo } from '#lib/engine/state.ts';
+import { indexConfig, isIsoDate, withToday, type BlockInfo } from '#lib/engine/state.ts';
+import { todayIso } from '#lib/state/keys.ts';
 import { joinLines } from '#lib/engine/placeholders.ts';
 
 /** ISO yyyy-mm-dd → dd.mm.yyyy; anything else is returned unchanged. */
@@ -116,8 +117,14 @@ interface Owner {
 const nonEmpty = (s: string | undefined): string | undefined =>
 	s !== undefined && s.trim() !== '' ? s : undefined;
 
-export function resolve(content: CompiledContent, state: AppState): DocModel {
+/** `today` (ISO yyyy-mm-dd) fills a date that follows the day (see followsToday). */
+export function resolve(
+	content: CompiledContent,
+	stored: AppState,
+	today: string = todayIso()
+): DocModel {
 	const { config, rich } = content;
+	const state = withToday(stored, config, today);
 	const { blocks, inputs } = indexConfig(config);
 	const varDefs = new Map(config.variables.map((v) => [v.id, v]));
 	const sel = createSelection(content, state);

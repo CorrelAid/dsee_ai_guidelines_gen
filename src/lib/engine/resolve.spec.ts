@@ -20,11 +20,8 @@ function loadFixture(name: string): CompiledContent {
 }
 const compiled = loadFixture('engine-basic');
 const settings = (name: string): AppState =>
-	migrateState(
-		JSON.parse(readFileSync(`${FIX}/settings/${name}.json`, 'utf8')),
-		compiled.config,
-		TODAY
-	).state;
+	migrateState(JSON.parse(readFileSync(`${FIX}/settings/${name}.json`, 'utf8')), compiled.config)
+		.state;
 
 /** Minimal config from a list of section objects. */
 function mini(
@@ -84,7 +81,7 @@ const srcs = (doc: DocModel): string[] => {
 describe('resolve snapshots (engine-basic × settings)', () => {
 	for (const name of ['all-defaults', 'all-off', 'nur-liste', 'everything-on', 'old-version'])
 		it(name, () => {
-			const doc = resolve(compiled, settings(name));
+			const doc = resolve(compiled, settings(name), TODAY);
 			expect(doc).toMatchSnapshot();
 			expect(text(doc.body)).toMatchSnapshot();
 		});
@@ -166,7 +163,7 @@ describe('resolve', () => {
 
 	it('applies gender styles', () => {
 		const t = (style: AppState['variables']['genderStyle']) => {
-			const s = defaultState(compiled.config, TODAY);
+			const s = defaultState(compiled.config);
 			s.variables.genderStyle = style;
 			return text(resolve(compiled, s).body);
 		};
@@ -176,7 +173,7 @@ describe('resolve', () => {
 	});
 
 	it('cascades: inactive blocks are not selected for dependent conditions', () => {
-		const s = defaultState(compiled.config, TODAY);
+		const s = defaultState(compiled.config);
 		expect(text(resolve(compiled, s).body)).toContain('Die Prüfung wird dokumentiert.');
 		s.selections['regeln.optionen'] = ['nur-liste'];
 		const body = text(resolve(compiled, s).body);
@@ -188,7 +185,7 @@ describe('resolve', () => {
 	});
 
 	it('option children are active only while the option is selected', () => {
-		const s = defaultState(compiled.config, TODAY);
+		const s = defaultState(compiled.config);
 		expect(text(resolve(compiled, s).body)).not.toContain('dokumentieren die Nutzung');
 		s.selections['regeln.weitere'] = 'frei';
 		const body = text(resolve(compiled, s).body);
@@ -198,7 +195,7 @@ describe('resolve', () => {
 	});
 
 	it('JSON Logic `when` on variables and options', () => {
-		const s = defaultState(compiled.config, TODAY);
+		const s = defaultState(compiled.config);
 		expect(text(resolve(compiled, s).body)).not.toContain('binäre Form');
 		expect(text(resolve(compiled, s).body)).not.toContain('Regionale');
 		s.variables.genderStyle = 'binary';
@@ -242,7 +239,7 @@ describe('resolve', () => {
 	});
 
 	it('choose many: one item per option (config order), option children nested, block children after', () => {
-		const s = defaultState(compiled.config, TODAY);
+		const s = defaultState(compiled.config);
 		s.selections['regeln.kanal'] = ['print', 'web'];
 		s.selections['bildung.themen'] = ['technik', 'recht'];
 		const doc = resolve(compiled, s);
@@ -293,7 +290,7 @@ describe('resolve', () => {
 				]
 			}
 		]);
-		const doc = resolve(c, defaultState(c.config, TODAY));
+		const doc = resolve(c, defaultState(c.config));
 		expect(doc.issues).toEqual([
 			{ kind: 'conflict', a: 's.a', b: 's.b', src: { step: 's', ref: 's.a' } }
 		]);
@@ -301,7 +298,7 @@ describe('resolve', () => {
 	});
 
 	it('gap src for inputs; missing selection keys fall back to defaults', () => {
-		const s = defaultState(compiled.config, TODAY);
+		const s = defaultState(compiled.config);
 		s.selections = {};
 		s.inputs = {};
 		s.selections['regeln.optionen'] = ['link'];
@@ -335,7 +332,7 @@ describe('resolve', () => {
 				]
 			}
 		]);
-		const s = defaultState(c.config, TODAY);
+		const s = defaultState(c.config);
 		expect(text(resolve(c, s).body)).toBe('## S\n- V\n- K\n- W');
 		s.selections['s.o'] = 'nope';
 		expect(text(resolve(c, s).body)).toBe('## S\n- K');
@@ -354,7 +351,7 @@ describe('resolve', () => {
 				]
 			}
 		]);
-		expect(() => resolve(c, defaultState(c.config, TODAY))).toThrow(/Zyklische Bedingung/);
+		expect(() => resolve(c, defaultState(c.config))).toThrow(/Zyklische Bedingung/);
 		expect(findConditionCycle(c.config)).toEqual(['s.a', 's.b', 's.a']);
 		const child = mini([
 			{
@@ -391,7 +388,7 @@ describe('resolve', () => {
 
 describe('conditionReason', () => {
 	it('explains hiddenIf, onlyIf and full `when` conditions', () => {
-		const s = defaultState(compiled.config, TODAY);
+		const s = defaultState(compiled.config);
 		s.selections['regeln.optionen'] = ['nur-liste'];
 		const sel = createSelection(compiled, s);
 		expect(conditionReason(compiled, sel, 'regeln.weitere')).toBe(
@@ -420,7 +417,7 @@ describe('resolve frame and variable edge cases', () => {
 			[{ id: 'stichtag', label: 'Stichtag', type: 'date', placeholder: 'Stichtag' }],
 			{ disclaimer: 'Erster Absatz.\n\nZweiter [Version].\n\n- Punkt' }
 		);
-		const s = defaultState(c.config, TODAY);
+		const s = defaultState(c.config);
 		const doc = resolve(c, s);
 		expect(doc.frame.disclaimer).toEqual([{ t: 'text', v: 'Erster Absatz. Zweiter 0.0.1. Punkt' }]);
 		expect(text(doc.body)).toBe('## S\n- A [Stichtag] [Anderes]');
@@ -481,7 +478,7 @@ describe('list fields (one entry per line)', () => {
 				]
 			}
 		]);
-		const s = defaultState(c.config, TODAY);
+		const s = defaultState(c.config);
 		s.inputs['s.a.tools'] = 'Tool A\n\nTool B\n';
 		s.inputs['s.a.notiz'] = 'x\ny';
 		expect(text(resolve(c, s).body)).toBe('## S\n- Geprüft: Tool A, Tool B. Sonst: x\ny');

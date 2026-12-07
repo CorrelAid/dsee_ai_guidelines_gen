@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import { useApp } from '#lib/state/context.ts';
+	import { followsToday } from '#lib/engine/state.ts';
 	import { anchor } from '#lib/state/keys.ts';
 	import { t } from '#lib/ui.ts';
 
@@ -23,7 +24,9 @@
 	{#each variables as v (v.id)}
 		{@const id = anchor.variable(v.id)}
 		{@const value = app.state.variables[v.id] ?? ''}
-		{@const hintId = v.help ? `${id}-hint` : undefined}
+		{@const auto = followsToday(app.content.config, v.id)}
+		{@const hintId = v.help || auto ? `${id}-hint` : undefined}
+		{@const empty = !auto && value.trim() === ''}
 		<div class="field">
 			{#if v.type === 'radio'}
 				<fieldset {id} tabindex="-1">
@@ -50,14 +53,26 @@
 					{id}
 					type={v.type === 'date' ? 'date' : 'text'}
 					placeholder={v.example}
-					aria-describedby={hintId}
+					aria-describedby={[hintId, empty ? `${id}-gap` : ''].filter(Boolean).join(' ') ||
+						undefined}
 					aria-required={v.required ? 'true' : undefined}
-					class:empty={value.trim() === ''}
-					{value}
+					class:empty
+					value={app.variable(v.id)}
 					oninput={(e) => set(v.id, e.currentTarget.value)}
 				/>
+				{#if empty}<span class="sr-only" id="{id}-gap">{t('input.empty')}</span>{/if}
 			{/if}
-			{#if v.help}<p class="hint" id={hintId}>{v.help}</p>{/if}
+			{#if v.help || auto}
+				<p class="hint" id={hintId}>
+					{v.help ?? ''}
+					<!-- a date that follows the day: stored as '' until set by hand; emptying the field goes back -->
+					{#if auto && value === ''}{t('setup.dateAuto')}{:else if auto}<button
+							type="button"
+							class="link"
+							onclick={() => set(v.id, '')}>{t('setup.dateToday')}</button
+						>{/if}
+				</p>
+			{/if}
 		</div>
 	{/each}
 </div>
@@ -101,10 +116,13 @@
 		width: 100%;
 		max-width: var(--layout-field-max);
 	}
-	/* gap: amber fill only, no extra border */
+	/* gap: amber fill + warning border (≥ 3:1, identifies the field; see InlineInput) */
 	input.empty {
 		background: var(--color-gap);
-		border-color: transparent;
+		border-color: var(--color-warning-border);
+	}
+	input.empty::placeholder {
+		color: var(--color-warning);
 	}
 	.req {
 		font-weight: normal;

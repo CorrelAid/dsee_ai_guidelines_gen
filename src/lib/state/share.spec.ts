@@ -7,12 +7,12 @@ import { decodeState, encodeState, isShareQuery } from './share.ts';
 
 const TODAY = '2026-12-07';
 const config = content.config;
-const fresh = () => defaultState(config, TODAY);
+const fresh = () => defaultState(config);
 const version = config.meta.version;
 
 /** encode → decode → migrate, as opening the link does */
 const roundTrip = (s: AppState, c: ContentConfig = config) =>
-	migrateState(decodeState(encodeState(s, c, TODAY), c), c, TODAY);
+	migrateState(decodeState(encodeState(s, c), c), c);
 
 const blocks = [...indexConfig(config).blocks.values()].map((b) => b.block);
 const manyBlock = [...indexConfig(config).blocks].find(
@@ -25,7 +25,7 @@ const appendOwner = [...indexConfig(config).appends.keys()][0];
 
 describe('share links', () => {
 	it('the defaults are just the version', () => {
-		expect(encodeState(fresh(), config, TODAY)).toBe(`v=${version}`);
+		expect(encodeState(fresh(), config)).toBe(`v=${version}`);
 	});
 
 	it('lists only the changes, readably', () => {
@@ -34,7 +34,7 @@ describe('share links', () => {
 		s.selections['praeambel.zweck'] = false;
 		s.selections['grundregeln.weitere-tools'] = 'nur-liste';
 		s.inputs['grundregeln.liste.im-dokument.gepruefte-tools'] = 'ChatGPT, DeepL (für Texte)';
-		expect(encodeState(s, config, TODAY)).toBe(
+		expect(encodeState(s, config)).toBe(
 			`v=${version}&orgName=Testverein+Musterstadt+e.V.&praeambel.zweck=0` +
 				'&grundregeln.weitere-tools=nur-liste' +
 				'&grundregeln.liste.im-dokument.gepruefte-tools=ChatGPT,+DeepL+(f%C3%BCr+Texte)'
@@ -73,11 +73,13 @@ describe('share links', () => {
 		expect(roundTrip(s).state.selections[manyBlock[0]]).toEqual([]);
 	});
 
-	it('leaves the date out when it is the sender’s today', () => {
-		expect(encodeState(fresh(), config, TODAY)).not.toContain('date=');
+	it('leaves out a date that follows the day; one set by hand stays set', () => {
+		expect(encodeState(fresh(), config)).not.toContain('date=');
+		expect(roundTrip(fresh()).state.variables.date).toBe('');
 		const s = fresh();
-		s.variables.date = '2026-01-31';
-		expect(encodeState(s, config, TODAY)).toContain('date=2026-01-31');
+		s.variables.date = TODAY;
+		expect(encodeState(s, config)).toContain(`date=${TODAY}`);
+		expect(roundTrip(s).state.variables.date).toBe(TODAY);
 	});
 
 	it('reads a hand-written link; unknown keys become notices', () => {
@@ -86,8 +88,7 @@ describe('share links', () => {
 				`?v=${version}&orgName=Hand+geschrieben&praeambel.zweck=0&gibt-es-nicht=1`,
 				config
 			),
-			config,
-			TODAY
+			config
 		);
 		expect(r.state.variables.orgName).toBe('Hand geschrieben');
 		expect(r.state.selections['praeambel.zweck']).toBe(false);
@@ -99,7 +100,7 @@ describe('share links', () => {
 			...config,
 			meta: { ...config.meta, migrations: { renamed: { 'praeambel.alt': 'praeambel.zweck' } } }
 		};
-		const r = migrateState(decodeState('v=0.9.0&praeambel.alt=0', renamed), renamed, TODAY);
+		const r = migrateState(decodeState('v=0.9.0&praeambel.alt=0', renamed), renamed);
 		expect(r.outdated).toBe(true);
 		expect(r.state.selections['praeambel.zweck']).toBe(false);
 	});

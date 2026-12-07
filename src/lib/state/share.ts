@@ -8,7 +8,7 @@
  * | key                                   | value                                              |
  * | ------------------------------------- | -------------------------------------------------- |
  * | `v`                                   | content version; marks the query as settings       |
- * | variable id (`orgName`, …)            | text; `date` only if it isn't the sender's today   |
+ * | variable id (`orgName`, …)            | text; `date` only once set by hand               |
  * | `section.block`                       | on/off block `1`/`0`; choose one: option id;       |
  * |                                       | choose many: option ids separated by `,`           |
  * | `section.block.input`,                | text of an input field                             |
@@ -52,9 +52,9 @@ function dec(s: string): string {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/** The query for a state, without '?'. `today` is the sender's date (ISO), so `date` is left out when unchanged. */
-export function encodeState(state: AppState, config: ContentConfig, today: string): string {
-	const d = defaultState(config, today);
+/** The query for a state, without '?'. A date that follows the day ('') is left out. */
+export function encodeState(state: AppState, config: ContentConfig): string {
+	const d = defaultState(config);
 	const out: string[] = [`v=${enc(state.configVersion)}`];
 	const put = (key: string, value: string) => out.push(`${key}=${enc(value)}`);
 

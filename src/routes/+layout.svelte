@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
@@ -127,7 +127,12 @@
 		// not while a share link waits for confirmation: its query must stay until then
 		if (!urlReady || !app.ready || app.pendingShare !== null) return;
 		const query = app.urlQuery();
-		const timer = setTimeout(() => writeUrl(query), URL_DEBOUNCE);
+		// Not while navigating: `location` still shows the page being left, so the write would replace
+		// the URL with the old page and cancel the navigation (Weiter pressed within the debounce).
+		// afterNavigate writes the query for the new page.
+		const timer = setTimeout(() => {
+			if (!navigating.to) writeUrl(query);
+		}, URL_DEBOUNCE);
 		return () => clearTimeout(timer);
 	});
 
