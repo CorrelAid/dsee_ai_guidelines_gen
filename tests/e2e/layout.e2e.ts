@@ -20,6 +20,17 @@ test('footer links CorrelAid, no privacy line', async ({ page }) => {
 	await expect(footer).not.toContainText('Alles bleibt in eurem Browser');
 });
 
+test('start page links „weiterführenden Links“ to the links page in the same tab (#28)', async ({
+	page
+}) => {
+	await page.goto('./');
+	const link = page.locator('.intro').getByRole('link', { name: 'weiterführenden Links' });
+	await expect(link).not.toHaveAttribute('target', '_blank');
+	await link.click();
+	await expect(page).toHaveURL(/\/links\/$/);
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
 test('an empty field is only marked as missing when its option is chosen', async ({ page }) => {
 	await page.goto(routes.section('transparenz'));
 	const field = page.getByRole('textbox', { name: /Eigene Regelung/ });
@@ -83,4 +94,26 @@ test('the title in the header links to the start page (#38)', async ({ page }) =
 	await brand.click();
 	await expect(page).toHaveURL(/\/$/);
 	await expect(brand).toHaveAttribute('aria-current', 'page');
+});
+
+test('stepper: numbers for fill-in steps, icons for the others, ✓ after leaving a done step (#29)', async ({
+	page
+}) => {
+	await page.goto(routes.setup);
+	const nav = page.getByRole('navigation', { name: ui['nav.label'] });
+	const num = (name: string) => nav.getByRole('link', { name: new RegExp(name) }).locator('.num');
+	await expect(num(ui['nav.setup'])).toHaveText('1');
+	for (const name of [ui['nav.review'], ui['nav.download']]) {
+		await expect(num(name)).toHaveText('');
+		await expect(num(name).locator('svg')).toHaveCount(1);
+	}
+	// done: ✓ instead of the number, but only after leaving the step; the count badge goes away
+	const setup = nav.getByRole('link', { name: new RegExp(ui['nav.setup']) });
+	await expect(setup.locator('.badge')).toContainText(/offen/);
+	await fillSetup(page);
+	await expect(setup.locator('.badge')).toHaveCount(0);
+	await expect(num(ui['nav.setup'])).toHaveText('1');
+	await nav.getByRole('link', { name: new RegExp(ui['nav.review']) }).click();
+	await expect(num(ui['nav.setup'])).toHaveText('✓');
+	await expect(setup).toHaveAccessibleName(new RegExp(ui['step.done']));
 });

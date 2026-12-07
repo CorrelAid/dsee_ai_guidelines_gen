@@ -128,6 +128,7 @@
 	"copy.markdownHint": "für Wikis, Notion, GitHub oder Nextcloud",
 	"copy.plain": "Als reiner Text",
 	"copy.plainHint": "ohne Formatierung, z. B. für Messenger oder Formulare",
+	"copy.copied": "Kopiert",
 	"copy.done": "Die Leitlinie wurde in die Zwischenablage kopiert.",
 	"copy.failed": "Kopieren hat nicht geklappt. Ladet die Leitlinie stattdessen herunter oder markiert den Text auf der Seite „Prüfen“ von Hand.",
 	"menu.progress": "Fortschritt",

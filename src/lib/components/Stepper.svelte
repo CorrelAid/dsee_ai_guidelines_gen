@@ -1,4 +1,9 @@
-<!-- Free navigation between steps: <ol> of links with current / done / open-issue state. -->
+<!--
+  Free navigation between steps: <ol> of links with current / done / open-issue state.
+  Numbers are for the steps you fill in (Basisinformationen and the sections); Start, „Prüfen“ and
+  „Fertigstellen“ show an icon in the same circle. Open points show as a badge on the pill's
+  corner; a finished step shows ✓ instead of its number (screen readers hear „erledigt“).
+-->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -11,35 +16,48 @@
 	const home = $derived(samePath(page.url.pathname, resolve('/')));
 </script>
 
+<!-- line icons (Lucide shapes, ISC licence), inline so nothing is fetched -->
+{#snippet stepIcon(id: string)}
+	<svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		{#if id === 'home'}
+			<path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-6h4v6h4.5V10" />
+		{:else if id === 'pruefen'}
+			<circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" />
+		{:else}
+			<path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+		{/if}
+	</svg>
+{/snippet}
+
 <nav class="stepper" aria-label={t('nav.label')}>
 	<ol>
 		<li class="start" class:current={home}>
 			<a href={resolve('/')} aria-current={home ? 'step' : undefined}>
-				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-					<path
-						d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-6h4v6h4.5V10"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					/>
-				</svg>
+				<span class="num" aria-hidden="true">{@render stepIcon('home')}</span>
 				<span class="label">{t('nav.intro')}</span>
 			</a>
 		</li>
 		{#each list as step, i (step.id)}
 			{@const current = samePath(page.url.pathname, step.href)}
 			{@const open = app.issueCount[step.id] ?? 0}
-			{@const done = step.form && app.visited.includes(step.id) && open === 0}
+			{@const done = step.form && !current && app.visited.includes(step.id) && open === 0}
+			<!-- ✓ only after leaving: the step you are on keeps its number -->
 			<li class:current class:done>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- step.href is built with resolve() in state/nav.ts -->
 				<a href={step.href} aria-current={current ? 'step' : undefined}>
-					<span class="num" aria-hidden="true">{done ? '✓' : i + 1}</span>
+					<span class="num" aria-hidden="true">
+						{#if step.form}
+							{done ? '✓' : i + 1}
+						{:else}
+							{@render stepIcon(step.id)}
+						{/if}
+					</span>
 					<span class="label">{step.title}</span>
-					{#if done}<span class="sr-only">({t('step.done')})</span>{/if}
-					{#if open > 0}
-						<span class="count" title={tn('step.open', open)}>
+					<!-- done: ✓ in the number circle; open points: count badge on the corner -->
+					{#if done}
+						<span class="sr-only">({t('step.done')})</span>
+					{:else if open > 0}
+						<span class="badge count" title={tn('step.open', open)}>
 							<span aria-hidden="true">{open}</span>
 							<span class="sr-only">({tn('step.open', open)})</span>
 						</span>
@@ -86,11 +104,6 @@
 	a:hover {
 		border-color: var(--color-primary);
 	}
-	.icon {
-		width: var(--spacing-lg);
-		height: var(--spacing-lg);
-		flex: none;
-	}
 	.num {
 		display: inline-grid;
 		place-items: center;
@@ -101,22 +114,33 @@
 		font-size: var(--font-size-xs);
 		font-weight: 600;
 	}
-	.done .num {
-		background: var(--color-success-bg);
-		color: var(--color-success);
+	/* icon inside the number circle, about the size of the digits */
+	.step-icon {
+		width: calc(var(--spacing-lg) * 0.6);
+		height: calc(var(--spacing-lg) * 0.6);
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.current a {
 		background: var(--color-primary);
 		border-color: var(--color-primary);
 		color: #fff;
 	}
+	/* done (visited, nothing missing): ✓ in a green circle instead of the number */
+	.done .num {
+		background: var(--color-success-bg);
+		color: var(--color-success);
+	}
 	.current .num {
 		background: #fff;
 		color: var(--color-primary);
 	}
-	/* open-issue count sits on the pill's top-right corner, so it never changes the pill's width:
-	   rows don't reflow when counts appear or disappear */
-	.count {
+	/* status badge sits on the pill's top-right corner, so it never changes the pill's width:
+	   rows don't reflow when it appears, disappears or changes */
+	.badge {
 		position: absolute;
 		top: calc(-1 * (var(--spacing-sm) + var(--spacing-xs) / 2));
 		right: calc(-1 * var(--spacing-xs));
@@ -127,11 +151,13 @@
 		height: var(--control-check-size);
 		padding: 0 var(--spacing-xs);
 		border-radius: var(--radius-full);
+		font-size: var(--font-size-xs);
+		font-weight: 700;
+	}
+	.count {
 		background: var(--color-gap);
 		border: var(--control-border-width) solid var(--color-warning-border);
 		color: var(--color-warning);
-		font-size: var(--font-size-xs);
-		font-weight: 700;
 	}
 	@media (max-width: 768px) {
 		/* steps wrap onto several rows instead of a horizontal scroller */
