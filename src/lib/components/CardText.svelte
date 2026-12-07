@@ -4,8 +4,9 @@
   gender tokens follow the chosen style, [+Label] shows the user's addition if filled.
 -->
 <script lang="ts">
-	/* eslint-disable svelte/no-navigation-without-resolve -- external links from the config; internal hrefs come from resolve() */
+	/* eslint-disable svelte/no-navigation-without-resolve -- external links from the config; internal hrefs ("/…") come from resolve() */
 	import { resolve } from '$app/paths';
+	import type { Path } from '$app/types';
 	import type { RichText, RtInline } from '#lib/model.ts';
 	import type { Input } from '#lib/schema/content.ts';
 	import { useApp } from '#lib/state/context.ts';
@@ -38,6 +39,11 @@
 	const app = useApp();
 	const variables = $derived(app.content.config.variables);
 
+	/** "/links/" in the content → app route under the base path, same tab */
+	function internalHref(href: string): string {
+		return resolve(href.slice(1) as Path);
+	}
+
 	function varText(name: string): { text: string; empty: boolean } {
 		if (name === 'version') return { text: app.content.config.meta.version, empty: false };
 		const raw = app.state.variables[name] ?? '';
@@ -51,10 +57,11 @@
 {#snippet inlines(nodes: RtInline[])}
 	{#each nodes as n, i (i)}
 		{#if n.t === 'text'}{n.v}{:else if n.t === 'bold'}<strong>{@render inlines(n.c)}</strong
-			>{:else if n.t === 'italic'}<em>{@render inlines(n.c)}</em>{:else if n.t === 'link'}<a
-				href={n.href}
-				target="_blank"
-				rel="noopener noreferrer">{@render inlines(n.c)}</a
+			>{:else if n.t === 'italic'}<em>{@render inlines(n.c)}</em
+			>{:else if n.t === 'link' && n.href.startsWith('/')}<a href={internalHref(n.href)}
+				>{@render inlines(n.c)}</a
+			>{:else if n.t === 'link'}<a href={n.href} target="_blank" rel="noopener noreferrer"
+				>{@render inlines(n.c)}</a
 			>{:else if n.t === 'gender'}{app.gender(n.star, n.binary)}{:else if n.t === 'var'}
 			{@const v = varText(n.name)}
 			{#if n.name === 'version'}{v.text}{:else}<a
