@@ -40,6 +40,7 @@ import { conditionRefs } from '#lib/engine/conditions.ts';
 import { createSelection } from '#lib/engine/activity.ts';
 import { genderForm } from '#lib/engine/gender.ts';
 import { indexConfig, isIsoDate, type BlockInfo } from '#lib/engine/state.ts';
+import { joinLines } from '#lib/engine/placeholders.ts';
 
 /** ISO yyyy-mm-dd → dd.mm.yyyy; anything else is returned unchanged. */
 export function formatDate(iso: string): string {
@@ -158,8 +159,9 @@ export function resolve(content: CompiledContent, state: AppState): DocModel {
 					}
 					case 'input': {
 						const path = `${owner.ownerRef}.${n.id}`;
-						const v = inputValue(path)?.trim();
-						if (v !== undefined) return [{ t: 'text', v }];
+						const raw = inputValue(path)?.trim();
+						const v = raw !== undefined && inputs.get(path)?.type === 'list' ? joinLines(raw) : raw;
+						if (v) return [{ t: 'text', v }];
 						return [
 							gap(inputs.get(path)?.label ?? n.id, {
 								step: owner.step,

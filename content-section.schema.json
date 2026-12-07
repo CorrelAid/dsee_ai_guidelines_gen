@@ -142,6 +142,7 @@
 										"enum": [
 											"text",
 											"long",
+											"list",
 											"url"
 										]
 									},
@@ -160,6 +161,7 @@
 												"enum": [
 													"text",
 													"long",
+													"list",
 													"url",
 													"select"
 												]
@@ -228,6 +230,7 @@
 													"enum": [
 														"text",
 														"long",
+														"list",
 														"url"
 													]
 												},
@@ -246,6 +249,7 @@
 															"enum": [
 																"text",
 																"long",
+																"list",
 																"url",
 																"select"
 															]
@@ -388,6 +392,7 @@
 										"enum": [
 											"text",
 											"long",
+											"list",
 											"url"
 										]
 									},
@@ -406,6 +411,7 @@
 												"enum": [
 													"text",
 													"long",
+													"list",
 													"url",
 													"select"
 												]

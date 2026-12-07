@@ -38,6 +38,17 @@ test.describe('block preview', () => {
 	});
 });
 
+test('list field: one tool per line, the preview lists them comma-separated (#54)', async ({
+	page
+}) => {
+	await page.goto('/abschnitt/grundregeln/');
+	const field = page.getByRole('textbox', { name: 'Geprüfte Tools' });
+	await expect(field).toHaveAccessibleDescription(ui['input.listHint']);
+	await field.fill('Tool A\n\nTool B\n');
+	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool A, Tool B`);
+});
+
 test('clicking a card text selects it for the preview but does not toggle it', async ({ page }) => {
 	await page.goto('/abschnitt/datenschutz/');
 	const box = page.getByRole('checkbox', { name: 'Kategorien bilden', exact: true });
@@ -55,4 +66,18 @@ test('clicking a card text selects it for the preview but does not toggle it', a
 	// the checkbox itself still toggles
 	await box.click();
 	await expect(box).toBeChecked({ checked: !before });
+});
+
+test('card does not repeat its title as bold lead-in; the preview keeps it (#39)', async ({
+	page
+}) => {
+	await page.goto('/abschnitt/praeambel/');
+	const card = page.locator('[id="b-praeambel.umsicht"]');
+	await expect(card.getByRole('checkbox', { name: 'Umsicht', exact: true })).toBeVisible();
+	await expect(card).toContainText('Wir achten darauf');
+	await expect(card.getByText('Umsicht')).toHaveCount(1);
+	await expect(card.locator('strong')).toHaveCount(0);
+
+	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
+	await expect(preview.locator('strong', { hasText: 'Umsicht:' })).toHaveCount(1);
 });

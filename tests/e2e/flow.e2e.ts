@@ -329,6 +329,42 @@ test.describe('flows (stream D UI)', () => {
 		// Gap labels are highlighted as [label] in the output.
 		expect(await pdfText(await downloadBytes(download))).toContain('Name der Organisation');
 	});
+
+	test('open points: gaps of one step share a row with one link to the step (#46)', async ({
+		page
+	}) => {
+		// Fresh state: org name and role (both in „Basisinformationen“) are gaps.
+		for (const route of [routes.review, routes.download]) {
+			await page.goto(route);
+			const points = page.getByRole('region', { name: ui['review.issues'] });
+			const setupRow = points
+				.getByRole('listitem')
+				.filter({ hasText: `${ui['nav.setup']}:` })
+				.filter({ has: page.getByRole('list') });
+			await expect(setupRow).toHaveCount(1);
+			await expect(setupRow).toContainText(variableLabel('orgName'));
+			await expect(setupRow).toContainText('Rolle/Stelle');
+			const stepLink = ui['issue.editStep'].replace('{step}', ui['nav.setup']);
+			await expect(points.getByRole('link', { name: stepLink, exact: true })).toHaveCount(1);
+		}
+
+		// Each gap label jumps straight to its field …
+		const points = page.getByRole('region', { name: ui['review.issues'] });
+		const label = variableLabel('orgName');
+		await points
+			.getByRole('link', { name: ui['doc.gapLink'].replace('{label}', label), exact: true })
+			.click();
+		await expect(page).toHaveURL(/\/setup\/#var-orgName$/);
+		await expect(page.getByLabel(label)).toBeVisible();
+
+		// … and the group link opens the step.
+		await page.goto(routes.review);
+		await page
+			.getByRole('region', { name: ui['review.issues'] })
+			.getByRole('link', { name: ui['issue.editStep'].replace('{step}', ui['nav.setup']) })
+			.click();
+		await expect(page).toHaveURL(/\/setup\/$/);
+	});
 });
 
 test.describe('Start entry in the stepper', () => {
