@@ -54,13 +54,17 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
+    # Browsers and their system packages are already in the image, so no install step.
+    # Keep the tag equal to the @playwright/test version in pnpm-lock.yaml when updating Playwright.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium webkit firefox
       # the Playwright web server builds the app itself; the bundle check needs one build only
       - if: matrix.shard == 1
         run: pnpm build && pnpm check:bundle
