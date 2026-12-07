@@ -79,7 +79,8 @@
 		DocView: 'Dokumentvorschau mit Theme-Variablen wie im PDF.',
 		Preview: 'Vorschau-Seitenleiste mit mobilem Vorschau-Button.',
 		PrevNext: 'Zurück- und Weiter-Schaltflächen am Seitenende.',
-		IssueList: 'Liste offener Punkte (Lücken) auf der Prüfen-Seite.',
+		IssueList:
+			'Liste offener Punkte auf Prüfen und Fertigstellen: Lücken je Schritt in einer Zeile, Widersprüche einzeln.',
 		CopyIconButton: 'Kopier-Symbol oben rechts in Vorschau und Prüfen-Dokument (siehe Preview).',
 		IssueSummary: 'Block „Offene Punkte“ auf Prüfen und Herunterladen (siehe IssueList).',
 		MenuButton:
