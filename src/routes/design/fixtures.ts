@@ -197,9 +197,11 @@ export function createDemoStore(): AppStore {
 	const store = new AppStore(compileContent(config), state);
 	store.markVisited('setup');
 	store.markVisited(DONE_SECTION);
-	store.notify('Hinweis: Einstellungen wurden geladen.', 'info');
-	store.notify('Warnung: Der Inhalt hat sich geändert.', 'warning');
-	store.notify('Fehler: Die Datei konnte nicht gelesen werden.', 'error');
+	store.notifyAll([
+		{ text: 'Hinweis: Einstellungen wurden geladen.', kind: 'info' },
+		{ text: 'Warnung: Der Inhalt hat sich geändert.', kind: 'warning' },
+		{ text: 'Fehler: Die Datei konnte nicht gelesen werden.', kind: 'error' }
+	]);
 	return store;
 }
 

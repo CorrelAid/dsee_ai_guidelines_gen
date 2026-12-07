@@ -127,3 +127,10 @@ test('review page: copy icon copies the whole guideline', async ({ page }) => {
 	expect(entry['text/html']).toContain(ORG_NAME);
 	expect(entry['text/plain']).toMatch(/^Leitlinie/);
 });
+
+test('repeated actions show one notice, not a stack (#31)', async ({ page }) => {
+	await page.goto('/download/');
+	for (let i = 0; i < 3; i++) await copyAs(page, ui['copy.html']);
+	await expect.poll(async () => (await copied(page)).length).toBe(3);
+	await expect(page.getByText(ui['copy.done'])).toHaveCount(1);
+});
