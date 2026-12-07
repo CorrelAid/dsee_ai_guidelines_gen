@@ -68,7 +68,7 @@
 					<!-- a date that follows the day: stored as '' until set by hand; emptying the field goes back -->
 					{#if auto && value === ''}{t('setup.dateAuto')}{:else if auto}<button
 							type="button"
-							class="link"
+							class="quiet"
 							onclick={() => set(v.id, '')}>{t('setup.dateToday')}</button
 						>{/if}
 				</p>
