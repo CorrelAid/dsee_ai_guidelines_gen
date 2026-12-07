@@ -83,7 +83,10 @@
 		};
 	}
 
-	/** Announce the selected block politely, but not on every keystroke. */
+	/**
+	 * Announce the selected block politely, but not on every keystroke. A switched-off block gets
+	 * no visible note (the section just shows without highlight); screen readers still hear it.
+	 */
 	const announcement = new Debounced(() => {
 		if (!view) return '';
 		if (view.frame) return inlineText(view.doc.frame.title);
@@ -94,9 +97,6 @@
 
 {#snippet body()}
 	{#if view}
-		{#if picked && !selBody.length && !view.frame}
-			<p class="muted">{t('preview.excluded')}</p>
-		{/if}
 		<div class="paper" style:--doc-color-primary={primary} {@attach highlight(selRefs, view)}>
 			<DocView
 				doc={view.doc}
@@ -196,9 +196,6 @@
 		background: var(--color-bg-blue);
 		border-radius: var(--radius-md);
 		box-shadow: 0 0 0 var(--spacing-sm) var(--color-bg-blue);
-	}
-	.muted {
-		color: var(--color-muted);
 	}
 	.full {
 		margin: var(--spacing-base) 0 0;

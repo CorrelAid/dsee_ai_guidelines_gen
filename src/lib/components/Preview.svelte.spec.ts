@@ -97,14 +97,27 @@ describe('Preview', () => {
 		await expect.poll(() => selectedText(screen.container)).toContain('Variante B');
 	});
 
-	it('notes a selected block that is switched off, still showing the section', async () => {
-		focus.select('s', 's.aus');
+	it('shows the section unhighlighted for a switched-off block, announcing it only to screen readers', async () => {
 		const screen = await render(Preview, { props: { step: 's' }, context: setup() });
-		await expect
-			.element(screen.getByText('Dieser Baustein ist nicht in eurer Leitlinie enthalten.').first())
-			.toBeInTheDocument();
+		// the announcement is debounced and follows selection changes
+		focus.select('s', 's.aus');
 		await expect.element(screen.getByText('Text des ersten Bausteins').first()).toBeInTheDocument();
 		expect(screen.container.textContent).not.toContain('Ausgeschalteter Text');
+		// screen readers still hear that the block is not included …
+		const live = screen.container.querySelector('p[aria-live]');
+		await expect
+			.poll(() => live?.textContent)
+			.toBe('Dieser Baustein ist nicht in eurer Leitlinie enthalten.');
+		// … but there is no visible note above the section (no layout shift) and no highlight
+		const visible = [...screen.container.querySelectorAll('p:not(.sr-only)')].map(
+			(e) => e.textContent ?? ''
+		);
+		expect(visible.join(' ')).not.toContain('nicht in eurer Leitlinie');
+		expect(screen.container.querySelector('.muted')).toBeNull();
+		expect(
+			screen.container.querySelector('.paper')?.previousElementSibling?.matches('.sr-only')
+		).toBe(true);
+		expect(screen.container.querySelectorAll('.is-selected')).toHaveLength(0);
 	});
 
 	it('shows the document frame on the setup step', async () => {
