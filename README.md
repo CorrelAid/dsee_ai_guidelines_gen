@@ -25,6 +25,30 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 
 Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + app layer, compiled with Terrazzo).
 
+## Share links
+
+The address bar always shows the current settings as readable query parameters, only where they
+differ from the defaults (a clean URL while everything is at its default). „Teilen“ copies that
+link. Links can also be written by hand, e.g. a preset for member organisations:
+
+```
+https://<host>/?v=0.12.1&grundregeln.weitere-tools=nur-liste&praeambel.zweck=0
+```
+
+| Key                        | Value                                                                  |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `v`                        | content version (required; marks the link)                             |
+| variable id (`orgName`, …) | text                                                                   |
+| `section.block`            | on/off block `1`/`0`; choose one: option id; choose many: ids with `,` |
+| `section.block.input`      | input field (`section.block.option.input` inside an option)            |
+| `section.block[]`          | own list entry (repeat the key for more)                               |
+| `section.block~`           | text of the [+Label] addition                                          |
+| `footerNote`, `primary`    | `0` = without footer note; accent colour                               |
+
+Spaces as `+`, other special characters percent-encoded. Anything missing gets the current
+default; renamed ids, removed ids and older versions are handled like saved settings (notices,
+changelog). Details: [src/lib/state/share.ts](src/lib/state/share.ts).
+
 ## Editing the content
 
 All guideline text and selection logic is YAML in `content/de/`: `_meta.yaml` (version, title,
@@ -32,24 +56,24 @@ setup questions, links, start page) plus one file per section, `01-praeambel.yam
 `07-ethik.yaml` (order = file name). The detailed German guide for content maintainers is
 [docs/content-editing.md](docs/content-editing.md).
 
-| Key                            | Meaning                                                      | Example                                 |
-| ------------------------------ | ------------------------------------------------------------ | --------------------------------------- |
-| `meta.version`                 | content version, shown in the footer note and settings files | `0.10.0`                                |
-| `variables`                    | setup questions; `placeholder` makes them usable in texts    | `placeholder: Rolle/Stelle`             |
-| section `id`, `title`          | one step of the form, one heading in the document            | `id: grundregeln`                       |
-| `subsections`                  | sub-headings with their own `blocks`                         | `- id: tools`                           |
-| `id`                           | stable block / option id (kebab-case)                        | `id: kein-zwang`                        |
-| `label`                        | short title on the form card                                 | `label: Kein Zwang zur Nutzung`         |
-| `text`                         | text in the document (Markdown subset, placeholders)         | `text: '**Kein Zwang zur Nutzung:** …'` |
-| `required`                     | always included, can't be switched off                       | `required: legal` / `recommended`       |
-| `default`                      | text block: `false` = starts off; choice: option id(s)       | `default: [empfohlen]`                  |
-| `choose`, `options`            | choice block: pick `one` or `many` options                   | `choose: one`                           |
-| `allowCustom`                  | users may add own entries (label of the field)               | `allowCustom: Weiteres Beispiel, …`     |
-| `fields`                       | input for `[Label]`: `long`, `list`, `url`, dropdown         | `Geltungsbereich: [Option A, Option B]` |
-| `children`                     | blocks that apply only while the parent block/option is on   | `children: [ … ]`                       |
-| `onlyIf` / `hiddenIf` / `when` | conditions (see below)                                       | `onlyIf: bildung.pflichtfortbildung`    |
-| `conflictsWith`                | warn when both are selected                                  | `conflictsWith: [datenschutz.avv]`      |
-| `help`                         | form-only explanation                                        | `help: …`                               |
+| Key                            | Meaning                                                    | Example                                 |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------- |
+| `meta.version`                 | content version, shown in the footer note and share links  | `0.10.0`                                |
+| `variables`                    | setup questions; `placeholder` makes them usable in texts  | `placeholder: Rolle/Stelle`             |
+| section `id`, `title`          | one step of the form, one heading in the document          | `id: grundregeln`                       |
+| `subsections`                  | sub-headings with their own `blocks`                       | `- id: tools`                           |
+| `id`                           | stable block / option id (kebab-case)                      | `id: kein-zwang`                        |
+| `label`                        | short title on the form card                               | `label: Kein Zwang zur Nutzung`         |
+| `text`                         | text in the document (Markdown subset, placeholders)       | `text: '**Kein Zwang zur Nutzung:** …'` |
+| `required`                     | always included, can't be switched off                     | `required: legal` / `recommended`       |
+| `default`                      | text block: `false` = starts off; choice: option id(s)     | `default: [empfohlen]`                  |
+| `choose`, `options`            | choice block: pick `one` or `many` options                 | `choose: one`                           |
+| `allowCustom`                  | users may add own entries (label of the field)             | `allowCustom: Weiteres Beispiel, …`     |
+| `fields`                       | input for `[Label]`: `long`, `list`, `url`, dropdown       | `Geltungsbereich: [Option A, Option B]` |
+| `children`                     | blocks that apply only while the parent block/option is on | `children: [ … ]`                       |
+| `onlyIf` / `hiddenIf` / `when` | conditions (see below)                                     | `onlyIf: bildung.pflichtfortbildung`    |
+| `conflictsWith`                | warn when both are selected                                | `conflictsWith: [datenschutz.avv]`      |
+| `help`                         | form-only explanation                                      | `help: …`                               |
 
 **Two block shapes.** A _text block_ has `text` and is an optional toggle (on by default) unless it
 has `required`. A _choice block_ has `choose: one | many` and `options` (`id`, `label`, `text`,
@@ -73,7 +97,7 @@ when: { and: [{ var: transparenz.kennzeichnung.immer }, { '==': [{ var: genderSt
 A block whose condition is false is shown disabled with an automatic reason and left out of the
 document. Unknown refs and cycles fail the build.
 
-**Ids must stay stable**: saved settings files and conditions refer to them.
+**Ids must stay stable**: share links, saved states and conditions refer to them.
 
 **Making a change**
 

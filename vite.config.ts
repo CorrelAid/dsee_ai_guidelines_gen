@@ -45,6 +45,9 @@ export default defineConfig({
 					],
 					// Never precache wasm: the PDF compiler is only fetched on the first PDF export.
 					globIgnores: ['**/*.wasm', 'server/**'],
+					// The settings live in the query string (state/share.ts): every query must still match
+					// the precached page, or a page with settings wouldn't open offline.
+					ignoreURLParametersMatching: [/.*/],
 					// Same-origin wasm: cached on first use (first PDF export), then served offline.
 					// Requests to other origins never match, so they are never cached.
 					runtimeCaching: [

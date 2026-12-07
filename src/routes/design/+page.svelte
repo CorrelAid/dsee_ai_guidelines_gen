@@ -15,7 +15,7 @@
 	import Notices from '#lib/components/Notices.svelte';
 	import PrevNext from '#lib/components/PrevNext.svelte';
 	import Preview from '#lib/components/Preview.svelte';
-	import ProgressMenu from '#lib/components/ProgressMenu.svelte';
+	import HeaderActions from '#lib/components/HeaderActions.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { theme } from '#lib/content.ts';
 	import { provideApp } from '#lib/state/context.ts';
@@ -86,8 +86,7 @@
 		MenuButton:
 			'Schaltfläche, die eine Auswahl mit Hinweisen öffnet (siehe CopyMenu, Herunterladen).',
 		CopyMenu: 'Menü „Text kopieren“: mit Formatierung, als Markdown oder als reiner Text.',
-		ProgressMenu:
-			'Menü „Fortschritt“ im Kopfbereich: Einstellungen speichern und laden, neu beginnen.'
+		HeaderActions: 'Kopfbereich: Stand als Link teilen, neu beginnen.'
 	};
 
 	const cardsFor: Record<string, CardKind[]> = {
@@ -257,8 +256,8 @@
 			<PrevNext current={DEMO_SECTION} />
 		{:else if c.name === 'CopyMenu'}
 			<CopyMenu />
-		{:else if c.name === 'ProgressMenu'}
-			<ProgressMenu onrestart={() => {}} />
+		{:else if c.name === 'HeaderActions'}
+			<HeaderActions onrestart={() => {}} />
 		{:else if c.name === 'IssueList'}
 			<IssueList issues={demoIssues} />
 		{:else if DEMO_KIND[c.name] === 'note'}

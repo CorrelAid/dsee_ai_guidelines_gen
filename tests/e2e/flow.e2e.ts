@@ -4,12 +4,11 @@
  * Locators use roles and accessible names: UI strings from ui/de.json, content strings from
  * content/de/ (praeambel, grundregeln, datenschutz, …).
  */
-import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { AppStateSchema } from '#lib/schema/state.ts';
 import {
 	content,
+	copied,
 	docxText,
 	downloadAs,
 	downloadBytes,
@@ -17,6 +16,7 @@ import {
 	isOwnOrigin,
 	ORG_NAME,
 	pdfText,
+	recordClipboard,
 	ROLE,
 	routes,
 	sectionNavName,
@@ -44,6 +44,9 @@ async function tabTo(page: Page, target: Locator, max = 60): Promise<void> {
 	throw new Error(`could not reach ${target} with Tab`);
 }
 
+/** A share link written by hand: readable parameters, everything else stays at the default. */
+const shareLink = (params: string) => `?v=${content.meta.version}&${params}`;
+
 async function savedState(page: Page): Promise<string> {
 	return (await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)) ?? '';
 }
@@ -63,7 +66,7 @@ test.describe('flows (stream D UI)', () => {
 		await page.goto(routes.intro);
 		await expect(page.getByText('Willkommen beim Generator für KI-Leitlinien')).toBeVisible();
 		await page.getByRole('link', { name: ui['nav.setup'] }).first().click();
-		await expect(page).toHaveURL(/\/setup\/$/);
+		await expect(page).toHaveURL(/\/setup\/(\?[^#]*)?$/);
 
 		await fillSetup(page);
 
@@ -73,7 +76,7 @@ test.describe('flows (stream D UI)', () => {
 				.getByRole('link', { name: sectionNavName(section.id) })
 				.first()
 				.click();
-			await expect(page).toHaveURL(new RegExp(`/abschnitt/${section.id}/$`));
+			await expect(page).toHaveURL(new RegExp(`/abschnitt/${section.id}/(\\?[^#]*)?$`));
 			await expect(page.getByRole('heading', { name: section.title, level: 1 })).toBeVisible();
 			await expect(
 				page.getByRole('link', { name: sectionNavName(section.id) }).first()
@@ -81,12 +84,12 @@ test.describe('flows (stream D UI)', () => {
 		}
 
 		await page.getByRole('link', { name: ui['nav.review'] }).first().click();
-		await expect(page).toHaveURL(/\/pruefen\/$/);
+		await expect(page).toHaveURL(/\/pruefen\/(\?[^#]*)?$/);
 		await expect(page.getByRole('main').getByText(ORG_NAME).first()).toBeVisible();
 		await expect(page.getByRole('main').getByText(SELECTED_BLOCK).first()).toBeVisible();
 
 		await page.getByRole('link', { name: ui['nav.download'] }).first().click();
-		await expect(page).toHaveURL(/\/download\/$/);
+		await expect(page).toHaveURL(/\/download\/(\?[^#]*)?$/);
 
 		const pdf = await downloadAs(page, 'PDF');
 		expect(pdf.suggestedFilename()).toMatch(/^KI-Leitlinie_.+\.pdf$/);
@@ -121,6 +124,8 @@ test.describe('flows (stream D UI)', () => {
 			await page.evaluate(async () => (await (await caches.open('wasm')).keys()).length)
 		).toBeGreaterThan(0);
 
+		// the settings are in the query: the precached page must still match it offline
+		await expect(page).toHaveURL(/\?v=.*orgName=/);
 		await context.setOffline(true);
 		try {
 			await page.reload();
@@ -139,40 +144,97 @@ test.describe('flows (stream D UI)', () => {
 		await expect(page.getByLabel(variableLabel('responsibleRole'))).toHaveValue(ROLE);
 	});
 
-	test('settings export → „Neu beginnen“ → import restores the state', async ({ page }) => {
+	test('„Teilen“ → „Neu beginnen“ → opening the link restores the state (#23)', async ({
+		page
+	}) => {
+		await recordClipboard(page);
 		await fillSetup(page);
 		await page.goto(routes.section('grundregeln'));
 		await page.getByRole('radio', { name: NUR_LISTE }).check();
 
-		await page.goto(routes.download);
-		const exportPromise = page.waitForEvent('download');
-		await page.getByRole('button', { name: ui['menu.progress'] }).click();
-		await page.getByRole('menuitem', { name: ui['settings.export'] }).click();
-		const exported = await exportPromise;
-		expect(exported.suggestedFilename()).toMatch(/\.json$/);
-		const file = await exported.path();
-		const json = JSON.parse(readFileSync(file, 'utf8'));
-		const parsed = AppStateSchema.safeParse(json);
-		expect(parsed.success, 'exported settings match AppStateSchema').toBe(true);
-		expect(json.variables.orgName).toBe(ORG_NAME);
-		expect(json.configId).toBe(content.meta.id);
-		expect(json.configVersion).toBe(content.meta.version);
+		await page.getByRole('button', { name: ui['share.button'] }).click();
+		// the button confirms, like „Text kopieren“ (no notice)
+		await expect(page.getByRole('button', { name: ui['share.copied'] })).toBeVisible();
+		const link = (await copied(page)).at(-1)?.['text/plain'] ?? '';
+		// readable: only what differs from the defaults
+		const query =
+			`?v=${content.meta.version}&orgName=${ORG_NAME.replace(/ /g, '+')}` +
+			`&responsibleRole=${encodeURIComponent(ROLE)}&grundregeln.weitere-tools=nur-liste`;
+		expect(new URL(link).search).toBe(query);
 
-		// „Neu beginnen“ may ask for confirmation (native confirm() or a <dialog>).
-		await page.getByRole('button', { name: ui['menu.progress'] }).click();
-		await page.getByRole('menuitem', { name: ui['action.restart'] }).click();
+		await page.getByRole('button', { name: ui['action.restart'] }).click();
 		await page.getByRole('dialog').getByRole('button', { name: ui['action.restart'] }).click();
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
+		// back at the defaults: a clean address
+		await expect(page).toHaveURL((url) => url.search === '');
 
-		await page.goto(routes.download);
-		await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(file);
-		// the file is read asynchronously; wait for the success notice before reloading the page
-		await expect(page.getByText(ui['settings.imported'])).toBeVisible();
+		// nothing of their own left: the link is loaded without asking, and stays in the address bar
+		await page.goto(link);
+		await expect(page.getByText(ui['share.loaded'])).toBeVisible();
+		await expect(page).toHaveURL((url) => url.search === query);
 		await page.goto(routes.setup);
 		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
 		await page.goto(routes.section('grundregeln'));
 		await expect(page.getByRole('radio', { name: NUR_LISTE })).toBeChecked();
+	});
+
+	test('a link over own work asks first; cancel keeps the own work (#23)', async ({ page }) => {
+		const shared = shareLink('orgName=Verein+aus+dem+Link');
+		await fillSetup(page);
+		await expect.poll(() => savedState(page)).toContain(ORG_NAME);
+
+		await page.goto(routes.setup + shared);
+		const dialog = page.getByRole('dialog', { name: ui['share.confirmTitle'] });
+		await expect(dialog).toBeVisible();
+		await dialog.getByRole('button', { name: ui['action.cancel'] }).click();
+		await expect(dialog).toBeHidden();
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue(ORG_NAME);
+		// the address bar shows the own state again
+		await expect(page).toHaveURL(/orgName=Testverein/);
+
+		await page.goto(routes.setup + shared);
+		await page
+			.getByRole('dialog', { name: ui['share.confirmTitle'] })
+			.getByRole('button', { name: ui['share.confirmAction'] })
+			.click();
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('Verein aus dem Link');
+		await expect(page).toHaveURL(/orgName=Verein\+aus\+dem\+Link/);
+	});
+
+	test('the address bar follows every change, keeps it across steps, and reloads silently', async ({
+		page
+	}) => {
+		await page.goto(routes.setup);
+		await expect(page).toHaveURL((url) => url.search === '');
+		await fillSetup(page);
+		await expect(page).toHaveURL(/orgName=Testverein\+Musterstadt\+e\.V\./);
+
+		// internal links drop the query; it comes back after the step change
+		await page
+			.getByRole('navigation', { name: ui['nav.label'] })
+			.getByRole('link', { name: new RegExp(sectionNavName('grundregeln')) })
+			.click();
+		await expect(page).toHaveURL(/\/abschnitt\/grundregeln\/\?v=.*orgName=Testverein/);
+		await page.getByRole('radio', { name: NUR_LISTE }).check();
+		await expect(page).toHaveURL(/grundregeln\.weitere-tools=nur-liste/);
+
+		// typing creates no back-button steps: one back goes to the setup step
+		await page.goBack();
+		await expect(page).toHaveURL(/\/setup\//);
+		await page.goForward();
+
+		// own URL: no confirmation on reload
+		await page.reload();
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expect(page.getByRole('radio', { name: NUR_LISTE })).toBeChecked();
+	});
+
+	test('a damaged link shows a notice and changes nothing', async ({ page }) => {
+		await page.goto(routes.setup + shareLink('orgName=%E0%A4%A'));
+		await expect(page.getByText(/Der Link konnte nicht geladen werden/)).toBeVisible();
+		await expect(page.getByLabel(variableLabel('orgName'))).toHaveValue('');
+		await expect(page).toHaveURL((url) => url.search === '');
 	});
 
 	test('tool use: one choice from strict to loose, only the chosen level is in the guideline', async ({
@@ -187,7 +249,7 @@ test.describe('flows (stream D UI)', () => {
 		await page.goto(routes.review);
 		const main = page.getByRole('main');
 		await expect(
-			main.getByText(/Erlaubt ist nur die Nutzung der Tools von der Liste/).first()
+			main.getByText(/Erlaubt ist die Nutzung der Tools von der Liste/).first()
 		).toBeVisible();
 		await expect(
 			main.getByText(/Weitere KI-Tools, die nicht in der Liste genannt werden/)
@@ -234,7 +296,7 @@ test.describe('flows (stream D UI)', () => {
 			.getByRole('link', { name: new RegExp(sectionNavName(content.sections[0].id)) });
 		await tabTo(page, next);
 		await page.keyboard.press('Enter');
-		await expect(page).toHaveURL(new RegExp(`/abschnitt/${content.sections[0].id}/$`));
+		await expect(page).toHaveURL(new RegExp(`/abschnitt/${content.sections[0].id}/(\\?[^#]*)?$`));
 
 		await page.goto(routes.setup);
 		await expect(org).toHaveValue(ORG_NAME);
@@ -313,7 +375,7 @@ test.describe('Start entry in the stepper', () => {
 		await expect(start).toBeVisible();
 		await expect(start).not.toHaveAttribute('aria-current', 'step');
 		await start.click();
-		await expect(page).toHaveURL(/\/$/);
+		await expect(page).toHaveURL(/\/(\?[^#]*)?$/);
 		await expect(start).toHaveAttribute('aria-current', 'step');
 	});
 });

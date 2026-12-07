@@ -1,15 +1,14 @@
-/** Importing settings from an older content version shows what changed (content/changelog.yaml). */
-import { resolve } from 'node:path';
+/** Opening a share link from an older content version shows what changed (content/changelog.yaml). */
 import { expect, test } from './fixtures.ts';
-import { content, ROOT, routes, ui } from './helpers.ts';
+import { content, routes, ui } from './helpers.ts';
 
-const OLD_SETTINGS = resolve(ROOT, 'tests/fixtures/settings/content-0.9.0.json');
+/** a share link made with content 0.9.0 */
+const OLD_LINK = '?v=0.9.0&orgName=Alter+Verein';
 
-test('import from 0.9.0 lists all newer changes and links to the affected steps', async ({
+test('a link from 0.9.0 lists all newer changes and links to the affected steps', async ({
 	page
 }) => {
-	await page.goto(routes.download);
-	await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(OLD_SETTINGS);
+	await page.goto(routes.download + OLD_LINK);
 
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await expect(dialog).toBeVisible();
@@ -25,7 +24,7 @@ test('import from 0.9.0 lists all newer changes and links to the affected steps'
 	// the short notice stays
 	await page.keyboard.press('Escape');
 	await expect(dialog).toBeHidden();
-	await expect(page.getByText(/Die Datei stammt aus Version 0\.9\.0/)).toBeVisible();
+	await expect(page.getByText(/Dieser Stand stammt aus Version 0\.9\.0/)).toBeVisible();
 
 	// the settings were applied, and a reload doesn't show the dialog again
 	await page.goto(routes.setup);
@@ -33,10 +32,9 @@ test('import from 0.9.0 lists all newer changes and links to the affected steps'
 });
 
 test('a link in the dialog goes to the step and closes it', async ({ page }) => {
-	await page.goto(routes.download);
-	await page.getByLabel(/Einstellungen.*(laden|importieren|öffnen)/i).setInputFiles(OLD_SETTINGS);
+	await page.goto(routes.download + OLD_LINK);
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await dialog.getByRole('link', { name: ui['nav.setup'] }).click();
-	await expect(page).toHaveURL(/\/setup\/?$/);
+	await expect(page).toHaveURL(/\/setup\/?(\?[^#]*)?$/);
 	await expect(dialog).toBeHidden();
 });

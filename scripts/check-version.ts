@@ -1,5 +1,5 @@
 /**
- * pnpm check:version — guards saved settings files against silently broken ids.
+ * pnpm check:version — guards share links and saved states against silently broken ids.
  *
  * Compares block / option ids of content/de/ with the same directory on the base ref
  * (default origin/main; override with CHECK_VERSION_BASE=<ref>). The base may still use the old

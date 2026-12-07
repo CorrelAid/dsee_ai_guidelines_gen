@@ -1,35 +1,7 @@
 /** „Text kopieren“: formatted (text/html + text/plain), Markdown and plain text reach the clipboard. */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { downloadAs, fillSetup, ORG_NAME, ui } from './helpers.ts';
-
-declare global {
-	interface Window {
-		__copied: Record<string, string>[];
-	}
-}
-
-/** Records clipboard writes instead of touching the system clipboard (works in every browser). */
-async function recordClipboard(page: Page) {
-	await page.addInitScript(() => {
-		window.__copied = [];
-		const clip = {
-			async write(items: ClipboardItem[]) {
-				for (const item of items) {
-					const entry: Record<string, string> = {};
-					for (const type of item.types) entry[type] = await (await item.getType(type)).text();
-					window.__copied.push(entry);
-				}
-			},
-			async writeText(text: string) {
-				window.__copied.push({ 'text/plain': text });
-			}
-		};
-		Object.defineProperty(navigator, 'clipboard', { value: clip, configurable: true });
-	});
-}
-
-const copied = (page: Page) => page.evaluate(() => window.__copied);
+import { copied, downloadAs, fillSetup, ORG_NAME, recordClipboard, ui } from './helpers.ts';
 
 /** Open the „Text kopieren“ menu and pick an entry. */
 async function copyAs(page: Page, label: string) {

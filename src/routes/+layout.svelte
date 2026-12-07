@@ -3,18 +3,19 @@
 	import '../app.css';
 	import { Tooltip } from 'bits-ui';
 	import { onMount } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Notices from '#lib/components/Notices.svelte';
-	import ProgressMenu from '#lib/components/ProgressMenu.svelte';
+	import HeaderActions from '#lib/components/HeaderActions.svelte';
 	import Preview from '#lib/components/Preview.svelte';
 	import Stepper from '#lib/components/Stepper.svelte';
 	import { content, theme } from '#lib/content.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { registerServiceWorker } from '#lib/pwa.ts';
+	import { decodeState, isShareQuery } from '#lib/state/share.ts';
 	import { samePath } from '#lib/state/nav.ts';
 	import { themeToCss } from '#lib/theme/css.ts';
 	import { t } from '#lib/ui.ts';
@@ -71,6 +72,68 @@
 		// hydrated + saved state restored: inputs are live from here on (e2e tests wait for this)
 		document.documentElement.dataset.ready = 'true';
 		registerServiceWorker();
+		readUrl();
+		// leaving within the debounce: still leave the current state in the URL (reload, history)
+		const flush = () => {
+			if (!urlReady || app.pendingShare !== null) return;
+			const url = urlFor(app.urlQuery());
+			if (url) history.replaceState(history.state, '', url);
+		};
+		window.addEventListener('pagehide', flush);
+		return () => window.removeEventListener('pagehide', flush);
+	});
+
+	/*
+	 * URL ↔ state (#23, state/share.ts). The address bar always shows the current settings as
+	 * readable query parameters, so the URL can be bookmarked, reloaded or passed on. The store stays
+	 * the source of truth: the URL is read once on entry and only written after that.
+	 * Writes are debounced (browsers throttle history updates: Safari throws after 100 in 30 s) and
+	 * replace the history entry (shallow: no load, no scroll or focus change), so typing never
+	 * creates back-button steps. Internal links drop the query; afterNavigate puts it back.
+	 */
+	const URL_DEBOUNCE = 400;
+	/** true once the URL on entry has been read; until then the URL must not be overwritten */
+	let urlReady = $state(false);
+
+	/** Settings in the URL on entry: the user's own (reload, bookmark) or a share link. */
+	function readUrl() {
+		if (app.ready && isShareQuery(location.search)) {
+			try {
+				app.openShared(decodeState(location.search, content.config));
+			} catch (e) {
+				app.notify(
+					t('share.invalid', { error: e instanceof Error ? e.message : String(e) }),
+					'error'
+				);
+			}
+		}
+		urlReady = true;
+	}
+
+	/** The current page with `query`, or null if the address bar already shows it. */
+	function urlFor(query: string): string | null {
+		if (location.search.replace(/^\?/, '') === query) return null;
+		return `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
+	}
+
+	function writeUrl(query: string) {
+		const url = urlFor(query);
+		// the current page, only the query changes: already a resolved path
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		if (url) void goto(url, { shallow: true, replace: true, state: page.state });
+	}
+
+	$effect(() => {
+		// not while a share link waits for confirmation: its query must stay until then
+		if (!urlReady || !app.ready || app.pendingShare !== null) return;
+		const query = app.urlQuery();
+		const timer = setTimeout(() => writeUrl(query), URL_DEBOUNCE);
+		return () => clearTimeout(timer);
+	});
+
+	afterNavigate(({ type }) => {
+		if (type !== 'enter' && urlReady && app.ready && app.pendingShare === null)
+			writeUrl(app.urlQuery());
 	});
 
 	// Mark form steps as visited. Gap links point at a field: focus it (the browser only scrolls).
@@ -114,7 +177,7 @@
 					>{t('app.title')}</a
 				>
 				{#if app.ready}
-					<ProgressMenu onrestart={() => (confirmRestart = true)} />
+					<HeaderActions onrestart={() => (confirmRestart = true)} />
 				{/if}
 			</div>
 			{#if app.ready}
@@ -165,6 +228,19 @@
 		onconfirm={() => app.restart()}
 	>
 		<p>{t('restart.confirm')}</p>
+	</ConfirmDialog>
+	<ConfirmDialog
+		bind:open={
+			() => app.pendingShare !== null,
+			(open) => {
+				if (!open) app.cancelShared();
+			}
+		}
+		title={t('share.confirmTitle')}
+		confirmLabel={t('share.confirmAction')}
+		onconfirm={() => app.confirmShared()}
+	>
+		<p>{t('share.confirm')}</p>
 	</ConfirmDialog>
 {/if}
 

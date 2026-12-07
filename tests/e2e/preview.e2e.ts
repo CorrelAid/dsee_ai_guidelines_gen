@@ -3,7 +3,7 @@ import { expect, test } from './fixtures.ts';
 import { ui } from './helpers.ts';
 
 const NUR_LISTE = /Nur Tools von der Liste/;
-const NUR_LISTE_TEXT = 'Erlaubt ist nur die Nutzung der Tools von der Liste';
+const NUR_LISTE_TEXT = 'Erlaubt ist die Nutzung der Tools von der Liste';
 const OTHER_BLOCK_TEXT = 'Wir haben folgende KI-Tools als Organisation geprüft';
 
 test.describe('block preview', () => {

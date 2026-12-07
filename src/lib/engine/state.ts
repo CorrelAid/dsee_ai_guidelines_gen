@@ -200,7 +200,7 @@ const KNOWN_TOP = new Set([
 ]);
 
 /**
- * Accepts anything (parsed settings file or localStorage blob). Applies meta.migrations.renamed,
+ * Accepts anything (decoded share link or localStorage blob). Applies meta.migrations.renamed,
  * drops unknown keys/ids/invalid values with a notice, fills missing keys from defaults.
  * Throws only if `raw` is not an object or configId differs.
  */

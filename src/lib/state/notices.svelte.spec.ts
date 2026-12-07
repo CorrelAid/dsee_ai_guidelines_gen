@@ -40,14 +40,76 @@ describe('notices', () => {
 		expect(texts(store)).toEqual(['Kopiert']);
 	});
 
-	it('importing old settings shows its warnings together with the success notice', () => {
+	it('loading an old share link shows its warnings together with the success notice', () => {
 		const store = new AppStore(compileContent(config));
 		store.notify('vorher');
 		const old = { ...$state.snapshot(store.state), configVersion: '1.0.0' };
-		expect(store.importSettings(JSON.stringify(old))).toBe(true);
+		expect(store.applyShared(old)).toBe(true);
 		const shown = texts(store);
 		expect(shown).not.toContain('vorher');
 		expect(shown.at(-1)).toMatch(/geladen/);
 		expect(shown.some((t) => /Version 1\.0\.0/.test(t))).toBe(true);
+	});
+});
+
+describe('share links', () => {
+	const changed = (store: AppStore) => ({
+		...$state.snapshot(store.state),
+		selections: { 's.b': false }
+	});
+
+	it('applies a link at once when there is no own work yet', () => {
+		const store = new AppStore(compileContent(config));
+		expect(store.hasWork).toBe(false);
+		store.openShared(changed(store));
+		expect(store.pendingShare).toBeNull();
+		expect(store.state.selections['s.b']).toBe(false);
+	});
+
+	it('the date alone is not own work', () => {
+		const store = new AppStore(compileContent(config));
+		store.state.variables.date = '2020-01-01';
+		expect(store.hasWork).toBe(false);
+	});
+
+	it('asks before replacing own work; cancelling keeps it', () => {
+		const store = new AppStore(compileContent(config));
+		store.state.variables.orgName = 'Eigener Verein';
+		expect(store.hasWork).toBe(true);
+		store.openShared(changed(new AppStore(compileContent(config))));
+		expect(store.pendingShare).not.toBeNull();
+		expect(store.state.variables.orgName).toBe('Eigener Verein');
+		store.cancelShared();
+		expect(store.pendingShare).toBeNull();
+		expect(store.state.variables.orgName).toBe('Eigener Verein');
+	});
+
+	it('confirming replaces own work with the link', () => {
+		const store = new AppStore(compileContent(config));
+		store.state.variables.orgName = 'Eigener Verein';
+		store.openShared(changed(new AppStore(compileContent(config))));
+		store.confirmShared();
+		expect(store.pendingShare).toBeNull();
+		expect(store.state.variables.orgName).toBe('');
+		expect(store.state.selections['s.b']).toBe(false);
+		expect(texts(store).at(-1)).toMatch(/aus dem Link wurde geladen/);
+	});
+
+	it('the own state in the URL (reload, bookmark) loads silently, logo and date aside', () => {
+		const store = new AppStore(compileContent(config));
+		store.state.variables.orgName = 'Eigener Verein';
+		store.state.branding.logo = 'data:image/png;base64,AAAA';
+		store.notify('vorher');
+		const own = { ...$state.snapshot(store.state), branding: { primary: null, logo: null } };
+		store.openShared({ ...own, variables: { ...own.variables, date: '2020-01-01' } });
+		expect(store.pendingShare).toBeNull();
+		expect(store.state.branding.logo).not.toBeNull();
+		expect(texts(store)).toEqual(['vorher']);
+	});
+
+	it('a link for another generator is refused with a notice', () => {
+		const store = new AppStore(compileContent(config));
+		expect(store.applyShared({ configId: 'anderer' })).toBe(false);
+		expect(store.notices[0]?.kind).toBe('error');
 	});
 });

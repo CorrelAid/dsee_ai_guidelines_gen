@@ -1,5 +1,5 @@
 /**
- * CONTRACT — app state = settings-file format.
+ * CONTRACT — app state = format of share links (state/share.ts) and the localStorage autosave.
  *
  * Key formats:
  *  selections   "section.block" -> toggle: boolean | oneOf: variantId | anyOf: variantId[] | list: itemId[]

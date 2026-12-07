@@ -45,8 +45,9 @@
 			type="button"
 			class="primary"
 			onclick={() => {
-				open = false;
+				// confirm first: a bound `open` setter may treat closing as cancelling
 				onconfirm();
+				open = false;
 			}}>{confirmLabel}</button
 		>
 	</div>
