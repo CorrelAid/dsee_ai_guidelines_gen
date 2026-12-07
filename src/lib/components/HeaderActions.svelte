@@ -1,6 +1,6 @@
 <!--
   Header buttons: „Teilen“ and „Neu beginnen“ (#23).
-  „Teilen“ gives a link with the current state in the URL fragment (state/share.ts): on touch
+  „Teilen“ gives a link to the start page with the current state as query (state/share.ts): on touch
   devices through the system share sheet, otherwise copied to the clipboard; like „Text kopieren“
   the button itself confirms („Link kopiert“), no notice. The link is built synchronously in the
   click, so share/copy still count as a user action (Safari refuses them after an await).
@@ -25,7 +25,7 @@
 		typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
 
 	async function share() {
-		const url = `${location.origin}${resolve('/')}#${app.shareHash()}`;
+		const url = `${location.origin}${resolve('/')}?${app.shareQuery()}`;
 		// the one thing the link leaves out is worth a notice
 		const noLogo = () => {
 			if (app.state.branding.logo) app.notify(t('share.noLogo'));

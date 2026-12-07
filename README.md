@@ -27,11 +27,12 @@ Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + a
 
 ## Share links
 
-„Teilen“ puts the settings into the URL fragment as readable parameters, only where they differ
-from the defaults. Links can also be written by hand, e.g. a preset for member organisations:
+The address bar always shows the current settings as readable query parameters, only where they
+differ from the defaults (a clean URL while everything is at its default). „Teilen“ copies that
+link. Links can also be written by hand, e.g. a preset for member organisations:
 
 ```
-https://<host>/#v=0.12.1&grundregeln.weitere-tools=nur-liste&praeambel.zweck=0
+https://<host>/?v=0.12.1&grundregeln.weitere-tools=nur-liste&praeambel.zweck=0
 ```
 
 | Key                        | Value                                                                  |

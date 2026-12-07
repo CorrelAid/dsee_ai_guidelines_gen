@@ -3,7 +3,7 @@ import { content } from '#lib/content.ts';
 import { defaultState, indexConfig, migrateState } from '#lib/engine/state.ts';
 import { isChoice, type ContentConfig } from '#lib/schema/content.ts';
 import type { AppState } from '#lib/schema/state.ts';
-import { decodeState, encodeState, isShareHash } from './share.ts';
+import { decodeState, encodeState, isShareQuery } from './share.ts';
 
 const TODAY = '2026-12-07';
 const config = content.config;
@@ -83,7 +83,7 @@ describe('share links', () => {
 	it('reads a hand-written link; unknown keys become notices', () => {
 		const r = migrateState(
 			decodeState(
-				`#v=${version}&orgName=Hand+geschrieben&praeambel.zweck=0&gibt-es-nicht=1`,
+				`?v=${version}&orgName=Hand+geschrieben&praeambel.zweck=0&gibt-es-nicht=1`,
 				config
 			),
 			config,
@@ -104,16 +104,15 @@ describe('share links', () => {
 		expect(r.state.selections['praeambel.zweck']).toBe(false);
 	});
 
-	it('recognises share fragments only', () => {
-		expect(isShareHash(`#v=${version}`)).toBe(true);
-		expect(isShareHash(`#orgName=X&v=${version}`)).toBe(true);
-		expect(isShareHash('#f-grundregeln.tools.liste')).toBe(false);
-		expect(isShareHash('#main')).toBe(false);
-		expect(isShareHash('')).toBe(false);
+	it('recognises settings queries only', () => {
+		expect(isShareQuery(`?v=${version}`)).toBe(true);
+		expect(isShareQuery(`?orgName=X&v=${version}`)).toBe(true);
+		expect(isShareQuery('?utm_source=mail')).toBe(false);
+		expect(isShareQuery('')).toBe(false);
 	});
 
-	it('refuses damaged fragments with a readable message', () => {
+	it('refuses damaged queries with a readable message', () => {
 		expect(() => decodeState('v=1&orgName=%E0%A4%A', config)).toThrow(/beschädigt/);
-		expect(() => decodeState('#main', config)).toThrow(/kein Link/);
+		expect(() => decodeState('?utm_source=mail', config)).toThrow(/kein Link/);
 	});
 });

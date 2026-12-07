@@ -184,12 +184,7 @@ export class AppStore {
 	 */
 	get hasWork(): boolean {
 		if (!this.#state) return false;
-		const fresh = this.#fresh();
-		const own = $state.snapshot(this.#state) as AppState;
-		return !sameJson(
-			{ ...own, variables: { ...own.variables, date: '' } },
-			{ ...fresh, variables: { ...fresh.variables, date: '' } }
-		);
+		return !sameSettings($state.snapshot(this.#state) as AppState, this.#fresh());
 	}
 
 	#migrate(raw: unknown): MigrationResult {
@@ -305,16 +300,30 @@ export class AppStore {
 		}
 	}
 
-	/** Fragment of the share link for the current state, without '#' (see state/share.ts). */
-	shareHash(): string {
+	/** Query of the share link for the current state, without '?' (see state/share.ts). */
+	shareQuery(): string {
 		return encodeState($state.snapshot(this.state) as AppState, this.content.config, todayIso());
 	}
 
+	/** Query for the address bar: empty while everything is at its default (a clean URL). */
+	urlQuery(): string {
+		const q = this.shareQuery();
+		return q === `v=${encodeURIComponent(this.content.config.meta.version)}` ? '' : q;
+	}
+
 	/**
-	 * Settings from an opened share link: applied at once, or held for confirmation (`pendingShare`)
-	 * when they would replace the user's own work.
+	 * Settings from the URL: nothing to do if they are the user's own (reload, bookmark); otherwise
+	 * applied at once, or held for confirmation (`pendingShare`) when they would replace own work.
 	 */
 	openShared(raw: unknown) {
+		let incoming: AppState;
+		try {
+			incoming = this.#migrate(raw).state;
+		} catch (e) {
+			this.notify(t('share.invalid', { error: message(e) }), 'error');
+			return;
+		}
+		if (this.#state && sameSettings(incoming, $state.snapshot(this.#state) as AppState)) return;
 		if (this.hasWork) this.pendingShare = raw;
 		else this.applyShared(raw);
 	}
@@ -343,6 +352,19 @@ export class AppStore {
 			return false;
 		}
 	}
+}
+
+/**
+ * Same settings, apart from the date (it defaults to today, so the same state from an earlier day
+ * would otherwise always differ) and the logo (never part of a link).
+ */
+function sameSettings(a: AppState, b: AppState): boolean {
+	const plain = (s: AppState) => ({
+		...s,
+		variables: { ...s.variables, date: '' },
+		branding: { ...s.branding, logo: null }
+	});
+	return sameJson(plain(a), plain(b));
 }
 
 /** Structural equality of JSON values, independent of key order. */

@@ -95,6 +95,18 @@ describe('share links', () => {
 		expect(texts(store).at(-1)).toMatch(/aus dem Link wurde geladen/);
 	});
 
+	it('the own state in the URL (reload, bookmark) loads silently, logo and date aside', () => {
+		const store = new AppStore(compileContent(config));
+		store.state.variables.orgName = 'Eigener Verein';
+		store.state.branding.logo = 'data:image/png;base64,AAAA';
+		store.notify('vorher');
+		const own = { ...$state.snapshot(store.state), branding: { primary: null, logo: null } };
+		store.openShared({ ...own, variables: { ...own.variables, date: '2020-01-01' } });
+		expect(store.pendingShare).toBeNull();
+		expect(store.state.branding.logo).not.toBeNull();
+		expect(texts(store)).toEqual(['vorher']);
+	});
+
 	it('a link for another generator is refused with a notice', () => {
 		const store = new AppStore(compileContent(config));
 		expect(store.applyShared({ configId: 'anderer' })).toBe(false);

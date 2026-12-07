@@ -3,7 +3,7 @@ import { expect, test } from './fixtures.ts';
 import { content, routes, ui } from './helpers.ts';
 
 /** a share link made with content 0.9.0 */
-const OLD_LINK = '#v=0.9.0&orgName=Alter+Verein';
+const OLD_LINK = '?v=0.9.0&orgName=Alter+Verein';
 
 test('a link from 0.9.0 lists all newer changes and links to the affected steps', async ({
 	page
@@ -35,6 +35,6 @@ test('a link in the dialog goes to the step and closes it', async ({ page }) => 
 	await page.goto(routes.download + OLD_LINK);
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await dialog.getByRole('link', { name: ui['nav.setup'] }).click();
-	await expect(page).toHaveURL(/\/setup\/?$/);
+	await expect(page).toHaveURL(/\/setup\/?(\?[^#]*)?$/);
 	await expect(dialog).toBeHidden();
 });

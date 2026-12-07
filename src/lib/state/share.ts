@@ -1,12 +1,13 @@
 /**
- * Share links (#23): the settings as readable parameters in the URL fragment, only where they
- * differ from the defaults of the content version they were made with.
+ * Share links (#23): the settings as readable query parameters, only where they differ from the
+ * defaults of the content version they were made with. The address bar always shows the current
+ * state (kept in sync by the root layout), so the URL itself can be bookmarked or passed on.
  *
- *   …/#v=0.12.1&orgName=Testverein+e.V.&praeambel.zweck=0&grundregeln.weitere-tools=nur-liste
+ *   …/?v=0.12.1&orgName=Testverein+e.V.&praeambel.zweck=0&grundregeln.weitere-tools=nur-liste
  *
  * | key                                   | value                                              |
  * | ------------------------------------- | -------------------------------------------------- |
- * | `v`                                   | content version; marks the fragment as a share link |
+ * | `v`                                   | content version; marks the query as settings       |
  * | variable id (`orgName`, …)            | text; `date` only if it isn't the sender's today   |
  * | `section.block`                       | on/off block `1`/`0`; choose one: option id;       |
  * |                                       | choose many: option ids separated by `,`           |
@@ -18,7 +19,7 @@
  * | `primary`                             | accent colour                                      |
  *
  * Values are percent-encoded with `+` for spaces (as in forms). The logo is never included (a
- * data URL is far too big). The fragment never reaches the server or the offline cache.
+ * data URL is far too big). The offline cache ignores the query (vite.config.ts).
  *
  * Missing keys mean "default": decodeState() returns a partial state, and migrateState() fills
  * the rest from the current content and handles renamed or removed ids, unknown keys and links
@@ -51,7 +52,7 @@ function dec(s: string): string {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/** The fragment for a state, without '#'. `today` is the sender's date (ISO), so `date` is left out when unchanged. */
+/** The query for a state, without '?'. `today` is the sender's date (ISO), so `date` is left out when unchanged. */
 export function encodeState(state: AppState, config: ContentConfig, today: string): string {
 	const d = defaultState(config, today);
 	const out: string[] = [`v=${enc(state.configVersion)}`];
@@ -76,10 +77,10 @@ export function encodeState(state: AppState, config: ContentConfig, today: strin
 	return out.join('&');
 }
 
-/** Key/value pairs of a fragment (with or without '#'), in order. */
-function pairs(hash: string): [string, string][] {
-	return hash
-		.replace(/^#/, '')
+/** Key/value pairs of a query (with or without '?'), in order. */
+function pairs(search: string): [string, string][] {
+	return search
+		.replace(/^\?/, '')
 		.split('&')
 		.filter(Boolean)
 		.map((p) => {
@@ -88,9 +89,9 @@ function pairs(hash: string): [string, string][] {
 		});
 }
 
-/** true if a URL fragment (with or without '#') is a share link: it has a `v=` parameter. */
-export function isShareHash(hash: string): boolean {
-	return /^#?(?:[^&]*&)*v=/.test(hash);
+/** true if a URL query (with or without '?') holds settings: it has a `v=` parameter. */
+export function isShareQuery(search: string): boolean {
+	return /^\??(?:[^&]*&)*v=/.test(search);
 }
 
 /** Current ref for a ref from an older content version (meta.migrations.renamed, longest match). */
@@ -104,12 +105,12 @@ function currentRef(config: ContentConfig, ref: string): string {
 }
 
 /**
- * The raw (partial) settings of a share fragment, for migrateState(). Keys are sorted by their
+ * The raw (partial) settings of a share query, for migrateState(). Keys are sorted by their
  * shape; the block's kind (looked up through renames) decides how a selection value is read.
  * Throws with a German message if the fragment is not a share link or is damaged.
  */
-export function decodeState(hash: string, config: ContentConfig): unknown {
-	if (!isShareHash(hash)) throw new Error('Das ist kein Link mit Einstellungen.');
+export function decodeState(search: string, config: ContentConfig): unknown {
+	if (!isShareQuery(search)) throw new Error('Das ist kein Link mit Einstellungen.');
 	const { blocks } = indexConfig(config);
 	const variableIds = new Set([
 		...config.variables.map((v) => v.id),
@@ -132,7 +133,7 @@ export function decodeState(hash: string, config: ContentConfig): unknown {
 		appends
 	};
 
-	for (const [key, value] of pairs(hash)) {
+	for (const [key, value] of pairs(search)) {
 		if (key === 'v') raw.configVersion = value;
 		else if (key === 'footerNote') raw.options = { footerNote: value !== '0' };
 		else if (key === 'primary') raw.branding = { primary: value, logo: null };

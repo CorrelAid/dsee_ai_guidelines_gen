@@ -27,7 +27,7 @@ test('start page links „weiterführenden Links“ to the links page in the sam
 	const link = page.locator('.intro').getByRole('link', { name: 'weiterführenden Links' });
 	await expect(link).not.toHaveAttribute('target', '_blank');
 	await link.click();
-	await expect(page).toHaveURL(/\/links\/$/);
+	await expect(page).toHaveURL(/\/links\/(\?[^#]*)?$/);
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
@@ -98,7 +98,7 @@ test('the title in the header links to the start page (#38)', async ({ page }) =
 	const brand = page.locator('header.site-header').getByRole('link', { name: ui['app.title'] });
 	await expect(brand).not.toHaveAttribute('aria-current');
 	await brand.click();
-	await expect(page).toHaveURL(/\/$/);
+	await expect(page).toHaveURL(/\/(\?[^#]*)?$/);
 	await expect(brand).toHaveAttribute('aria-current', 'page');
 });
 

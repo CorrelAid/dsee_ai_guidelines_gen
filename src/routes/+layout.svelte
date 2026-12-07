@@ -3,7 +3,7 @@
 	import '../app.css';
 	import { Tooltip } from 'bits-ui';
 	import { onMount } from 'svelte';
-	import { afterNavigate, replaceState } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
@@ -15,7 +15,7 @@
 	import { content, theme } from '#lib/content.ts';
 	import { app } from '#lib/state/app.svelte.ts';
 	import { registerServiceWorker } from '#lib/pwa.ts';
-	import { decodeState, isShareHash } from '#lib/state/share.ts';
+	import { decodeState, isShareQuery } from '#lib/state/share.ts';
 	import { samePath } from '#lib/state/nav.ts';
 	import { themeToCss } from '#lib/theme/css.ts';
 	import { t } from '#lib/ui.ts';
@@ -72,32 +72,69 @@
 		// hydrated + saved state restored: inputs are live from here on (e2e tests wait for this)
 		document.documentElement.dataset.ready = 'true';
 		registerServiceWorker();
-		openShareLink();
-		// a link pasted into a tab that is already on the same page only changes the fragment
-		const onHash = () => openShareLink();
-		window.addEventListener('hashchange', onHash);
-		return () => window.removeEventListener('hashchange', onHash);
+		readUrl();
+		// leaving within the debounce: still leave the current state in the URL (reload, history)
+		const flush = () => {
+			if (!urlReady || app.pendingShare !== null) return;
+			const url = urlFor(app.urlQuery());
+			if (url) history.replaceState(history.state, '', url);
+		};
+		window.addEventListener('pagehide', flush);
+		return () => window.removeEventListener('pagehide', flush);
 	});
 
-	/**
-	 * A share link (`#s=v1.…`, #23): load its settings (after confirmation if they would replace own
-	 * work), then drop the fragment so a reload doesn't load them again.
+	/*
+	 * URL ↔ state (#23, state/share.ts). The address bar always shows the current settings as
+	 * readable query parameters, so the URL can be bookmarked, reloaded or passed on. The store stays
+	 * the source of truth: the URL is read once on entry and only written after that.
+	 * Writes are debounced (browsers throttle history updates: Safari throws after 100 in 30 s) and
+	 * replace the history entry (shallow: no load, no scroll or focus change), so typing never
+	 * creates back-button steps. Internal links drop the query; afterNavigate puts it back.
 	 */
-	function openShareLink() {
-		const hash = location.hash;
-		if (!isShareHash(hash) || !app.ready) return;
-		try {
-			app.openShared(decodeState(hash, content.config));
-		} catch (e) {
-			app.notify(
-				t('share.invalid', { error: e instanceof Error ? e.message : String(e) }),
-				'error'
-			);
+	const URL_DEBOUNCE = 400;
+	/** true once the URL on entry has been read; until then the URL must not be overwritten */
+	let urlReady = $state(false);
+
+	/** Settings in the URL on entry: the user's own (reload, bookmark) or a share link. */
+	function readUrl() {
+		if (app.ready && isShareQuery(location.search)) {
+			try {
+				app.openShared(decodeState(location.search, content.config));
+			} catch (e) {
+				app.notify(
+					t('share.invalid', { error: e instanceof Error ? e.message : String(e) }),
+					'error'
+				);
+			}
 		}
-		// the current page without the fragment: already a resolved path
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(location.pathname + location.search, page.state);
+		urlReady = true;
 	}
+
+	/** The current page with `query`, or null if the address bar already shows it. */
+	function urlFor(query: string): string | null {
+		if (location.search.replace(/^\?/, '') === query) return null;
+		return `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
+	}
+
+	function writeUrl(query: string) {
+		const url = urlFor(query);
+		// the current page, only the query changes: already a resolved path
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		if (url) void goto(url, { shallow: true, replace: true, state: page.state });
+	}
+
+	$effect(() => {
+		// not while a share link waits for confirmation: its query must stay until then
+		if (!urlReady || !app.ready || app.pendingShare !== null) return;
+		const query = app.urlQuery();
+		const timer = setTimeout(() => writeUrl(query), URL_DEBOUNCE);
+		return () => clearTimeout(timer);
+	});
+
+	afterNavigate(({ type }) => {
+		if (type !== 'enter' && urlReady && app.ready && app.pendingShare === null)
+			writeUrl(app.urlQuery());
+	});
 
 	// Mark form steps as visited. Gap links point at a field: focus it (the browser only scrolls).
 	afterNavigate(() => requestAnimationFrame(() => remeasure?.()));
