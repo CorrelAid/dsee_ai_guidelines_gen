@@ -29,9 +29,9 @@ import {
 /** Text of a block that is selected by default (praeambel.zweck, toggle default true). */
 const SELECTED_BLOCK = 'Zweck der Nutzung';
 // accessible name = variant label (its text contains an inline <select>, so it isn't part of the label)
-const NUR_LISTE = /Nur Tools von der Liste/;
+const NUR_LISTE = /Nur diese Tools erlaubt/;
 // accessible name = option title; its text is the description
-const WEITERE_TOOLS_IMPRESSUM = /Weitere Tools mit Mindestanforderungen/;
+const ANDERE_MINDEST = /Mit Mindestanforderungen/;
 
 const squash = (s: string) => s.replace(/[\s­-]+/g, '');
 
@@ -159,7 +159,7 @@ test.describe('flows (stream D UI)', () => {
 		// readable: only what differs from the defaults
 		const query =
 			`?v=${content.meta.version}&orgName=${ORG_NAME.replace(/ /g, '+')}` +
-			`&responsibleRole=${encodeURIComponent(ROLE)}&grundregeln.weitere-tools=nur-liste`;
+			`&responsibleRole=${encodeURIComponent(ROLE)}&grundregeln.verbindlichkeit=nur-liste`;
 		expect(new URL(link).search).toBe(query);
 
 		await page.getByRole('button', { name: ui['action.restart'] }).click();
@@ -217,7 +217,7 @@ test.describe('flows (stream D UI)', () => {
 			.click();
 		await expect(page).toHaveURL(/\/abschnitt\/grundregeln\/\?v=.*orgName=Testverein/);
 		await page.getByRole('radio', { name: NUR_LISTE }).check();
-		await expect(page).toHaveURL(/grundregeln\.weitere-tools=nur-liste/);
+		await expect(page).toHaveURL(/grundregeln\.verbindlichkeit=nur-liste/);
 
 		// typing creates no back-button steps: one back goes to the setup step
 		await page.goBack();
@@ -260,33 +260,43 @@ test.describe('flows (stream D UI)', () => {
 		await expect(page).toHaveURL((url) => url.search === '');
 	});
 
-	test('tool use: one choice from strict to loose, only the chosen level is in the guideline', async ({
+	test('tool list: recommend or allow only, list under the choice, optional extras', async ({
 		page
 	}) => {
 		await page.goto(routes.section('grundregeln'));
-		const impressum = page.getByRole('radio', { name: WEITERE_TOOLS_IMPRESSUM });
-		await expect(impressum).toBeChecked(); // default level
+		const main = page.getByRole('main');
+		// default: recommend the listed tools; other tools with minimum requirements
+		await expect(page.getByRole('radio', { name: /Tools empfehlen/ })).toBeChecked();
+		await expect(page.getByRole('radio', { name: ANDERE_MINDEST })).toBeChecked();
+		await expect(
+			page.getByRole('textbox', { name: 'Empfohlene Tools', exact: true })
+		).toBeVisible();
+		// a list of excluded tools is available while tools are only recommended
+		await expect(
+			page.getByRole('checkbox', { name: /Tools, die nicht genutzt werden sollen/ })
+		).toBeEnabled();
+
 		await page.getByRole('radio', { name: NUR_LISTE }).check();
-		await expect(impressum).not.toBeChecked();
+		await expect(page.getByRole('textbox', { name: 'Erlaubte Tools', exact: true })).toBeVisible();
+		// options of the other variant stay visible, but disabled
+		await expect(page.getByRole('radio', { name: ANDERE_MINDEST })).toBeDisabled();
+		await expect(
+			page.getByRole('checkbox', { name: /Tools, die nicht genutzt werden sollen/ })
+		).toBeDisabled();
 
 		await page.goto(routes.review);
-		const main = page.getByRole('main');
 		await expect(
-			main.getByText(/Erlaubt ist die Nutzung der Tools von der Liste/).first()
+			main.getByText(/dürfen nur die KI-Tools von unserer Tool-Liste/).first()
 		).toBeVisible();
-		await expect(
-			main.getByText(/Weitere KI-Tools, die nicht in der Liste genannt werden/)
-		).toHaveCount(0);
-		// tool list: listed in the document by default (empty → placeholder), or a link to an external list
-		await expect(
-			main.getByText(/Wir haben folgende KI-Tools als Organisation geprüft/).first()
-		).toBeVisible();
-		await expect(main.getByText(/Die Liste ist einsehbar unter/)).toHaveCount(0);
+		await expect(main.getByText(/Erlaubt sind:/).first()).toBeVisible();
+		await expect(main.getByText(/Andere KI-Tools dürfen genutzt werden/)).toHaveCount(0);
+
+		// list kept elsewhere: link instead of the enumerated tools
 		await page.goto(routes.section('grundregeln'));
-		await page.getByRole('radio', { name: 'Liste an anderer Stelle' }).check();
+		await page.getByRole('checkbox', { name: 'Liste an anderer Stelle' }).check();
 		await page.goto(routes.review);
-		await expect(main.getByText(/Die Liste ist einsehbar unter/).first()).toBeVisible();
-		await expect(main.getByText(/Wir haben folgende KI-Tools/)).toHaveCount(0);
+		await expect(main.getByText(/Tool-Liste ist einsehbar unter/).first()).toBeVisible();
+		await expect(main.getByText(/Erlaubt sind:/)).toHaveCount(0);
 	});
 
 	test('setup can be completed with the keyboard only', async ({ page }) => {

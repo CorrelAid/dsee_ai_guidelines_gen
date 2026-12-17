@@ -26,7 +26,7 @@ differ from the defaults (a clean URL while everything is at its default). „Te
 link. Links can also be written by hand, e.g. a preset for member organisations:
 
 ```
-https://<host>/?v=0.12.1&grundregeln.weitere-tools=nur-liste&praeambel.zweck=0
+https://<host>/?v=0.13.0&grundregeln.verbindlichkeit=nur-liste&praeambel.zweck=0
 ```
 
 | Key                        | Value                                                                  |

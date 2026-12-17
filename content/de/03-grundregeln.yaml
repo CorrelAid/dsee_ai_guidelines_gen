@@ -6,63 +6,112 @@ subsections:
   - id: tools
     title: Auswahl von KI-Tools
     blocks:
-      # Either list the tools in the guideline itself, or point to a list kept elsewhere.
-      - id: liste
-        choose: one
-        label: Wo steht die Tool-Liste?
-        default: im-dokument
-        options:
-          - id: im-dokument
-            label: Tools hier auflisten
-            text: >-
-              Wir haben folgende KI-Tools als Organisation geprüft: [Geprüfte Tools]
-            fields:
-              # One tool per line; the document lists them as „Tool A, Tool B“.
-              Geprüfte Tools:
-                type: list
-                example: "Tool A (für Texte)\nTool B (für Übersetzungen)"
-          - id: extern
-            label: Liste an anderer Stelle
-            text: >-
-              Wir stellen eine Liste mit KI-Tools bereit, die wir als Organisation geprüft haben.
-              Die Liste ist einsehbar unter: [Link zur Tool-Liste].
-            fields:
-              Link zur Tool-Liste: { type: url, example: https://… }
-      # One decision from strict to loose (replaces „Nur diese Tools erlaubt“ + „Weitere KI-Tools“).
-      # The recommendation of the listed tools is part of the options where it makes sense.
+      # How binding the list is (#92). The list itself sits under the chosen option, unless it's
+      # kept elsewhere („liste-extern“). Replaces „liste“ + „weitere-tools“ (until 0.12).
       # TODO default
-      - id: weitere-tools
+      - id: verbindlichkeit
         choose: one
-        label: Welche KI-Tools dürfen genutzt werden?
-        default: impressum
+        label: Wie verbindlich ist eure Tool-Liste?
+        default: empfehlen
         options:
           - id: nur-liste
-            label: Nur Tools von der Liste
-            text: Erlaubt ist die Nutzung der Tools von der Liste [Geltungsbereich].
+            label: Nur diese Tools erlaubt
+            text: >-
+              [Geltungsbereich] dürfen nur die KI-Tools von unserer Tool-Liste genutzt werden.
             fields:
               Geltungsbereich:
-                - für den dienstlichen Gebrauch
-                - für die Nutzung im Ehrenamt
-                - für den dienstlichen Gebrauch und für die Nutzung im Ehrenamt
-          - id: impressum
-            label: Weitere Tools mit Mindestanforderungen
-            text: >-
-              Wir empfehlen die Tools von der Liste. Weitere KI-Tools, die nicht in der Liste
-              genannt werden, dürfen dann genutzt werden, wenn sie ein Impressum und eine eigene
-              Datenschutzerklärung haben und transparent informieren, mit welchen Sprachmodellen
-              sie arbeiten und wozu Daten genutzt werden.
-          - id: erlaubnis
-            label: Weitere Tools nach Freigabe
-            text: >-
-              Wir empfehlen die Tools von der Liste. Weitere KI-Tools, die nicht in der Liste
-              genannt werden, dürfen dann genutzt werden, wenn eine Erlaubnis von [Rolle/Stelle]
-              eingeholt wurde. Diese Ausnahmen werden dokumentiert.
-          - id: frei
-            label: Alle Tools erlaubt
-            text: >-
-              Wir empfehlen die Tools von der Liste. Weitere KI-Tools, die nicht in der Liste
-              genannt werden, dürfen genutzt werden. Es ist keine Absprache oder Dokumentation
-              erforderlich.
+                - Für den dienstlichen Gebrauch
+                - Für die Nutzung im Ehrenamt
+                - Für den dienstlichen Gebrauch und für die Nutzung im Ehrenamt
+            children:
+              - id: erlaubte-tools
+                label: Erlaubte Tools
+                hiddenIf: grundregeln.liste-extern
+                text: 'Erlaubt sind: [Erlaubte Tools]'
+                fields:
+                  # One tool per line; the document lists them as „Tool A, Tool B“.
+                  Erlaubte Tools:
+                    type: list
+                    example: "Tool A\nTool B (nur für Übersetzungen)"
+          - id: empfehlen
+            label: Tools empfehlen
+            text: Wir empfehlen die KI-Tools von unserer Tool-Liste.
+            children:
+              - id: empfohlene-tools
+                label: Empfohlene Tools
+                hiddenIf: grundregeln.liste-extern
+                text: 'Empfohlen sind: [Empfohlene Tools]'
+                fields:
+                  Empfohlene Tools:
+                    type: list
+                    example: "Tool A (für Texte)\nTool B (für Übersetzungen)"
+              # TODO default
+              - id: andere-tools
+                choose: one
+                label: Und andere Tools?
+                default: mindestanforderungen
+                options:
+                  - id: mindestanforderungen
+                    label: Mit Mindestanforderungen
+                    text: >-
+                      Andere KI-Tools dürfen genutzt werden, wenn sie ein Impressum und eine
+                      eigene Datenschutzerklärung haben und transparent informieren, mit welchen
+                      Sprachmodellen sie arbeiten und wozu Daten genutzt werden.
+                  - id: freigabe
+                    label: Nach Freigabe
+                    text: >-
+                      Andere KI-Tools dürfen genutzt werden, wenn eine Erlaubnis von
+                      [Rolle/Stelle] eingeholt wurde. Diese Ausnahmen werden dokumentiert.
+                  - id: frei
+                    label: Frei erlaubt
+                    text: >-
+                      Andere KI-Tools dürfen genutzt werden. Es ist keine Absprache oder
+                      Dokumentation erforderlich.
+      - id: liste-extern
+        label: Liste an anderer Stelle
+        default: false
+        help: >-
+          Für eine Liste, die ihr woanders pflegt (z. B. im Intranet). Die Tools werden dann nicht
+          in der Leitlinie aufgezählt.
+        text: 'Die jeweils aktuelle Tool-Liste ist einsehbar unter: [Link zur Tool-Liste].'
+        fields:
+          Link zur Tool-Liste: { type: url, example: https://… }
+      # #92: explicitly excluded tools; redundant when only listed tools are allowed
+      - id: nicht-erlaubt
+        label: Tools, die nicht genutzt werden sollen
+        default: false
+        hiddenIf: grundregeln.verbindlichkeit.nur-liste
+        text: 'Folgende KI-Tools dürfen nicht genutzt werden: [Nicht erlaubte Tools]'
+        fields:
+          Nicht erlaubte Tools:
+            type: list
+            example: "Tool C\nTool D"
+      # #93: how the list is kept up to date; not needed when other tools are freely allowed
+      - id: neue-tools
+        label: Neue Tools vorschlagen
+        default: false
+        hiddenIf: grundregeln.andere-tools.frei
+        text: >-
+          Wer ein KI-Tool nutzen möchte, das nicht auf der Liste steht, kann es bei [Rolle/Stelle]
+          vorschlagen. [Rolle/Stelle] prüft den Vorschlag anhand dieser Leitlinie und nimmt das
+          Tool gegebenenfalls in die Liste auf. Wir überprüfen die Liste [Häufigkeit].
+        fields:
+          Häufigkeit: { example: einmal pro Jahr }
+      # #94: different rules per tool (e.g. self-hosted vs. licensed commercial tool)
+      - id: abweichende-regeln
+        label: Abweichende Regeln für einzelne Tools
+        default: false
+        help: >-
+          Zum Beispiel, wenn ihr ein selbst gehostetes und ein kommerzielles Tool nutzt. Die Regeln
+          hier sollten dem Abschnitt Datenschutz nicht widersprechen und ersetzen keinen
+          Auftragsverarbeitungsvertrag (AVV).
+        text: >-
+          Für einzelne KI-Tools gelten zusätzlich oder abweichend folgende Regeln: [Regeln für
+          einzelne Tools]
+        fields:
+          Regeln für einzelne Tools:
+            type: list
+            example: "Tool A (selbst gehostet): auch für interne Dokumente mit personenbezogenen Daten\nTool B: nur mit Team-Lizenz, Training abgeschaltet"
 
   - id: grundeinstellungen
     title: Grundeinstellungen bei KI-Tools
