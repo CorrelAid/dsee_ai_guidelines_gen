@@ -7,6 +7,9 @@
   „Neu beginnen“ is styled as destructive; it asks for confirmation (onrestart).
   Both use the global quiet tier (no border, #36; „Neu beginnen“ as .quiet.danger): the stepper
   pills below are the header's only outlines.
+  Narrow screens (≤ 768px): icon only, on the title's line. The text stays in the button, visually
+  hidden, as its one accessible name; no tooltip (none on touch), the confirmation dialog /
+  „Link kopiert“ say what happened.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
@@ -78,12 +81,12 @@
 
 <div class="actions">
 	<button type="button" class="quiet" onclick={share}>
-		{@render icon(copied.done ? 'check' : 'share')}{copied.done
-			? t('share.copied')
-			: t('share.button')}
+		{@render icon(copied.done ? 'check' : 'share')}<span class="text"
+			>{copied.done ? t('share.copied') : t('share.button')}</span
+		>
 	</button>
 	<button type="button" class="quiet danger" onclick={onrestart}>
-		<RestartIcon />{t('action.restart')}
+		<RestartIcon /><span class="text">{t('action.restart')}</span>
 	</button>
 </div>
 <span class="sr-only" aria-live="polite">{copied.message}</span>
@@ -96,11 +99,28 @@
 		justify-content: flex-end;
 		gap: var(--spacing-xs);
 	}
-	/* narrow screens: the row wraps under the title; line the first label up with it */
+	/* narrow screens: icon-only round buttons (44 px touch target) right of the title */
 	@media (max-width: 768px) {
 		.actions {
-			justify-content: flex-start;
-			margin-left: calc(-1 * var(--spacing-md));
+			flex-wrap: nowrap;
+			gap: 0;
+			margin-right: calc(-1 * var(--spacing-sm));
+		}
+		button {
+			position: relative;
+			justify-content: center;
+			min-width: var(--control-min-height);
+			min-height: var(--control-min-height);
+			padding: 0;
+			font-size: var(--font-size-base);
+		}
+		.text {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 	}
 	.icon {

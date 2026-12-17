@@ -390,9 +390,13 @@
 		flex: 1 0 auto;
 	}
 	@media (max-width: 768px) {
+		/* title and the icon-only actions share one line */
 		.header-row {
-			flex-wrap: wrap;
-			row-gap: var(--spacing-sm);
+			gap: var(--spacing-sm);
+			margin-bottom: var(--spacing-md);
+		}
+		.site-header {
+			padding-top: var(--spacing-md);
 		}
 		.layout.with-preview {
 			grid-template-columns: minmax(0, 1fr);

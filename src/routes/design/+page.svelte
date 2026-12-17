@@ -80,7 +80,8 @@
 		InlineInput: 'Eingabefeld im Fließtext: Text, Auswahl, URL oder Textfeld.',
 		HelpDetails: 'Aufklappbarer Hilfetext.',
 		Notices: 'Hinweise (Info, Warnung, Fehler) als Live-Region.',
-		Stepper: 'Navigation durch die Abschnitte mit Status (erledigt, offene Punkte, offen).',
+		Stepper:
+			'Navigation durch die Abschnitte mit Status (erledigt, offene Punkte, offen). Auf schmalen Bildschirmen eingeklappt auf den aktuellen Schritt.',
 		ChangelogDialog: 'Dialog „Was sich geändert hat“ nach dem Laden älterer Einstellungen.',
 		ConfirmDialog:
 			'Bestätigungsdialog (Abbrechen, Bestätigen, ✕). Mit danger für destruktive Aktionen: rot gefüllte Bestätigung.',
@@ -99,7 +100,8 @@
 		MenuButton:
 			'Schaltfläche, die eine Auswahl mit Hinweisen öffnet (siehe CopyMenu, Herunterladen).',
 		CopyMenu: 'Menü „Text kopieren“: mit Formatierung, als Markdown oder als reiner Text.',
-		HeaderActions: 'Kopfbereich: Stand als Link teilen, neu beginnen.'
+		HeaderActions:
+			'Kopfbereich: Stand als Link teilen, neu beginnen. Auf schmalen Bildschirmen nur als Symbol.'
 	};
 
 	const cardsFor: Record<string, CardKind[]> = {

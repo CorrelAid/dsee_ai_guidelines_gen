@@ -8,6 +8,8 @@
 	"footer.funder": "Gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt",
 	"footer.licence": "Texte gemeinfrei unter CC0 1.0",
 	"nav.label": "Schritte",
+	"nav.current": "Schritt {n} von {total}: {title}",
+	"nav.openShort": "{n} offen",
 	"nav.intro": "Start",
 	"nav.setup": "Basisinformationen",
 	"nav.review": "Prüfen",
