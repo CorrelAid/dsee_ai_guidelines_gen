@@ -5,8 +5,9 @@
 	"app.previewError": "Die Vorschau konnte nicht erstellt werden.",
 	"footer.version": "Inhaltsversion {version}",
 	"footer.by": "Ein Angebot von",
-	"footer.funder": "Gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt",
-	"footer.licence": "Texte gemeinfrei unter CC0 1.0",
+	"impressum.funder": "Gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt",
+	"impressum.licence": "Die Texte des Generators und die damit erstellten Leitlinien sind gemeinfrei: Sie stehen unter",
+	"impressum.licenceName": "CC0 1.0",
 	"nav.label": "Schritte",
 	"nav.intro": "Start",
 	"nav.setup": "Basisinformationen",
@@ -171,5 +172,7 @@
 	"impressum.title": "Impressum",
 	"impressum.body": "Dieser Generator ist ein Angebot von CorrelAid e.V. Die Angaben gemäß § 5 DDG findet ihr im",
 	"impressum.link": "Impressum von CorrelAid",
+	"impressum.fundingTitle": "Förderung",
+	"impressum.licenceTitle": "Lizenz",
 	"impressum.funding": "Dieser Generator wurde entwickelt im Rahmen des Projekts „KI im Engagement“, gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt."
 }
