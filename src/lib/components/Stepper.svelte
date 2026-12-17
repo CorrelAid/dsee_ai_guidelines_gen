@@ -247,11 +247,13 @@
 			min-height: var(--control-min-height);
 			gap: var(--spacing-sm);
 			padding: var(--step-inset) var(--spacing-md) var(--step-inset) var(--step-inset);
-			border-radius: var(--radius-full);
-			border: var(--control-border-width) solid var(--color-primary);
-			background: var(--color-surface-muted);
-			color: var(--color-primary);
+			/* a select-like box (not a pill), so it doesn't read as one more step */
+			border-radius: var(--radius-md);
+			border: var(--control-border-width) solid var(--color-border-strong);
+			background: var(--color-surface);
+			color: var(--color-text);
 			font-size: var(--font-size-sm);
+			align-items: center;
 		}
 		.toggle .num {
 			flex-shrink: 0;
@@ -274,8 +276,8 @@
 		}
 		.chevron {
 			flex-shrink: 0;
-			width: 1.1em;
-			height: 1.1em;
+			width: 1.5em;
+			height: 1.5em;
 			fill: none;
 			stroke: currentColor;
 			stroke-width: 2;
@@ -288,6 +290,9 @@
 		}
 		.stepper:not(.open) ol {
 			display: none;
+		}
+		.open ol {
+			margin-top: var(--spacing-base);
 		}
 	}
 	@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
