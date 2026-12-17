@@ -332,7 +332,8 @@
 	.footer-row nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--spacing-base);
+		/* tight rows when the links wrap (narrow screens), so they still read as one group */
+		gap: var(--spacing-xs) var(--spacing-base);
 	}
 	.page {
 		display: flex;
