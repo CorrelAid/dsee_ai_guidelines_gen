@@ -4,7 +4,6 @@ id: governance
 title: Governance und Verantwortlichkeiten
 navTitle: Governance
 blocks:
-  # fix: „für die Nutzung von Inhalten, die mithilfe eines KI-Tools generiert wurden“
   - id: verantwortung
     label: Verantwortung für generierte Inhalte
     text: >-
@@ -12,7 +11,6 @@ blocks:
       eines KI-Tools generiert wurden, übernehmen immer die jeweiligen
       {Nutzer*innen|Nutzerinnen und Nutzer}. Dazu gehört, die generierten Inhalte auf
       Auffälligkeiten oder Fehler zu prüfen, auch wenn sie plausibel erscheinen.
-  # fix: fettes Komma entfernt (G11); Kompositum binär umformuliert (G12)
   - id: hochrisiko
     label: Keine hochriskanten Entscheidungen
     text: >-
@@ -25,7 +23,6 @@ blocks:
     label: Agentische KI-Funktionen
     default: mit-freigabe
     options:
-      # fix: Einschub mit Gedankenstrich geschlossen („… ansprechen –“)
       - id: mit-freigabe
         label: Nur nach Klärung nutzen
         text: >-
@@ -34,7 +31,6 @@ blocks:
           besonders aufmerksam. Wir aktivieren solche Funktionen **nur**, nachdem wir die Abläufe
           und Zugriffsrechte vorab mit [Stelle] geklärt und ausreichende
           Qualitätsstandards implementiert haben.
-      # fix: Einschub mit Gedankenstrich geschlossen („… ansprechen –“)
       - id: keine
         label: Nicht nutzen
         text: >-

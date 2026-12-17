@@ -230,5 +230,4 @@ Offene Punkte zum Inhalt stehen als GitHub-Issues mit dem Label
 Übersicht in [#8](https://github.com/CorrelAid/dsee_ai_guidelines_gen/issues/8). Kommentare im YAML markieren die betroffenen Stellen und bleiben direkt über dem
 Baustein stehen, bis der Punkt entschieden ist:
 
-- `# fix: …` – Wortlaut gegenüber der Quelle korrigiert ([#17](https://github.com/CorrelAid/dsee_ai_guidelines_gen/issues/17))
 - `# TODO default` – die Quelle nennt keinen Default, gesetzt ist die erste Variante ([#16](https://github.com/CorrelAid/dsee_ai_guidelines_gen/issues/16))

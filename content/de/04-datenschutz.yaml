@@ -43,7 +43,6 @@ subsections:
                 text: >-
                   Kombinationen aus indirekten Identifikatoren, die eine Person eindeutig
                   identifizieren (z. B. Wohnort, Alter und Gender)
-      # fix: Klammer geöffnet, „wie z.B.“ → „(z. B. …)“
       - id: sensible-daten
         label: Besonders sensible Daten
         text: >-
@@ -64,7 +63,6 @@ subsections:
           Wenn es sich um sehr viele personenbezogene Daten handelt und die Anonymisierung nicht
           einfach erfolgen kann, ist von der Nutzung dieser Daten innerhalb von KI-Tools
           abzusehen.
-      # fix: „20-30“ → „20–30“ (Halbgeviertstrich)
       - id: generalisieren
         label: Kategorien bilden
         text: >-
@@ -85,7 +83,6 @@ subsections:
           Es gilt das Prinzip der Datensparsamkeit: Wir erheben, verarbeiten und speichern
           Daten, wo es notwendig und im Sinne der DSGVO begründbar ist, aber nur so wenig wie
           nötig. Das gilt auch für den Umgang mit KI-Tools.
-      # fix: Löschfristen auf eigenes Fine-Tuning / hochgeladene Wissensdatenbanken präzisiert
       - id: loeschfristen
         label: Löschfristen
         text: >-
@@ -115,7 +112,6 @@ subsections:
           insbesondere für urheberrechtlich geschütztes Material, das nicht frei verfügbar im
           Internet steht, wie z. B. Ausschnitte aus Büchern. Das gleiche gilt für Fotos, zu
           denen nicht von allen Beteiligten zur Nutzung eine Einwilligung vorliegt.
-      # fix: doppeltes „z.B.“ entfernt
       - id: nachbilden
         required: legal
         label: Kein Nachbilden geschützter Werke
@@ -123,8 +119,6 @@ subsections:
           Wir nutzen KI-Tools nicht, um bewusst urheberrechtlich geschütztes Material, z. B.
           berühmte Fotos, Marken oder Texte, nachzubilden, denn dies kann gegen das
           Urheberrecht, aber auch gegen das Marken- oder Persönlichkeitsrecht verstoßen.
-      # fix: „Weiterarbeiten“ → „Weiterverarbeiten“, Beispiel in Klammern,
-      #      „teilen diese Betroffenen“ → „teilen dies den Betroffenen“
       - id: aufzeichnungen
         label: Foto-Protokolle und Aufzeichnungen
         text: >-
@@ -138,14 +132,12 @@ subsections:
         label: Schutz von KI-generierten Inhalten
         default: bearbeitung
         options:
-          # fix: „in der Regel nicht geschützt“
           - id: bearbeitung
             label: Nur nach redaktioneller Bearbeitung verwenden
             text: >-
               Bilder, Texte oder Videos, die mit KI-Tools generiert werden, sind
               urheberrechtlich in der Regel nicht geschützt. Daher verwenden wir sie nur nach
               eigener redaktioneller Bearbeitung.
-          # fix: „in der Regel nicht geschützt“
           - id: hinweis
             label: Nur Hinweis
             text: >-

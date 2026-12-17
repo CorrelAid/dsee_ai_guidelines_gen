@@ -3,10 +3,7 @@
 # Die Abschnitte stehen in 01-….yaml bis 07-….yaml (Reihenfolge = Dateiname).
 # Anleitung: content-editing.md
 # Kommentar-Marker (offene Punkte: GitHub-Issues mit Label „content-review“, Übersicht #8):
-#   # fix: <was>        Wortlaut gegenüber der Quelle korrigiert (#17)
-#   # TODO default      Quelle nennt keinen Default; erste Variante gewählt (#16)
-# Global (nicht einzeln markiert): „z.B.“ → „z. B.“, gerade Anführungszeichen → „…“,
-# alle gegenderten Personenbezeichnungen als Gender-Platzhalter {…*innen|…} (G12).
+#   # TODO default   Quelle nennt keinen Default; erste Variante gewählt (#16)
 meta:
   id: ki-leitlinien
   version: 1.0.0
@@ -102,7 +99,6 @@ links:
     description: Mehr zu Anonymisierung.
 
 ui:
-  # fix: „als PDF“ → „als PDF oder Word-Dokument“ (G8)
   intro: |
     Willkommen beim Generator für KI-Leitlinien von CorrelAid!
 
