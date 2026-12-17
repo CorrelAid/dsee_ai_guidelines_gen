@@ -27,7 +27,7 @@ test('footer links CorrelAid and the source code, no privacy line', async ({ pag
 		'href',
 		'https://correlaid.org'
 	);
-	await expect(footer.getByRole('link', { name: 'Sourcecode' })).toHaveAttribute(
+	await expect(footer.getByRole('link', { name: 'Source' })).toHaveAttribute(
 		'href',
 		'https://github.com/CorrelAid/dsee_ai_guidelines_gen'
 	);
