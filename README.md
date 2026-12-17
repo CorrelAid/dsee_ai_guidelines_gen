@@ -19,12 +19,6 @@ Upload `build/` to any static host (Netlify, GitHub Pages, nginx, …).
 - **Coolify (Railpack):** build pack **Railpack**, base directory `/`, site type **not** „Static“ (Railpack's own Caddy image serves the site, port 80), build variable `RAILPACK_SPA_OUTPUT_DIR=build`. Node and pnpm versions come from `railpack.json` and `package.json`. Server config lives in the repo's [`Caddyfile`](Caddyfile), which replaces Railpack's default: paths without a trailing slash redirect (`/design` → `/design/`), unknown paths return 404 with `build/404.html`. Traefik in front only routes and does TLS.
 - Content (`content/de/`) and theme (`theme/theme.yaml`) are validated at build time; the build fails on invalid content.
 
-## Design showcase
-
-[`/design/`](http://localhost:5173/design/): the tokens and components the app actually uses, with where they are used (scanned from the sources at build time), rendered with the real components. Not linked in the app and `noindex`. Open it at `http://localhost:5173/design/` during `pnpm dev`, or at `<your-host>/design/` once deployed.
-
-Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + app layer, compiled with Terrazzo).
-
 ## Share links
 
 The address bar always shows the current settings as readable query parameters, only where they
@@ -135,3 +129,9 @@ side).
 - **Code**: [MIT](LICENSE), © CorrelAid e.V.
 - **Guideline text** (`content/`) and the guidelines made with the generator: [CC0 1.0](content/LICENSE), dedicated to the public domain. No attribution is required, so the „Erstellt mit dem KI-Leitlinien-Generator“ note in exported documents stays optional. The blocks adapted from existing guidelines come from a source published as public domain, so CC0 fits.
 - **Fonts** (`theme/fonts/`): SIL Open Font License, see the files there. **Creative Commons icons** (`static/cc/`): from the [CC press kit](https://creativecommons.org/mission/downloads/), used per its trademark policy.
+
+## Design showcase
+
+[`/design/`](http://localhost:5173/design/): the tokens and components the app actually uses, with where they are used (scanned from the sources at build time), rendered with the real components. Not linked in the app and `noindex`. Open it at `http://localhost:5173/design/` during `pnpm dev`, or at `<your-host>/design/` once deployed.
+
+Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + app layer, compiled with Terrazzo).
