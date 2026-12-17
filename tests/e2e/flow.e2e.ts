@@ -376,7 +376,7 @@ test.describe('flows (stream D UI)', () => {
 				.filter({ has: page.getByRole('list') });
 			await expect(setupRow).toHaveCount(1);
 			await expect(setupRow).toContainText(variableLabel('orgName'));
-			await expect(setupRow).toContainText('Rolle/Stelle');
+			await expect(setupRow).toContainText('Stelle');
 			const stepLink = setupRow.getByRole('link', {
 				name: ui['issue.openStep'].replace('{step}', ui['nav.setup']),
 				exact: true

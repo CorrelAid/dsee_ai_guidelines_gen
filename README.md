@@ -53,7 +53,7 @@ setup questions, links, start page) plus one file per section, `01-praeambel.yam
 | Key                            | Meaning                                                    | Example                                 |
 | ------------------------------ | ---------------------------------------------------------- | --------------------------------------- |
 | `meta.version`                 | content version, shown in the footer note and share links  | `0.10.0`                                |
-| `variables`                    | setup questions; `placeholder` makes them usable in texts  | `placeholder: Rolle/Stelle`             |
+| `variables`                    | setup questions; `placeholder` makes them usable in texts  | `placeholder: Stelle`                   |
 | section `id`, `title`          | one step of the form, one heading in the document          | `id: grundregeln`                       |
 | `subsections`                  | sub-headings with their own `blocks`                       | `- id: tools`                           |
 | `id`                           | stable block / option id (kebab-case)                      | `id: kein-zwang`                        |
@@ -73,7 +73,7 @@ setup questions, links, start page) plus one file per section, `01-praeambel.yam
 has `required`. A _choice block_ has `choose: one | many` and `options` (`id`, `label`, `text`,
 optional `children`); with a lead `text` the selected options become nested bullets under it.
 
-**Placeholders.** `[Name der Organisation]`, `[Rolle/Stelle]`, `[Datum]` are filled from the setup
+**Placeholders.** `[Name der Organisation]`, `[Stelle]`, `[Datum]` are filled from the setup
 questions, `[Version]` is built in. Any other `[Label]` in a block text is an input field labelled
 “Label” (and the gap label in the draft), e.g. `… für alle Mitarbeitenden [Häufigkeit] verpflichtend.`
 `[+Weitere vertrauliche Daten (z. B. Spendenlisten)]` marks an optional addition, appended with

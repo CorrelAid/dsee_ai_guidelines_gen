@@ -85,13 +85,13 @@ Texte können **fett** (`**…**`), _kursiv_ (`*…*`), Links (`[Text](https://�
 
 **Platzhalter** stehen in eckigen Klammern, wie im Quelldokument:
 
-| Schreibweise                                           | Bedeutung                                                                            |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `[Name der Organisation]`, `[Rolle/Stelle]`, `[Datum]` | Antwort aus den Basisinformationen (`placeholder:` der Variable in `_meta.yaml`)     |
-| `[Version]`                                            | Versionsnummer der Inhalte                                                           |
-| `[Häufigkeit]` (jeder andere Name)                     | Eingabefeld im Baustein; der Name ist die Beschriftung und die Lücke im Entwurf      |
-| `[+Weitere vertrauliche Daten (z. B. Spendenlisten)]`  | optionale Ergänzung („Ergänzen“), wird mit „, “ angehängt; höchstens einmal pro Text |
-| `\[`                                                   | eine echte eckige Klammer                                                            |
+| Schreibweise                                          | Bedeutung                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `[Name der Organisation]`, `[Stelle]`, `[Datum]`      | Antwort aus den Basisinformationen (`placeholder:` der Variable in `_meta.yaml`)     |
+| `[Version]`                                           | Versionsnummer der Inhalte                                                           |
+| `[Häufigkeit]` (jeder andere Name)                    | Eingabefeld im Baustein; der Name ist die Beschriftung und die Lücke im Entwurf      |
+| `[+Weitere vertrauliche Daten (z. B. Spendenlisten)]` | optionale Ergänzung („Ergänzen“), wird mit „, “ angehängt; höchstens einmal pro Text |
+| `\[`                                                  | eine echte eckige Klammer                                                            |
 
 Ein Eingabefeld ist normalerweise eine Textzeile. Andere Felder legt `fields:` am Baustein (oder an
 der Option) fest, mit dem Namen aus der Klammer:

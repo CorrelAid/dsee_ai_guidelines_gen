@@ -66,7 +66,7 @@ test.describe('section „Grundregeln“', () => {
 			- region "Auswahl von KI-Tools":
 			  - heading "Auswahl von KI-Tools" [level=2]
 			  - group:
-			    - group "Wie verbindlich ist eure Tool-Liste? ${ui['oneOf.legend']}":
+			    - group "Tool-Listen und Verbindlichkeit ${ui['oneOf.legend']}":
 			      - radio "Nur diese Tools erlaubt" [checked=false]
 			      - radio "Tools empfehlen" [checked]
 			      - group:
@@ -91,7 +91,6 @@ test.describe('section „Grundregeln“', () => {
 		).toMatchAriaSnapshot(`
 			- group:
 			  - radio "Mit Mindestanforderungen" [checked=false]
-			  - radio "Nach Freigabe" [checked=false]
 			  - radio "Frei erlaubt" [checked]
 		`);
 	});
@@ -170,14 +169,14 @@ test.describe('variable chips (links to „Basisinformationen“)', () => {
 		page
 	}) => {
 		await page.goto(routes.section('governance'));
-		const chip = page.getByRole('link', { name: '[Rolle/Stelle]', exact: true }).first();
+		const chip = page.getByRole('link', { name: '[Stelle]', exact: true }).first();
 		await expect(chip).toHaveAccessibleDescription(ui['chip.fill']);
 		await expect(chip).toHaveAttribute('href', /\/setup\/#/);
 		const group = `Agentische KI-Funktionen ${ui['oneOf.legend']}`;
 		await expect(page.getByRole('group', { name: group })).toMatchAriaSnapshot(`
 			- group "${group}":
 			  - radio "Nur nach Klärung nutzen" [checked]
-			  - link "[Rolle/Stelle]":
+			  - link "[Stelle]":
 			    - /url: /\\/setup\\/#/
 			  - radio "Nicht nutzen" [checked=false]
 		`);

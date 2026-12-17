@@ -291,16 +291,13 @@ button:disabled {
 .disclosure > summary::before {
 	content: '▸' / '';
 	display: inline-block;
+	font-size: 1.3em;
+	line-height: 1;
 	transition: transform 0.15s ease;
 }
 
 .disclosure[open] > summary::before {
 	transform: rotate(90deg);
-}
-
-.disclosure > summary:hover {
-	text-decoration: underline dotted;
-	text-underline-offset: 0.2em;
 }
 
 @media (prefers-reduced-motion: reduce) {

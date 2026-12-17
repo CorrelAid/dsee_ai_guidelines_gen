@@ -18,9 +18,11 @@
 		disabled?: boolean;
 		/** called when the user types (e.g. to select the owning variant) */
 		onfill?: () => void;
+		/** list field: keep the label for screen readers only (the card title already says it) */
+		hideLabel?: boolean;
 	}
 
-	let { key, def, id, disabled = false, onfill }: Props = $props();
+	let { key, def, id, disabled = false, onfill, hideLabel = false }: Props = $props();
 	const app = useApp();
 
 	const value = $derived(app.state.inputs[key] ?? def.default ?? '');
@@ -65,6 +67,7 @@
 		placeholder={def.example?.split('\n')[0]}
 		{disabled}
 		{empty}
+		{hideLabel}
 	/>
 {:else if def.type === 'long'}
 	<textarea

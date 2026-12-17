@@ -11,7 +11,7 @@ subsections:
       # TODO default
       - id: verbindlichkeit
         choose: one
-        label: Wie verbindlich ist eure Tool-Liste?
+        label: Tool-Listen und Verbindlichkeit
         default: empfehlen
         options:
           - id: nur-liste
@@ -57,11 +57,6 @@ subsections:
                       Andere KI-Tools dürfen genutzt werden, wenn sie ein Impressum und eine
                       eigene Datenschutzerklärung haben und transparent informieren, mit welchen
                       Sprachmodellen sie arbeiten und wozu Daten genutzt werden.
-                  - id: freigabe
-                    label: Nach Freigabe
-                    text: >-
-                      Andere KI-Tools dürfen genutzt werden, wenn eine Erlaubnis von
-                      [Rolle/Stelle] eingeholt wurde. Diese Ausnahmen werden dokumentiert.
                   - id: frei
                     label: Frei erlaubt
                     text: >-
@@ -71,7 +66,7 @@ subsections:
         label: Liste an anderer Stelle
         default: false
         help: >-
-          Für eine Liste, die ihr woanders pflegt (z. B. im Intranet). Die Tools werden dann nicht
+          Für eine Liste, die ihr woanders pflegt. Die Tools werden dann nicht
           in der Leitlinie aufgezählt.
         text: 'Die jeweils aktuelle Tool-Liste ist einsehbar unter: [Link zur Tool-Liste].'
         fields:
@@ -92,11 +87,9 @@ subsections:
         default: false
         hiddenIf: grundregeln.andere-tools.frei
         text: >-
-          Wer ein KI-Tool nutzen möchte, das nicht auf der Liste steht, kann es bei [Rolle/Stelle]
-          vorschlagen. [Rolle/Stelle] prüft den Vorschlag anhand dieser Leitlinie und nimmt das
-          Tool gegebenenfalls in die Liste auf. Wir überprüfen die Liste [Häufigkeit].
-        fields:
-          Häufigkeit: { example: einmal pro Jahr }
+          Wer ein KI-Tool nutzen möchte, das nicht auf der Liste steht, kann es bei [Stelle]
+          vorschlagen. Dort wird der Vorschlag anhand dieser Leitlinie geprüft und das Tool
+          gegebenenfalls in die Liste aufgenommen.
       # #94: different rules per tool (e.g. self-hosted vs. licensed commercial tool)
       - id: abweichende-regeln
         label: Abweichende Regeln für einzelne Tools
@@ -143,7 +136,7 @@ subsections:
         text: >-
           Neue Verbindungen zu Festplatten, Cloud-Speichern, E-Mail, Kalendern, Datenbanken
           oder anderer Software (z. B. MCP-Connectoren, Plugins, Browser-Erweiterungen) richten
-          wir nur nach Freigabe durch [Rolle/Stelle] ein. Die freigegebenen Verbindungen
+          wir nur nach Freigabe durch [Stelle] ein. Die freigegebenen Verbindungen
           führen wir in einer Liste.
       - id: connectoren
         label: Vertrauenswürdige Connectoren
