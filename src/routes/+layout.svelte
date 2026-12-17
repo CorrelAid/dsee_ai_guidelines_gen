@@ -222,8 +222,7 @@
 					<a
 						class="source"
 						href="https://github.com/CorrelAid/dsee_ai_guidelines_gen"
-						rel="noopener"
-						title={t('nav.source')}><CodeIcon /><span class="sr-only">{t('nav.source')}</span></a
+						rel="noopener"><CodeIcon />{t('nav.source')}</a
 					>
 				</nav>
 			</div>
@@ -345,6 +344,8 @@
 	}
 	.source {
 		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
 	}
 	.page {
 		display: flex;
