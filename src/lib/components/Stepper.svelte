@@ -246,11 +246,11 @@
 			width: 100%;
 			min-height: var(--control-min-height);
 			gap: var(--spacing-sm);
-			padding: var(--step-inset) var(--spacing-md) var(--step-inset) var(--step-inset);
-			/* a select-like box (not a pill), so it doesn't read as one more step */
-			border-radius: var(--radius-md);
-			border: var(--control-border-width) solid var(--color-border-strong);
-			background: var(--color-surface);
+			/* styled like the app's select/input fields (app.css), so it doesn't read as one more step */
+			padding: var(--spacing-xs) var(--spacing-sm);
+			border-radius: var(--radius-base);
+			border: var(--control-border-width) solid var(--color-border-control);
+			background: var(--color-control-bg);
 			color: var(--color-text);
 			font-size: var(--font-size-sm);
 			align-items: center;
@@ -292,7 +292,7 @@
 			display: none;
 		}
 		.open ol {
-			margin-top: var(--spacing-base);
+			margin-top: var(--spacing-sm);
 		}
 	}
 	@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
