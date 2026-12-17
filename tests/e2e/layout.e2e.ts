@@ -1,7 +1,16 @@
 /** Page layout and "missing" highlighting. */
 import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { fillSetup, routes, sectionNavName, ui } from './helpers.ts';
+import { expectNoAxeViolations } from './axe.ts';
+import {
+	content,
+	fillSetup,
+	routes,
+	sectionNavName,
+	ui,
+	variableLabel,
+	waitForHydration
+} from './helpers.ts';
 
 test.use({ viewport: { width: 1366, height: 900 } });
 
@@ -99,12 +108,12 @@ test('header: „Teilen“ and „Neu beginnen“; restart still asks first (#23
 test('header buttons fit on a narrow screen', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 700 });
 	await page.goto(routes.setup);
+	// the step button counts too: none may run past the edge
 	const buttons = page.locator('header.site-header').getByRole('button');
-	await expect(buttons).toHaveCount(2);
+	await expect(buttons).toHaveCount(3);
 	const rights = await buttons.evaluateAll((els) =>
 		els.map((e) => e.getBoundingClientRect().right)
 	);
-	// they may wrap, but never run past the edge
 	for (const right of rights) expect(right).toBeLessThanOrEqual(320);
 });
 
@@ -122,7 +131,10 @@ test('selecting a step does not change pill widths (semibold current label)', as
 test('step count badges do not change pill widths (no reflow, #32)', async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 800 });
 	await page.goto(routes.setup);
+	await waitForHydration(page);
 	const nav = page.getByRole('navigation', { name: ui['nav.label'] });
+	// narrow screen: the pills are behind the collapsed step button
+	await nav.getByRole('button', { expanded: false }).click();
 	const pill = nav.getByRole('link', { name: new RegExp(ui['nav.setup']) });
 	await expect(pill).toContainText(/offen/);
 	// page coordinates: filling the form may scroll the window
@@ -135,7 +147,9 @@ test('step count badges do not change pill widths (no reflow, #32)', async ({ pa
 			])
 		);
 	const widthBefore = (await pill.boundingBox())!.width;
-	await fillSetup(page);
+	// fill in place (fillSetup reloads, which closes the list)
+	await page.getByLabel(variableLabel('orgName')).fill('Beispielverein');
+	await page.getByLabel(variableLabel('responsibleRole')).fill('Vorstand');
 	await expect(pill).not.toContainText(/offen/);
 	expect((await pill.boundingBox())!.width).toBe(widthBefore);
 	const after = await nav
@@ -204,4 +218,78 @@ test('logo picker: German button and status, keyboard focus shows on the button 
 	});
 	await expect(page.locator('#logo-error')).toHaveText(ui['download.logoType']);
 	await expect(page.getByText(ui['download.logoNone'])).toBeVisible();
+});
+
+test.describe('narrow screen (375 px): compact header and collapsed steps', () => {
+	test.use({ viewport: { width: 375, height: 667 }, hasTouch: true });
+
+	test('title and the icon-only „Teilen“ / „Neu beginnen“ share one line', async ({ page }) => {
+		await page.goto(routes.setup);
+		const header = page.locator('header.site-header');
+		const title = (await header.getByRole('link', { name: ui['app.title'] }).boundingBox())!;
+		for (const name of [ui['share.button'], ui['action.restart']]) {
+			const button = header.getByRole('button', { name, exact: true });
+			await expect(button).toBeVisible();
+			const box = (await button.boundingBox())!;
+			// same line: vertically overlapping the title, right of it, inside the window
+			expect(box.y).toBeLessThan(title.y + title.height);
+			expect(box.y + box.height).toBeGreaterThan(title.y);
+			expect(box.x).toBeGreaterThanOrEqual(title.x + title.width);
+			expect(box.x + box.width).toBeLessThanOrEqual(375);
+			// touch target (WCAG 2.5.8 needs 24 px)
+			expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+			// icon only: the label is visually hidden
+			expect(await button.evaluate((b) => b.getBoundingClientRect().width)).toBeLessThan(60);
+		}
+		await header.getByRole('button', { name: ui['action.restart'] }).click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		// no tooltip on touch screens
+		await expect(page.locator('.tooltip')).toHaveCount(0);
+	});
+
+	test('steps: collapsed to the current step, open the list, choosing a step closes it', async ({
+		page
+	}) => {
+		await page.goto(routes.section('grundregeln'));
+		await waitForHydration(page);
+		const nav = page.getByRole('navigation', { name: ui['nav.label'] });
+		const toggle = nav.getByRole('button');
+		const n = content.sections.findIndex((s) => s.id === 'grundregeln') + 2;
+		const total = content.sections.length + 1;
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(toggle).toContainText(
+			ui['nav.current']
+				.replace('{n}', String(n))
+				.replace('{total}', String(total))
+				.replace('{title}', sectionNavName('grundregeln'))
+		);
+		// open points of all steps (fresh start: Basisinformationen + Grundregeln)
+		await expect(toggle).toContainText(/\d+ offen/);
+		await expect(toggle).toHaveAccessibleName(/\(\d+ offene Punkte\)$/);
+		await expect(nav.getByRole('link')).toHaveCount(0);
+		await expectNoAxeViolations(page);
+
+		await toggle.click();
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		// Start, setup, every section, Prüfen, Fertigstellen
+		await expect(nav.getByRole('link')).toHaveCount(content.sections.length + 4);
+		await expect(
+			nav.getByRole('link', { name: new RegExp(sectionNavName('grundregeln')) })
+		).toHaveAttribute('aria-current', 'step');
+		await expectNoAxeViolations(page);
+
+		// Escape closes and returns focus to the button
+		await nav.getByRole('link', { name: ui['nav.review'] }).focus();
+		await page.keyboard.press('Escape');
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(toggle).toBeFocused();
+
+		await toggle.click();
+		await nav.getByRole('link', { name: ui['nav.review'] }).click();
+		await expect(page).toHaveURL(/\/pruefen\//);
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(nav.getByRole('link')).toHaveCount(0);
+		// steps without a number: just their name
+		await expect(toggle.locator('.label')).toHaveText(ui['nav.review']);
+	});
 });

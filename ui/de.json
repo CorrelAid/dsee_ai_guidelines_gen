@@ -9,6 +9,8 @@
 	"impressum.licence": "Die Texte des Generators und die damit erstellten Leitlinien sind gemeinfrei: Sie stehen unter",
 	"impressum.licenceName": "CC0 1.0",
 	"nav.label": "Schritte",
+	"nav.current": "Schritt {n} von {total}: {title}",
+	"nav.openShort": "{n} offen",
 	"nav.intro": "Start",
 	"nav.setup": "Basisinformationen",
 	"nav.review": "Prüfen",

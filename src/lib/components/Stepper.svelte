@@ -3,9 +3,14 @@
   Numbers are for the steps you fill in (Basisinformationen and the sections); Start, „Prüfen“ and
   „Fertigstellen“ show an icon in the same circle. Open points show as a badge on the pill's
   corner; a finished step shows ✓ instead of its number (screen readers hear „erledigt“).
+  Narrow screens (≤ 768px): the list is collapsed behind one button in the same landmark
+  („Schritt 3 von 9: Governance“, the sum of open points as a badge, aria-expanded); it opens the
+  list in place, a step link navigates and closes it, so does Escape. Desktop: the button is hidden
+  and the list always shows.
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { useApp } from '#lib/state/context.ts';
 	import { samePath, steps } from '#lib/state/nav.ts';
@@ -16,6 +21,36 @@
 	const app = useApp();
 	const list = $derived(steps(app.content.config));
 	const home = $derived(samePath(page.url.pathname, resolve('/')));
+
+	/** narrow screens: is the collapsed list open */
+	let open = $state(false);
+	let toggle = $state<HTMLButtonElement | null>(null);
+	const listId = $props.id();
+	afterNavigate(() => (open = false));
+
+	const currentIndex = $derived(list.findIndex((s) => samePath(page.url.pathname, s.href)));
+	const current = $derived(list[currentIndex]);
+	/** the numbered steps (setup + sections), as on the pills */
+	const total = $derived(list.filter((s) => s.form).length);
+	const summary = $derived(
+		home
+			? t('nav.intro')
+			: !current
+				? label
+				: current.form
+					? t('nav.current', { n: currentIndex + 1, total, title: current.title })
+					: current.title
+	);
+	/** all open points, i.e. the sum of the pills' count badges */
+	const openTotal = $derived(list.reduce((n, s) => n + (app.issueCount[s.id] ?? 0), 0));
+
+	let nav = $state<HTMLElement | null>(null);
+	/** Escape closes the open list; focus goes back to the button if it was in the list */
+	function onkeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || !open) return;
+		open = false;
+		if (nav?.contains(document.activeElement)) toggle?.focus();
+	}
 </script>
 
 <!-- line icons (Lucide shapes, ISC licence), inline so nothing is fetched -->
@@ -31,8 +66,39 @@
 	</svg>
 {/snippet}
 
-<nav class="stepper" aria-label={label}>
-	<ol>
+<svelte:window {onkeydown} />
+
+<nav bind:this={nav} class="stepper" class:open aria-label={label}>
+	<!-- narrow screens only (display: none on desktop, so not exposed there) -->
+	<button
+		bind:this={toggle}
+		type="button"
+		class="toggle"
+		aria-expanded={open}
+		aria-controls={listId}
+		onclick={() => (open = !open)}
+	>
+		<span class="num" aria-hidden="true">
+			{#if home}
+				{@render stepIcon('home')}
+			{:else if current && !current.form}
+				{@render stepIcon(current.id)}
+			{:else if current}
+				{currentIndex + 1}
+			{/if}
+		</span>
+		<span class="label">{summary}</span>
+		{#if openTotal > 0}
+			<span class="count inline">
+				<span aria-hidden="true">{t('nav.openShort', { n: openTotal })}</span>
+				<span class="sr-only">({tn('step.open', openTotal)})</span>
+			</span>
+		{/if}
+		<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+			<path d="m6 9 6 6 6-6" />
+		</svg>
+	</button>
+	<ol id={listId}>
 		<li class="start" class:current={home}>
 			<a href={resolve('/')} aria-current={home ? 'step' : undefined}>
 				<span class="num" aria-hidden="true">{@render stepIcon('home')}</span>
@@ -167,16 +233,63 @@
 		border: var(--control-border-width) solid var(--color-warning-border);
 		color: var(--color-warning);
 	}
+	/* narrow screens: one line for the current step, opens the list */
+	.toggle {
+		display: none;
+	}
 	@media (max-width: 768px) {
-		/* steps wrap onto several rows instead of a horizontal scroller */
-		/* icon-only on narrow screens; the accessible name stays „Start“ */
-		.start .label {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
+		.toggle {
+			display: flex;
+			width: 100%;
+			min-height: var(--control-min-height);
+			gap: var(--spacing-sm);
+			padding: var(--step-inset) var(--spacing-md) var(--step-inset) var(--step-inset);
+			border-radius: var(--radius-full);
+			border: var(--control-border-width) solid var(--color-primary);
+			background: var(--color-surface-muted);
+			color: var(--color-primary);
+			font-size: var(--font-size-sm);
+		}
+		.toggle .num {
+			flex-shrink: 0;
+			background: var(--color-primary);
+			color: var(--color-on-primary);
+		}
+		/* wraps rather than cut off on very narrow screens */
+		.toggle .label {
+			flex: 1;
+			min-width: 0;
+			overflow-wrap: break-word;
+		}
+		.count.inline {
+			flex-shrink: 0;
+			padding: 0 var(--spacing-sm);
+			border-radius: var(--radius-full);
+			font-size: var(--font-size-xs);
+			font-weight: 700;
 			white-space: nowrap;
+		}
+		.chevron {
+			flex-shrink: 0;
+			width: 1.1em;
+			height: 1.1em;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			transition: transform 0.15s ease;
+		}
+		.open .chevron {
+			transform: rotate(180deg);
+		}
+		.stepper:not(.open) ol {
+			display: none;
+		}
+	}
+	@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+		.chevron {
+			transition: none;
 		}
 	}
 </style>
