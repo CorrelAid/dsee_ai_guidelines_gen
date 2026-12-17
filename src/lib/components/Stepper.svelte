@@ -26,7 +26,10 @@
 	let open = $state(false);
 	let toggle = $state<HTMLButtonElement | null>(null);
 	const listId = $props.id();
-	afterNavigate(() => (open = false));
+	// close when the page changes; not when only the query does (the share-link URL sync on typing)
+	afterNavigate(({ from, to }) => {
+		if (from?.url.pathname !== to?.url.pathname) open = false;
+	});
 
 	const currentIndex = $derived(list.findIndex((s) => samePath(page.url.pathname, s.href)));
 	const current = $derived(list[currentIndex]);
