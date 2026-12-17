@@ -18,7 +18,6 @@ blocks:
       Wir sensibilisieren unsere Mitarbeitenden für die ethischen und sozialen Auswirkungen der
       Arbeit mit KI-Tools, z. B. Risiken für die Qualität der Arbeit, mentale Gesundheit und
       Fähigkeiten der Nutzenden, Gesellschaft und Umwelt.
-  # fix: überzähliges „durch“ entfernt
   - id: austausch
     label: Räume für Austausch
     text: >-

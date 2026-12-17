@@ -17,7 +17,6 @@ blocks:
           Ergebnissen, sowohl für die interne Nutzung als auch bei Veröffentlichungen.
         children:
           # default false: in der Quelle als „optional“ markiert
-          # fix: „Ko-Kreatives“ → „ko-kreatives“
           - id: art-der-nutzung
             label: Art der KI-Nutzung angeben
             default: false
@@ -53,17 +52,14 @@ blocks:
     label: DeepFakes
     default: kennzeichnen
     options:
-      # fix: „entsprechend des EU AI Acts“ → „entsprechend dem EU AI Act“
       - id: kennzeichnen
         label: DeepFakes kennzeichnen
         text: >-
           Wir kennzeichnen entsprechend dem EU AI Act (Artikel 50, Absatz 4) DeepFakes
           (fotorealistische Bilder, Videos, Audios).
-      # fix: „Wir erstellen keine DeepFakes …“ ohne „gemäß des EU AI Acts“
       - id: verzicht
         label: Keine DeepFakes erstellen
         text: Wir erstellen keine DeepFakes (fotorealistische Bilder, Videos, Audios).
-  # fix: Art. 50 Abs. 1 statt Abs. 4, abgebrochener Satz repariert, „zur Verfügung“
   - id: chatbots
     label: KI-Einsatz bei Chatbots offenlegen
     text: >-
