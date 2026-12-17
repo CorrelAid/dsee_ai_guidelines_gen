@@ -44,6 +44,10 @@ h4 {
 	h4 {
 		hyphens: auto;
 	}
+	/* the browser's 2em page title takes three lines for long section names on a phone */
+	h1 {
+		font-size: var(--font-size-2xl);
+	}
 }
 
 /* Page lead: the paragraph (or block) right under a page's h1 (start, setup, pruefen, download).
