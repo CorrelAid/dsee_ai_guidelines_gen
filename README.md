@@ -26,7 +26,7 @@ differ from the defaults (a clean URL while everything is at its default). „Te
 link. Links can also be written by hand, e.g. a preset for member organisations:
 
 ```
-https://<host>/?v=0.13.0&grundregeln.verbindlichkeit=nur-liste&praeambel.zweck=0
+https://<host>/?v=1.0.0&grundregeln.verbindlichkeit=nur-liste&praeambel.zweck=0
 ```
 
 | Key                        | Value                                                                  |
@@ -52,7 +52,7 @@ setup questions, links, start page) plus one file per section, `01-praeambel.yam
 
 | Key                            | Meaning                                                    | Example                                 |
 | ------------------------------ | ---------------------------------------------------------- | --------------------------------------- |
-| `meta.version`                 | content version, shown in the footer note and share links  | `0.10.0`                                |
+| `meta.version`                 | content version, shown in the footer note and share links  | `1.0.0`                                 |
 | `variables`                    | setup questions; `placeholder` makes them usable in texts  | `placeholder: Stelle`                   |
 | section `id`, `title`          | one step of the form, one heading in the document          | `id: grundregeln`                       |
 | `subsections`                  | sub-headings with their own `blocks`                       | `- id: tools`                           |

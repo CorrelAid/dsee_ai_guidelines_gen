@@ -13,11 +13,10 @@ test('a link from 0.9.0 lists all newer changes and links to the affected steps'
 	const dialog = page.getByRole('dialog', { name: ui['changelog.title'] });
 	await expect(dialog).toBeVisible();
 	await expect(dialog).toContainText(ui['changelog.intro'].replace('{from}', '0.9.0'));
-	// every entry newer than 0.9.0, newest first
+	// every entry newer than 0.9.0, newest first (since the reset in #53: from 1.0.0)
 	const headings = dialog.getByRole('heading', { name: /^Version / });
 	await expect(headings.first()).toHaveText(new RegExp(`^Version ${content.meta.version} vom `));
-	await expect(headings.filter({ hasText: 'Version 0.10.0 vom 17.11.2026' })).toHaveCount(1);
-	await expect(dialog).toContainText('Neues, einfacheres Inhaltsformat');
+	await expect(dialog).toContainText('Erste veröffentlichte Version');
 	// focus is inside the dialog
 	await expect(dialog.getByRole('button', { name: ui['changelog.close'] })).toBeFocused();
 

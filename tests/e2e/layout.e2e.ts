@@ -142,8 +142,8 @@ test('step count badges do not change pill widths (no reflow, #32)', async ({ pa
 		.locator('li')
 		.evaluateAll((els) =>
 			els.map((e) => [
-				Math.round(e.getBoundingClientRect().left),
-				Math.round(e.getBoundingClientRect().top + window.scrollY)
+				e.getBoundingClientRect().left,
+				e.getBoundingClientRect().top + window.scrollY
 			])
 		);
 	const widthBefore = (await pill.boundingBox())!.width;
@@ -156,11 +156,17 @@ test('step count badges do not change pill widths (no reflow, #32)', async ({ pa
 		.locator('li')
 		.evaluateAll((els) =>
 			els.map((e) => [
-				Math.round(e.getBoundingClientRect().left),
-				Math.round(e.getBoundingClientRect().top + window.scrollY)
+				e.getBoundingClientRect().left,
+				e.getBoundingClientRect().top + window.scrollY
 			])
 		);
-	expect(after).toEqual(before);
+	// raw positions: the mobile step button can be x.5 px tall, so the pills sit on half pixels and
+	// rounding flips when the page scrolls by a fraction while typing; real reflow moves ≥ 1 px
+	expect(after).toHaveLength(before.length);
+	after.forEach(([x, y], i) => {
+		expect(Math.abs(x - before[i][0])).toBeLessThan(1);
+		expect(Math.abs(y - before[i][1])).toBeLessThan(1);
+	});
 });
 
 test('the title in the header links to the start page (#38)', async ({ page }) => {
