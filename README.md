@@ -129,3 +129,9 @@ side).
   match partially (only what is listed, regex for counts and dates), so there are no snapshot
   files and `--update-snapshots` does not touch them: when the UI changes on purpose, edit the
   template. To see the full tree, log `await locator.ariaSnapshot()`.
+
+## Licence
+
+- **Code**: [MIT](LICENSE), © CorrelAid e.V.
+- **Guideline text** (`content/`) and the guidelines made with the generator: [CC0 1.0](content/LICENSE), dedicated to the public domain. No attribution is required, so the „Erstellt mit dem KI-Leitlinien-Generator“ note in exported documents stays optional. The blocks adapted from existing guidelines come from a source published as public domain, so CC0 fits.
+- **Fonts** (`theme/fonts/`): SIL Open Font License, see the files there. **Creative Commons icons** (`static/cc/`): from the [CC press kit](https://creativecommons.org/mission/downloads/), used per its trademark policy.
