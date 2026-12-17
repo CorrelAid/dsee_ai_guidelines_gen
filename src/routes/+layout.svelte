@@ -209,6 +209,20 @@
 		</div>
 
 		<footer class="site-footer">
+			<div class="wrap">
+				<!-- DSEE Förderlogo, unchanged colour RGB file (protected space built in; the colour SVG uses live Lato text, so the PNG); rules: #96 -->
+				<a
+					class="funder"
+					href="https://www.deutsche-stiftung-engagement-und-ehrenamt.de/"
+					rel="noopener"
+					><img
+						src={asset('dsee-foerderlogo.png')}
+						alt={t('footer.funder')}
+						width="173"
+						height="99"
+					/></a
+				>
+			</div>
 			<div class="wrap footer-row">
 				<span
 					>{t('footer.version', { version: content.config.meta.version })} · {t('footer.by')}
@@ -339,6 +353,15 @@
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: var(--spacing-sm) var(--spacing-base);
+	}
+	.funder {
+		display: inline-block;
+		margin-bottom: var(--spacing-sm);
+	}
+	.funder img {
+		display: block;
+		width: 173px;
+		height: auto;
 	}
 	.licence {
 		display: inline-flex;
