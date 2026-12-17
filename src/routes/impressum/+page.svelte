@@ -13,19 +13,19 @@
 	<a href="https://correlaid.org/impressum/" rel="noopener">{t('impressum.link')}</a>.
 </p>
 <h2>{t('impressum.licenceTitle')}</h2>
-<p class="licence">
-	<img src={asset('cc/cc.svg')} alt="" width="20" height="20" /><img
+<p>
+	{t('impressum.licence')}
+	<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" rel="license noopener"
+		>{t('impressum.licenceName')}</a
+	>.
+</p>
+<p class="cc">
+	<img src={asset('cc/cc.svg')} alt="" width="32" height="32" /><img
 		src={asset('cc/zero.svg')}
 		alt=""
-		width="20"
-		height="20"
+		width="32"
+		height="32"
 	/>
-	<span
-		>{t('impressum.licence')}
-		<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de" rel="license noopener"
-			>{t('impressum.licenceName')}</a
-		>.</span
-	>
 </p>
 <h2>{t('impressum.fundingTitle')}</h2>
 <p>{t('impressum.funding')}</p>
@@ -51,16 +51,9 @@
 		width: 258px;
 		height: auto;
 	}
-	.licence {
+	.cc {
 		display: flex;
-		align-items: flex-start;
 		gap: var(--spacing-xs);
-	}
-	.licence img {
-		flex: none;
-		margin-top: 0.15em;
-	}
-	.licence span {
-		margin-left: var(--spacing-xs);
+		margin-bottom: var(--spacing-lg);
 	}
 </style>
