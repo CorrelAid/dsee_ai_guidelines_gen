@@ -20,12 +20,16 @@ test('short pages fill the window: footer sits at the bottom', async ({ page }) 
 	expect(Math.round(footer!.y + footer!.height)).toBeGreaterThanOrEqual(900 - 1);
 });
 
-test('footer links CorrelAid, no privacy line', async ({ page }) => {
+test('footer links CorrelAid and the source code, no privacy line', async ({ page }) => {
 	await page.goto(routes.setup);
 	const footer = page.locator('footer.site-footer');
 	await expect(footer.getByRole('link', { name: 'CorrelAid' })).toHaveAttribute(
 		'href',
 		'https://correlaid.org'
+	);
+	await expect(footer.getByRole('link', { name: 'Quellcode auf GitHub' })).toHaveAttribute(
+		'href',
+		'https://github.com/CorrelAid/dsee_ai_guidelines_gen'
 	);
 	await expect(footer).not.toContainText('Alles bleibt in eurem Browser');
 });

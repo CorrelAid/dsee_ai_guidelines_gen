@@ -8,6 +8,7 @@
 	import { navigating, page } from '$app/state';
 	import ChangelogDialog from '#lib/components/ChangelogDialog.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import CodeIcon from '#lib/components/CodeIcon.svelte';
 	import Notices from '#lib/components/Notices.svelte';
 	import HeaderActions from '#lib/components/HeaderActions.svelte';
 	import Preview from '#lib/components/Preview.svelte';
@@ -218,6 +219,12 @@
 					<a href={resolve('impressum/')}>{t('nav.impressum')}</a>
 					<a href={resolve('datenschutz/')}>{t('nav.datenschutz')}</a>
 					<a href={resolve('links/')}>{t('nav.links')}</a>
+					<a
+						class="source"
+						href="https://github.com/CorrelAid/dsee_ai_guidelines_gen"
+						rel="noopener"
+						title={t('nav.source')}><CodeIcon /><span class="sr-only">{t('nav.source')}</span></a
+					>
 				</nav>
 			</div>
 		</footer>
@@ -334,6 +341,10 @@
 		flex-wrap: wrap;
 		/* tight rows when the links wrap (narrow screens), so they still read as one group */
 		gap: var(--spacing-xs) var(--spacing-base);
+		align-items: center;
+	}
+	.source {
+		display: inline-flex;
 	}
 	.page {
 		display: flex;
