@@ -25,6 +25,7 @@ export const DEMO_KIND: Record<string, DemoKind> = {
 	CopyIconButton: 'note',
 	IconButton: 'note',
 	CloseIcon: 'note',
+	CodeIcon: 'note',
 	RestartIcon: 'note',
 	IssueList: 'demo',
 	ChangelogDialog: 'demo',
