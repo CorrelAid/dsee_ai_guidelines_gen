@@ -212,7 +212,18 @@
 			<div class="wrap footer-row">
 				<span
 					>{t('footer.version', { version: content.config.meta.version })} · {t('footer.by')}
-					<a href="https://correlaid.org" rel="noopener">CorrelAid</a></span
+					<a href="https://correlaid.org" rel="noopener">CorrelAid</a> ·
+					<a
+						class="licence"
+						href="https://creativecommons.org/publicdomain/zero/1.0/deed.de"
+						rel="license noopener"
+						><img src={asset('cc/cc.svg')} alt="" width="16" height="16" /><img
+							src={asset('cc/zero.svg')}
+							alt=""
+							width="16"
+							height="16"
+						/>{t('footer.licence')}</a
+					></span
 				>
 				<nav aria-label={t('nav.footer')}>
 					<a href={resolve('links/')}>{t('nav.links')}</a>
@@ -328,6 +339,14 @@
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: var(--spacing-sm) var(--spacing-base);
+	}
+	.licence {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--spacing-xs);
+	}
+	.licence img:last-of-type {
+		margin-right: var(--spacing-xs);
 	}
 	.footer-row nav {
 		display: flex;
