@@ -32,7 +32,7 @@ blocks:
           Bei agentischen KI-Funktionen, die eigenständig Aktionen ausführen – etwa Dateien
           anlegen, E-Mails selbstständig versenden oder externe Dienste ansprechen –, sind wir
           besonders aufmerksam. Wir aktivieren solche Funktionen **nur**, nachdem wir die Abläufe
-          und Zugriffsrechte vorab mit [Rolle/Stelle] geklärt und ausreichende
+          und Zugriffsrechte vorab mit [Stelle] geklärt und ausreichende
           Qualitätsstandards implementiert haben.
       # fix: Einschub mit Gedankenstrich geschlossen („… ansprechen –“)
       - id: keine

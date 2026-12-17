@@ -45,6 +45,7 @@
 			appendKey={key}
 			{disabled}
 			onfill={() => set(true)}
+			title={block.label}
 		/>
 	</div>
 {:else}

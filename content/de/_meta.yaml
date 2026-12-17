@@ -9,7 +9,7 @@
 # alle gegenderten Personenbezeichnungen als Gender-Platzhalter {…*innen|…} (G12).
 meta:
   id: ki-leitlinien
-  version: 0.13.0
+  version: 0.13.1
   locale: de
   documentTitle: 'Leitlinie zur Nutzung generativer KI – [Name der Organisation]'
   disclaimer: >-
@@ -18,7 +18,7 @@ meta:
     fachkundig geprüft werden.
   footerNote: 'Erstellt mit dem KI-Leitlinien-Generator von CorrelAid, Version [Version]'
 
-# Basisinformationen (Schritt 1). `placeholder` = Platzhalter in Texten, z. B. „[Rolle/Stelle]“.
+# Basisinformationen (Schritt 1). `placeholder` = Platzhalter in Texten, z. B. „[Stelle]“.
 variables:
   - id: orgName
     label: Name der Organisation
@@ -26,11 +26,11 @@ variables:
     required: true
     placeholder: Name der Organisation
   - id: responsibleRole
-    label: Welche Rolle/Stelle ist für Entscheidungen im Bereich KI zuständig?
+    label: Welche Stelle ist für Entscheidungen im Bereich KI zuständig?
     type: text
     required: true
     example: z. B. Geschäftsführung, KI-Beauftragte
-    placeholder: Rolle/Stelle
+    placeholder: Stelle
   - id: genderStyle
     label: Wie soll in der Leitlinie gegendert werden?
     type: radio

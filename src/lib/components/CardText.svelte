@@ -32,6 +32,8 @@
 		onfill?: () => void;
 		/** render only phrasing content (spans), for use inside a <label> */
 		phrasing?: boolean;
+		/** the card's title: a list field with the same label doesn't repeat it visibly */
+		title?: string;
 	}
 
 	let {
@@ -41,7 +43,8 @@
 		appendKey,
 		disabled = false,
 		onfill,
-		phrasing = false
+		phrasing = false,
+		title
 	}: Props = $props();
 	const app = useApp();
 	const variables = $derived(app.content.config.variables);
@@ -121,6 +124,7 @@
 					{def}
 					{disabled}
 					{onfill}
+					hideLabel={def.label === title}
 				/>{:else}[{n.id}]{/if}
 		{:else if n.t === 'append' && appendKey && (app.state.appends[appendKey] ?? '').trim()}<span
 				class="append">{app.state.appends[appendKey]}</span

@@ -1,5 +1,17 @@
 # Änderungen an den Leitlinien-Inhalten (content/de/), neueste zuerst.
 # Wird angezeigt, wenn ein Stand aus einer älteren Version geladen wird (Link oder gespeicherter Stand).
+- version: 0.13.1
+  date: 2026-12-17
+  sections: [governance, grundregeln]
+  changes:
+    - >-
+      Der Platzhalter für die zuständige Stelle heißt jetzt überall [Stelle] (statt
+      [Rolle/Stelle]).
+    - >-
+      Auswahl von KI-Tools: „Tool-Listen und Verbindlichkeit“; „Neue Tools vorschlagen“ ohne
+      festen Prüfrhythmus. Bei „Tools empfehlen“ entfällt „Andere Tools nach Freigabe“: Wer nur
+      bestimmte Tools zulassen will, wählt „Nur diese Tools erlaubt“ und „Neue Tools
+      vorschlagen“.
 - version: 0.13.0
   date: 2026-12-17
   sections: [grundregeln]

@@ -25,6 +25,8 @@
 		disabled?: boolean;
 		/** the list leaves a gap in the document: warning style + „noch offen“ on the add field */
 		empty?: boolean;
+		/** label for screen readers only (e.g. the card title already says it) */
+		hideLabel?: boolean;
 	}
 
 	let {
@@ -35,7 +37,8 @@
 		itemLabel,
 		placeholder,
 		disabled = false,
-		empty = false
+		empty = false,
+		hideLabel = false
 	}: Props = $props();
 
 	let draft = $state('');
@@ -113,7 +116,7 @@
 			{/each}
 		</ul>
 	{/if}
-	<label for={id}>{label}</label>
+	<label for={id} class:sr-only={hideLabel}>{label}</label>
 	<div class="add-row">
 		<input
 			{id}
