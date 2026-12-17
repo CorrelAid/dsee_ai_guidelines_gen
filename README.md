@@ -1,5 +1,7 @@
 # KI-Leitlinien-Generator
 
+Live: <https://ki-leitlinien.correlaid.org/>
+
 Static SvelteKit app. No backend; the build output is plain files.
 
 ## Deploy
@@ -135,3 +137,9 @@ side).
 [`/design/`](http://localhost:5173/design/): the tokens and components the app actually uses, with where they are used (scanned from the sources at build time), rendered with the real components. Not linked in the app and `noindex`. Open it at `http://localhost:5173/design/` during `pnpm dev`, or at `<your-host>/design/` once deployed.
 
 Design tokens: [`tokens/`](tokens/) (CorrelAid brand tokens from the website + app layer, compiled with Terrazzo).
+
+## Funding
+
+Funded by the Deutsche Stiftung für Engagement und Ehrenamt (DSEE).
+
+<a href="https://www.deutsche-stiftung-engagement-und-ehrenamt.de/"><img src=".github/dsee-foerderlogo-white.png" alt="Gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt" width="258"></a>
