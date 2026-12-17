@@ -12,17 +12,6 @@
 	{t('impressum.body')}
 	<a href="https://correlaid.org/impressum/" rel="noopener">{t('impressum.link')}</a>.
 </p>
-<h2>{t('impressum.fundingTitle')}</h2>
-<p>{t('impressum.funding')}</p>
-<!-- DSEE Förderlogo: unchanged colour RGB file, protected space built in, on white only (#96) -->
-<a class="funder" href="https://www.deutsche-stiftung-engagement-und-ehrenamt.de/" rel="noopener"
-	><img
-		src={asset('dsee-foerderlogo.png')}
-		alt={t('impressum.funder')}
-		width="258"
-		height="148"
-	/></a
->
 <h2>{t('impressum.licenceTitle')}</h2>
 <p class="licence">
 	<img src={asset('cc/cc.svg')} alt="" width="20" height="20" /><img
@@ -38,6 +27,17 @@
 		>.</span
 	>
 </p>
+<h2>{t('impressum.fundingTitle')}</h2>
+<p>{t('impressum.funding')}</p>
+<!-- DSEE Förderlogo: unchanged colour RGB file, protected space built in, on white only (#96) -->
+<a class="funder" href="https://www.deutsche-stiftung-engagement-und-ehrenamt.de/" rel="noopener"
+	><img
+		src={asset('dsee-foerderlogo.png')}
+		alt={t('impressum.funder')}
+		width="258"
+		height="148"
+	/></a
+>
 
 <style>
 	.funder {
