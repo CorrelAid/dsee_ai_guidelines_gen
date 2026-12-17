@@ -66,28 +66,33 @@ test.describe('section „Grundregeln“', () => {
 			- region "Auswahl von KI-Tools":
 			  - heading "Auswahl von KI-Tools" [level=2]
 			  - group:
-			    - group "Wo steht die Tool-Liste? ${ui['oneOf.legend']}":
-			      - radio "Tools hier auflisten" [checked]
-			      - textbox "Geprüfte Tools"
-			      - button "${ui['action.addItem']}"
-			      - radio "Liste an anderer Stelle" [checked=false]
-			      - textbox "Link zur Tool-Liste"
+			    - group "Wie verbindlich ist eure Tool-Liste? ${ui['oneOf.legend']}":
+			      - radio "Nur diese Tools erlaubt" [checked=false]
+			      - radio "Tools empfehlen" [checked]
+			      - group:
+			        - checkbox "Empfohlene Tools" [checked]
+			        - textbox "Empfohlene Tools"
+			      - group:
+			        - group "Und andere Tools? ${ui['oneOf.legend']}":
+			          - radio "Mit Mindestanforderungen" [checked]
+			  - group:
+			    - checkbox "Liste an anderer Stelle" [checked=false]
+			    - textbox "Link zur Tool-Liste"
 		`);
 	});
 
 	test('choice block: another option chosen', async ({ page }) => {
 		await page.goto(routes.section('grundregeln'));
-		await page.getByRole('radio', { name: 'Alle Tools erlaubt' }).check();
+		await page.getByRole('radio', { name: 'Frei erlaubt' }).check();
 		await expect(
 			page.getByRole('group', {
-				name: `Welche KI-Tools dürfen genutzt werden? ${ui['oneOf.legend']}`
+				name: `Und andere Tools? ${ui['oneOf.legend']}`
 			})
 		).toMatchAriaSnapshot(`
 			- group:
-			  - radio "Nur Tools von der Liste" [checked=false]
-			  - radio "Weitere Tools mit Mindestanforderungen" [checked=false]
-			  - radio "Weitere Tools nach Freigabe" [checked=false]
-			  - radio "Alle Tools erlaubt" [checked]
+			  - radio "Mit Mindestanforderungen" [checked=false]
+			  - radio "Nach Freigabe" [checked=false]
+			  - radio "Frei erlaubt" [checked]
 		`);
 	});
 
@@ -202,9 +207,9 @@ test('review: gap list grouped by step; step name links to the step, gap labels 
 		      - text: ":"
 		      - list:
 		        - listitem:
-		          - link "Lücke „Geprüfte Tools“ ausfüllen":
-		            - /url: /#f-grundregeln\\.liste\\.im-dokument\\.gepruefte-tools$/
-		            - text: Geprüfte Tools
+		          - link "Lücke „Empfohlene Tools“ ausfüllen":
+		            - /url: /#f-grundregeln\\.empfohlene-tools\\.empfohlene-tools$/
+		            - text: Empfohlene Tools
 	`);
 	// the document heading carries the org name; the date line is dynamic
 	await expect(page.getByRole('region', { name: ui['review.document'] })).toMatchAriaSnapshot(`

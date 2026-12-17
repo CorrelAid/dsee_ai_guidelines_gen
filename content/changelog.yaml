@@ -1,5 +1,17 @@
 # Änderungen an den Leitlinien-Inhalten (content/de/), neueste zuerst.
 # Wird angezeigt, wenn ein Stand aus einer älteren Version geladen wird (Link oder gespeicherter Stand).
+- version: 0.13.0
+  date: 2026-12-17
+  sections: [grundregeln]
+  changes:
+    - >-
+      Auswahl von KI-Tools neu aufgebaut: Zuerst wählt ihr, ob ihr Tools empfehlt oder nur
+      bestimmte Tools erlaubt, und tragt die Tools direkt darunter ein. Bei „Tools empfehlen“
+      legt ihr fest, ob und wie andere Tools genutzt werden dürfen. Bitte diese Auswahl einmal
+      prüfen.
+    - >-
+      Neu und optional: eine Liste von Tools, die nicht genutzt werden sollen, ein Ablauf, um neue
+      Tools vorzuschlagen, und abweichende Regeln für einzelne Tools.
 - version: 0.12.3
   date: 2026-12-07
   sections: [grundregeln]

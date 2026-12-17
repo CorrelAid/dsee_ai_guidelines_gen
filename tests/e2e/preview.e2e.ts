@@ -6,8 +6,8 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { copied, docxText, downloadAs, downloadBytes, recordClipboard, ui } from './helpers.ts';
 
-const NUR_LISTE = /Nur Tools von der Liste/;
-const OTHER_BLOCK_TEXT = 'Wir haben folgende KI-Tools als Organisation geprüft';
+const NUR_LISTE = /Nur diese Tools erlaubt/;
+const OTHER_BLOCK_TEXT = 'Empfohlen sind';
 
 /** transparenz: „Art der KI-Nutzung angeben“ is off by default, „DeepFakes“ is included */
 const EXCLUDED = 'Art der KI-Nutzung angeben';
@@ -163,19 +163,20 @@ test('list field: single entries, the preview lists them comma-separated (#54, #
 	page
 }) => {
 	await page.goto('/abschnitt/grundregeln/');
-	const field = page.getByRole('textbox', { name: 'Geprüfte Tools', exact: true });
+	const field = page.getByRole('textbox', { name: 'Empfohlene Tools', exact: true });
 	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
 	await field.fill('Tool A');
 	await field.press('Enter');
 	await field.fill('Tool B');
-	await page.getByRole('button', { name: ui['action.addItem'] }).click();
+	// the „Hinzufügen“ button right after this list field (several list cards are on the page)
+	await field.locator('xpath=following::button[1]').click();
 	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool A, Tool B`);
-	await page.getByRole('textbox', { name: 'Geprüfte Tools 2' }).fill('Tool C');
+	await page.getByRole('textbox', { name: 'Empfohlene Tools 2' }).fill('Tool C');
 	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool A, Tool C`);
 	await page
 		.getByRole('button', { name: ui['list.removeLabel'].replace('{text}', 'Tool A') })
 		.click();
-	await expect(page.getByRole('textbox', { name: 'Geprüfte Tools 1' })).toBeFocused();
+	await expect(page.getByRole('textbox', { name: 'Empfohlene Tools 1' })).toBeFocused();
 	await expect(preview).toContainText(`${OTHER_BLOCK_TEXT}: Tool C`);
 });
 
@@ -183,11 +184,15 @@ test('url field: the preview keeps the sentence, with a colon before the link (#
 	page
 }) => {
 	await page.goto('/abschnitt/grundregeln/');
-	await page.getByRole('radio', { name: 'Liste an anderer Stelle' }).check();
+	await page.getByRole('checkbox', { name: 'Liste an anderer Stelle' }).check();
 	const preview = page.getByRole('complementary', { name: ui['preview.title'] });
-	await expect(preview).toContainText('Die Liste ist einsehbar unter: [Link zur Tool-Liste].');
+	await expect(preview).toContainText(
+		'Die jeweils aktuelle Tool-Liste ist einsehbar unter: [Link zur Tool-Liste].'
+	);
 	await page.getByRole('textbox', { name: 'Link zur Tool-Liste' }).fill('https://x.org/tools');
-	await expect(preview).toContainText('Die Liste ist einsehbar unter: https://x.org/tools.');
+	await expect(preview).toContainText(
+		'Die jeweils aktuelle Tool-Liste ist einsehbar unter: https://x.org/tools.'
+	);
 });
 
 test('own entries of a list: each becomes a bullet in the preview (#68)', async ({ page }) => {

@@ -32,12 +32,12 @@ describe('share links', () => {
 		const s = fresh();
 		s.variables.orgName = 'Testverein Musterstadt e.V.';
 		s.selections['praeambel.zweck'] = false;
-		s.selections['grundregeln.weitere-tools'] = 'nur-liste';
-		s.inputs['grundregeln.liste.im-dokument.gepruefte-tools'] = 'ChatGPT, DeepL (für Texte)';
+		s.selections['grundregeln.verbindlichkeit'] = 'nur-liste';
+		s.inputs['grundregeln.erlaubte-tools.erlaubte-tools'] = 'ChatGPT, DeepL (für Texte)';
 		expect(encodeState(s, config)).toBe(
 			`v=${version}&orgName=Testverein+Musterstadt+e.V.&praeambel.zweck=0` +
-				'&grundregeln.weitere-tools=nur-liste' +
-				'&grundregeln.liste.im-dokument.gepruefte-tools=ChatGPT,+DeepL+(f%C3%BCr+Texte)'
+				'&grundregeln.verbindlichkeit=nur-liste' +
+				'&grundregeln.erlaubte-tools.erlaubte-tools=ChatGPT,+DeepL+(f%C3%BCr+Texte)'
 		);
 	});
 
@@ -56,7 +56,7 @@ describe('share links', () => {
 		}
 		if (customBlock) s.customItems[customBlock[0]] = ['Eigener Punkt, mit Komma', 'Zweiter'];
 		if (appendOwner) s.appends[appendOwner] = 'Ergänzung mit ~ und [Klammern]';
-		s.inputs['grundregeln.liste.extern.link-zur-tool-liste'] = 'https://example.org/tools?a=1&b=2';
+		s.inputs['grundregeln.liste-extern.link-zur-tool-liste'] = 'https://example.org/tools?a=1&b=2';
 		s.options.footerNote = false;
 		s.branding = { primary: '#123456', logo: 'data:image/png;base64,AAAA' };
 

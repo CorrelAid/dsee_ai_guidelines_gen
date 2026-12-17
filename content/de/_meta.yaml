@@ -9,7 +9,7 @@
 # alle gegenderten Personenbezeichnungen als Gender-Platzhalter {…*innen|…} (G12).
 meta:
   id: ki-leitlinien
-  version: 0.12.3
+  version: 0.13.0
   locale: de
   documentTitle: 'Leitlinie zur Nutzung generativer KI – [Name der Organisation]'
   disclaimer: >-

@@ -70,7 +70,7 @@ for (const width of [1366, 390]) {
 	}) => {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto(routes.section('grundregeln'));
-		await page.getByRole('radio', { name: 'Liste an anderer Stelle' }).check();
+		await page.getByRole('checkbox', { name: 'Liste an anderer Stelle' }).check();
 		const field = page.getByRole('textbox', { name: 'Link zur Tool-Liste' });
 		let first: { x: number; y: number } | undefined;
 		for (const value of ['', 'https://x.org', `https://example.org/${'a/'.repeat(60)}liste`]) {
