@@ -3,7 +3,7 @@
  * defaults of the content version they were made with. The address bar always shows the current
  * state (kept in sync by the root layout), so the URL itself can be bookmarked or passed on.
  *
- *   …/?v=0.12.1&orgName=Testverein+e.V.&praeambel.zweck=0&grundregeln.weitere-tools=nur-liste
+ *   …/?v=1.0.0&orgName=Testverein+e.V.&praeambel.zweck=0&grundregeln.verbindlichkeit=nur-liste
  *
  * | key                                   | value                                              |
  * | ------------------------------------- | -------------------------------------------------- |

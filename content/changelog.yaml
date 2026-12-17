@@ -1,87 +1,11 @@
 # Änderungen an den Leitlinien-Inhalten (content/de/), neueste zuerst.
 # Wird angezeigt, wenn ein Stand aus einer älteren Version geladen wird (Link oder gespeicherter Stand).
-- version: 0.13.1
+# Die Testversionen vor 1.0.0 sind in der Git-Historie dokumentiert (#53).
+- version: 1.0.0
   date: 2026-12-17
-  sections: [governance, grundregeln]
-  changes:
-    - >-
-      Der Platzhalter für die zuständige Stelle heißt jetzt überall [Stelle] (statt
-      [Rolle/Stelle]).
-    - >-
-      Auswahl von KI-Tools: „Tool-Listen und Verbindlichkeit“; „Neue Tools vorschlagen“ ohne
-      festen Prüfrhythmus. Bei „Tools empfehlen“ entfällt „Andere Tools nach Freigabe“: Wer nur
-      bestimmte Tools zulassen will, wählt „Nur diese Tools erlaubt“ und „Neue Tools
-      vorschlagen“.
-- version: 0.13.0
-  date: 2026-12-17
-  sections: [grundregeln]
-  changes:
-    - >-
-      Auswahl von KI-Tools neu aufgebaut: Zuerst wählt ihr, ob ihr Tools empfehlt oder nur
-      bestimmte Tools erlaubt, und tragt die Tools direkt darunter ein. Bei „Tools empfehlen“
-      legt ihr fest, ob und wie andere Tools genutzt werden dürfen. Bitte diese Auswahl einmal
-      prüfen.
-    - >-
-      Neu und optional: eine Liste von Tools, die nicht genutzt werden sollen, ein Ablauf, um neue
-      Tools vorzuschlagen, und abweichende Regeln für einzelne Tools.
-- version: 0.12.3
-  date: 2026-12-07
-  sections: [grundregeln]
-  changes:
-    - >-
-      „Liste an anderer Stelle“: Doppelpunkt vor dem Link („Die Liste ist einsehbar unter: …“).
-- version: 0.12.2
-  date: 2026-12-07
-  sections: [grundregeln]
-  changes:
-    - >-
-      Startseite: Hinweis auf „Teilen“. Euer Stand lässt sich jetzt als Link weitergeben; die
-      Einstellungsdatei zum Speichern und Laden gibt es nicht mehr.
-    - >-
-      Auswahl von KI-Tools: „Nur Tools von der Liste“ heißt im Text jetzt „Erlaubt ist die Nutzung
-      der Tools von der Liste …“ (ohne „nur“).
-- version: 0.12.1
-  date: 2026-12-07
-  sections: [grundregeln]
-  changes:
-    - >-
-      Geprüfte KI-Tools werden jetzt ein Tool pro Zeile eingetragen und in der Leitlinie mit
-      Kommas getrennt aufgezählt („Tool A, Tool B“).
-- version: 0.12.0
-  date: 2026-11-19
-  sections: [grundregeln]
-  changes:
-    - >-
-      Auswahl von KI-Tools neu aufgebaut: Statt zwei voneinander abhängiger Angaben gibt es eine
-      Auswahl „Welche KI-Tools dürfen genutzt werden?“ von „Nur Tools von der Liste“ bis „Alle
-      Tools erlaubt“. Die geprüften Tools können jetzt direkt in der Leitlinie aufgezählt werden oder per Link auf eine Liste an anderer Stelle verweisen. Bitte diese Auswahl
-      einmal prüfen.
-- version: 0.11.0
-  date: 2026-11-19
-  sections: [grundregeln]
-  changes:
-    - >-
-      Auswahl von KI-Tools: Die Empfehlung der geprüften Tools ist jetzt Teil des festen Satzes
-      zur Tool-Liste. „Nur diese Tools erlaubt“ und „Link zur Liste“ sind eigene, einzeln
-      wählbare Bausteine statt einer Mehrfachauswahl; bitte diese beiden Punkte einmal prüfen.
-- version: 0.10.0
-  date: 2026-11-17
   sections: [setup, grundregeln]
   changes:
     - >-
-      Neues, einfacheres Inhaltsformat: eine Datei pro Abschnitt, zwei Bausteinarten (Text und
-      Auswahl), Platzhalter in eckigen Klammern, Bedingungen als JSON Logic. Der Wortlaut der
-      Leitlinie ist unverändert.
-    - >-
-      Einstellungsdateien aus Version 0.9.0 werden nicht mehr vollständig übernommen
-      (Eingabefelder heißen jetzt anders); bitte die Auswahl einmal prüfen.
-    - >-
-      „Umgang mit der Tool-Liste“: mehrere gewählte Optionen erscheinen jetzt als eigene
-      Aufzählungspunkte statt in einem Satz.
-    - >-
-      Die Erklärung zum Widerspruch „Allgemeine Leitlinie“ / „AVV“ steht jetzt als Hilfetext am
-      Baustein; die Warnung selbst wird automatisch aus den Bezeichnungen erzeugt.
-- version: 0.9.0
-  date: 2026-11-17
-  changes:
-    - Erstfassung
+      Erste veröffentlichte Version. Gegenüber den Testversionen sind vor allem die Auswahl von
+      KI-Tools neu aufgebaut und die zuständige Stelle heißt jetzt [Stelle]. Bitte prüft eure
+      Basisinformationen und die Grundregeln einmal.
