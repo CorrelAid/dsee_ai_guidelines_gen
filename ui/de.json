@@ -172,5 +172,7 @@
 	"impressum.title": "Impressum",
 	"impressum.body": "Dieser Generator ist ein Angebot von CorrelAid e.V. Die Angaben gemäß § 5 DDG findet ihr im",
 	"impressum.link": "Impressum von CorrelAid",
+	"impressum.fundingTitle": "Förderung",
+	"impressum.licenceTitle": "Lizenz",
 	"impressum.funding": "Dieser Generator wurde entwickelt im Rahmen des Projekts „KI im Engagement“, gefördert durch die Deutsche Stiftung für Engagement und Ehrenamt."
 }
