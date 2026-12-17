@@ -88,7 +88,7 @@
 		IconButton:
 			'Nur-Symbol-Button mit Tooltip bei Hover und Fokus (siehe Buttons und Links), z. B. „In der Vorschau zeigen“ oben rechts an jeder Karte.',
 		CloseIcon: '✕-Symbol für IconButton in Dialogen und Hinweisen.',
-		CodeIcon: 'Symbol des Fußzeilen-Links zum Quellcode auf GitHub.',
+		CodeIcon: 'Symbol des Fußzeilen-Links „Sourcecode“ zum GitHub-Repository.',
 		RestartIcon: 'Symbol der destruktiven Rücksetzer „Neu beginnen“ und „Abschnitt zurücksetzen“.',
 		DocView: 'Dokumentvorschau mit Theme-Variablen wie im PDF.',
 		Preview:
