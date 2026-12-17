@@ -215,9 +215,9 @@
 					<a href="https://correlaid.org" rel="noopener">CorrelAid</a></span
 				>
 				<nav aria-label={t('nav.footer')}>
-					<a href={resolve('links/')}>{t('nav.links')}</a>
-					<a href={resolve('datenschutz/')}>{t('nav.datenschutz')}</a>
 					<a href={resolve('impressum/')}>{t('nav.impressum')}</a>
+					<a href={resolve('datenschutz/')}>{t('nav.datenschutz')}</a>
+					<a href={resolve('links/')}>{t('nav.links')}</a>
 				</nav>
 			</div>
 		</footer>
